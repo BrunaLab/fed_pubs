@@ -1,5 +1,5 @@
 prep_analysis_datasets_fed <- function(date,PM_max,PY_min,PY_max) {
-
+  # PY_min<-PY_min_dataset
 # load libraries ----------------------------------------------------------
 
 library(tidyverse)
@@ -87,7 +87,7 @@ affils_df  <- setDT(read_rds(paste("./data_clean/affils_df_clean_",cat,"_",date,
 papers_df  <- setDT(read_rds(paste("./data_clean/papers_df_clean_",cat,"_",date,".rds",sep=""))) %>% 
   filter(PY<=PY_max) %>% 
   filter(PY>=PY_min) %>% 
-  filter(if_else(PY==2025, PM<=PM_max,PM<=12)) 
+  filter(if_else(PY==PY_max, PM<=PM_max,PM<=12)) 
   
 # Authors
 # authors_df <- setDT(read_rds("./data_clean/authors_df_clean.rds")) 
@@ -298,6 +298,7 @@ papers_df<-papers_df %>%
 affils_df<-affils_df %>% 
   filter(refID%in%auth_per_pub$refID)
 
+# unique(papers_df$PY)
 
 write_rds(papers_df,"./data_clean/for_pub/papers_df_analysis_fed.rds")
 write_rds(authors_df,"./data_clean/for_pub/authors_df_analysis_fed.rds")

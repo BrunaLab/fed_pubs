@@ -73,7 +73,8 @@ pubs_per_month_cumulative <- function(plot_data,perc_change, PY_max,PM_max) {
     #          color="black",
     #          size=5)+
     # scale_y_continuous(expand = c(0, 0), n.breaks = 24, limits = c(0, max(pubs_mo_cumulative %>% filter(PM<=PM_max) %>% select(cumul_pubs))+1500))+
-    scale_y_continuous(expand = c(0, 0), n.breaks = 24, limits = c(0, max(pubs_mo_cumulative %>% select(cumul_pubs))+1500))+
+    scale_y_continuous(limits = c(min(pubs_mo_cumulative %>% select(cumul_pubs))-1500, max(pubs_mo_cumulative %>% select(cumul_pubs))+1500))+
+    # scale_y_continuous(expand = c(0, 0), n.breaks = 24, limits = c(0, max(pubs_mo_cumulative %>% select(cumul_pubs))+1500))+
    # scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20))+
     # geom_segment(aes(xend=PM_max+.05, 
     #                  yend = (max(perc_change %>% filter(PY==2025) %>% select(cumul_pubs))),

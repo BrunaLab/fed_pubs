@@ -1,5 +1,5 @@
-prep_analysis_datasets_uni <- function(date,PM_max,PY_min,PY_max) {
-
+prep_analysis_datasets_uni <- function(date,PM_max,PY_min_dataset,PY_max) {
+  # PY_min<-PY_min_dataset
   library(tidyverse)
 library(janitor)
 library(data.table)
@@ -97,8 +97,8 @@ affils_df  <- setDT(read_rds(paste("./data_clean/affils_df_clean_",cat,"_",date,
 
 papers_df  <- setDT(read_rds(paste("./data_clean/papers_df_clean_",cat,"_",date,".rds",sep=""))) %>% 
   filter(PY<=PY_max) %>% 
-  filter(PY>=PY_min) %>% 
-  filter(if_else(PY==2025, PM<=PM_max,PM<=12)) 
+  filter(PY>=PY_min_dataset) %>% 
+  filter(if_else(PY==PY_max, PM<=PM_max,PM<=12)) 
 
 # Authors
 
@@ -273,11 +273,32 @@ authors_df<-authors_df %>%
 affils_df<-affils_df %>% 
   filter(affil_id%in%authors_df$affil_id)
 
-
+# Any author from a focal uni 
 
 write_rds(papers_df,"./data_clean/for_pub/papers_df_analysis_uni.rds")
 write_rds(authors_df,"./data_clean/for_pub/authors_df_analysis_uni.rds")
 write_rds(affils_df,"./data_clean/for_pub/affils_df_analysis_uni.rds")
+
+
+
+
+
+# first author from a focal uni
+first_authors_uni <- authors_df %>%
+  remove_empty(c("rows","cols")) %>% 
+  filter(uni!="other") %>% 
+  filter(author_order == 1) %>% 
+  distinct()
+
+papers_with_focal_uni_first<-papers_df %>% 
+  filter(refID%in%first_authors_uni$refID) %>% 
+  distinct(scopus_article_id,.keep_all=TRUE) 
+
+
+write_rds(papers_with_focal_uni_first,"./data_clean/for_pub/papers_df_analysis_uni_first.rds")
+write_rds(first_authors_uni,"./data_clean/for_pub/authors_df_analysis_uni_first.rds")
+
+
 
 
 

@@ -4,7 +4,8 @@ uni_n_decline_2 <- function(uni_n_decline) {
   
   
   uni_n_decline_2_fig<- uni_n_decline %>%
-    filter(PY<2026) %>% 
+    filter(uni!="other") %>% 
+    # filter(PY<PY_max %>% 
       group_by(PY) %>% 
       mutate(yr_total=sum(n)) %>% 
       mutate(uni = fct_reorder(uni, desc(n))) %>%
@@ -14,11 +15,11 @@ uni_n_decline_2 <- function(uni_n_decline) {
       # filter(PY == "2023"|PY == "2024"| PY == "2025") %>%
       ggplot(aes(x = PY, y = perc_previous, fill = PY)) +
       geom_bar(stat = "identity", position = "dodge") +
-      scale_y_continuous(limits=c(-30,25),breaks = seq(-30,25,by=5))+
+      scale_y_continuous(limits=c(-55,30),breaks = seq(-55,30,by=5))+
       labs(x = "Year", size=5)+
       labs(y = "Percent Change in Productivity from Previous Year", size=5)+
       # scale_fill_manual("legend",  values = c("#8B0000","#36648B","#36648B","#36648B","#36648B","#8B0000"))+
-    scale_fill_manual("legend",  values = c("#36648B","#36648B","#36648B","#36648B","#8B0000"))+
+    scale_fill_manual("legend",  values = c("#36648B","#36648B","#36648B","#36648B","#8B0000","#8B0000"))+
       # scale_fill_manual("legend",  values = c("#36648B","#36648B","#8B0000"))+
       theme_classic() +
       theme(legend.position="none")+

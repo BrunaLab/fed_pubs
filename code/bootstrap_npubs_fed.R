@@ -1,4 +1,4 @@
-bootstrap_npubs_fed <- function(date,PM_max,author_position) {
+bootstrap_npubs_fed <- function(date,PY_max,PM_last_yr,author_position) {
 library(tidyverse)
 library(janitor)
 library(gghighlight)
@@ -71,7 +71,7 @@ save_dir<-paste(main_dir2,sub_dir2,sep="/")
 # # papers_df  <- setDT(read_rds("./data_clean/papers_df_clean.rds")) 
 # papers_df  <- setDT(read_rds(paste("./data_clean/papers_df_clean_",cat,"_",date,".rds",sep=""))) %>% 
 #   filter(PY<2026) %>% 
-#   filter(if_else(PY==2025, PM<=PM_max,PM<=12)) 
+#   filter(if_else(PY==2025, PM<=PM_last_yr,PM<=12)) 
 # 
 # # Authors
 # # authors_df <- setDT(read_rds("./data_clean/authors_df_clean.rds")) 
@@ -129,9 +129,11 @@ if (author_position=="anywhere"){
   
   # specifying the working directory
   
-  papers_dataset<-read_csv("./data_clean/for_pub/papers_df_fed_anywhere.csv") 
+  # papers_dataset<-read_csv("./data_clean/for_pub/papers_df_fed_anywhere.csv") 
+  papers_dataset<-read_rds("./data_clean/for_pub/papers_df_analysis_fed.rds") 
   papers_dataset<-as.data.frame(papers_dataset)
-  authors_dataset<-read_csv("./data_clean/for_pub/authors_df_fed_anywhere.csv")
+  # authors_dataset<-read_csv("./data_clean/for_pub/authors_df_fed_anywhere.csv")
+  authors_dataset<-read_rds("./data_clean/for_pub/authors_df_fed_fed.rds")
   authors_dataset<-as.data.frame(authors_dataset)
   
   
@@ -147,6 +149,17 @@ if (author_position=="anywhere"){
   print("you chose a dataset that doesn't exist")
 }
 
+
+
+
+papers_dataset1<-papers_dataset %>% 
+  filter(PY<PY_max)
+papers_dataset2<-papers_dataset %>% 
+  filter(PY==PY_max) %>% 
+  filter(PM<=PM_last_yr)  
+
+papers_dataset<-bind_rows(papers_dataset2,papers_dataset1)
+rm(papers_dataset2,papers_dataset1)
 
 # publications per month --------------------------------------------------
 
@@ -171,6 +184,8 @@ pubs_mo <-
   left_join(month) %>% 
   mutate(month_name=reorder(month_name,PM))
 
+# pubs_mo %>% arrange(desc(PY))
+
 
 
 
@@ -189,19 +204,20 @@ mo_data<-first_authors %>%
   # group_by(PY,PM) %>% 
   tally() %>% 
   arrange(PM,agency_primary) %>% 
-  filter(PM<PM_max+1)
+  filter(PM<=PM_last_yr) %>% 
+  filter(PM<=PM_last_yr)
 
 
 rm(
-  all_authors_df_for_fed_1st_papers,
+  # all_authors_df_for_fed_1st_papers,
   authors_dataset,
-  authors_df_complete,
+  # authors_df_complete,
   first_authors,
-  papers_dataset,
-  papers_df,
-  papers_df_complete,
-  papers_with_fed_first,
-  PY_for_authors_df
+  papers_dataset
+  # papers_df,
+  # papers_df_complete,
+  # papers_with_fed_first,
+  # PY_for_authors_df
 )
 
 gc() # free up memory
@@ -216,7 +232,7 @@ gc() # free up memory
 # data_for_boot<-mo_data %>% 
 #   filter(PY!=2025)
 
-data_for_boot<-mo_data 
+data_for_boot<-mo_data %>% filter(PM<=PM_last_yr)
 
 
 
@@ -283,26 +299,48 @@ write_csv(bs_output,paste("./data_clean/bootstrap_output_fed_",date,".csv",sep="
 
 # plot of diff values -----------------------------------------------------
 
-c_pubs_25<-mo_data %>% 
-  filter(PY==2025) %>% 
+# c_pubs_26<-mo_data %>% 
+#   filter(PY==2025) %>% 
+#   group_by(PM) %>% 
+#   summarize(n=sum(n)) %>% 
+#   mutate(n_c_26=cumsum(n)) %>% 
+#   rename(n25=n)
+
+
+c_pubs_26<-mo_data %>%
+  filter(PY==PY_max) %>%
+  filter(PM<=PM_last_yr) %>% 
   group_by(PM) %>% 
   summarize(n=sum(n)) %>% 
-  mutate(n_c_25=cumsum(n)) %>% 
-  rename(n25=n)
+  mutate(n_c_26=cumsum(n)) %>% 
+  rename(n26=n)
 
+# average cumulative publications by month 2019-2025
 
-# average cumulative publications by month 2019-2024
+# averegae cumulative publications by month 2019-2024
 avg_cum_obs<-mo_data %>% 
+  filter(PM<=PM_last_yr) %>% 
   # filter(PY!=2025) %>% 
   group_by(PY,PM) %>% 
   summarize(month_total=sum(n)) %>% 
   group_by(PM) %>% 
-  mutate(avg19_24=mean(month_total)) %>% 
+  mutate(avg19_26=mean(month_total)) %>% 
   select(-month_total)
+# 
+# avg_cum_obs<-mo_data %>% 
+#   # filter(PY!=2025) %>% 
+#   group_by(PY,PM) %>% 
+#   summarize(month_total=sum(n)) %>% 
+#   group_by(PM) %>% 
+#   mutate(avg19_24=mean(month_total)) %>% 
+#   select(-month_total)
+
+
 
 bs_output_run_cml<-
-bs_output %>% 
-  filter(PM==PM_max) %>% 
+  bs_output %>% 
+  # filter(PM==PM_last_yr) %>% 
+  filter(PM==PM_last_yr) %>% 
   # group_by(run,yr,PM) %>% 
   # filter(cumul_pubs==max(cumul_pubs)) %>% 
   # select(run,PY,PM,yr,index,cumul_pubs) %>% 
@@ -310,6 +348,18 @@ bs_output %>%
   mutate(cumul_pubs=sum(cum_agency)) %>% 
   select(run,yr,cumul_pubs) %>% 
   distinct()
+
+# 
+# bs_output_run_cml<-
+# bs_output %>% 
+#   filter(PM==PM_last_yr) %>% 
+#   # group_by(run,yr,PM) %>% 
+#   # filter(cumul_pubs==max(cumul_pubs)) %>% 
+#   # select(run,PY,PM,yr,index,cumul_pubs) %>% 
+#   group_by(run) %>% 
+#   mutate(cumul_pubs=sum(cum_agency)) %>% 
+#   select(run,yr,cumul_pubs) %>% 
+#   distinct()
 # write_csv(bs_output_run_cml, "./data_clean/bs_output_run_cml.csv")
 
 # bs_output_run_cml<-read_csv("./data_clean/bs_output_run_cml.csv")
@@ -326,17 +376,17 @@ bs_stats<-bs_output_run_cml %>%
 # %>% 
 # 
 #   left_join(avg_cum_obs) %>% 
-#   left_join(c_pubs_25)
+#   left_join(c_pubs_26)
 
 bs_stats
 avg_cum_obs
-c_pubs_25
+c_pubs_26
 
-x_min<-c_pubs_25 %>% 
-  filter(PM==PM_max) %>% 
-  select(n_c_25) %>% 
-  mutate(n_c_25=as.numeric(n_c_25-2000)) %>% 
-  mutate(n_c_25=round(n_c_25,-3))
+x_min<-c_pubs_26 %>% 
+  filter(PM==PM_last_yr) %>% 
+  select(n_c_26) %>% 
+  mutate(n_c_26=as.numeric(n_c_26-2000)) %>% 
+  mutate(n_c_26=round(n_c_26,-3))
 x_min<-as.numeric(x_min)
 
 
@@ -351,7 +401,7 @@ x_max<-as.numeric(x_max)
 
 
 final_bs_n<-bs_output_run_cml %>% 
-  # filter(PM==PM_max) %>% 
+  # filter(PM==PM_last_yr) %>% 
 ggplot(aes(cumul_pubs)) +
   geom_histogram(color="darkgray", 
                  fill="white",
@@ -359,16 +409,16 @@ ggplot(aes(cumul_pubs)) +
   theme_classic()+
   labs(x = paste("Cumulative publications (N = ",runs," Bootstrap Runs)",sep=""), size=5)+
   labs(y = "No. of Bootstrap runs", size=5)+
-  geom_segment(x = as.numeric(c_pubs_25 %>% filter(PM==PM_max) %>% select(n_c_25)), 
+  geom_segment(x = as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)), 
                y= 0 , 
-               xend = as.numeric(c_pubs_25 %>% filter(PM==PM_max) %>% select(n_c_25)), 
+               xend = as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)), 
                yend = 100, 
                colour = "darkred",
                linetype = 2,
                linewidth = 1)+
-  annotate(geom="text", x=as.numeric(c_pubs_25 %>% filter(PM==PM_max) %>% select(n_c_25)),
+  annotate(geom="text", x=as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)),
            y=120,
-           label=paste("No. Publications\n","Jan-",month[PM_max,1], " 2025",sep=""),
+           label=paste("No. Publications\n","Jan-",month[PM_last_yr,1], " 2026",sep=""),
            color="darkred",
            size=3)+
   theme(axis.text.y = element_text(size = 6))+
@@ -396,14 +446,14 @@ ggsave(paste(save_dir,"/","final_bs_n.png",sep=""),
        device='png', dpi=700)  
 
 
-# Percent < 2025
+# Percent < 2026
 
 
-obs<-c_pubs_25 %>% filter(PM==PM_max) %>% select(n_c_25)
+obs<-c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)
 
 
 n_runs_less_than_obs<-bs_output_run_cml %>% 
-  # filter(PM==PM_max) %>% 
+  # filter(PM==PM_last_yr) %>% 
   ungroup() %>% 
   select(cumul_pubs) %>% 
   mutate(less_than_obs=if_else(cumul_pubs<as.numeric(obs),TRUE,FALSE)) 
@@ -420,9 +470,11 @@ percent_below<-n_runs_less_than_obs/runs*100
 # LESS conservative bootstrap (any month selected) ------------------------
 
 
-data_for_boot_2<-mo_data %>% 
-  filter(PY!=2025)
+# data_for_boot_2<-mo_data %>% 
+#   filter(PY!=2025)
 
+data_for_boot_2<-mo_data %>% 
+  filter(PM<=PM_last_yr)
 
 
 # set.seed(20250111)
@@ -444,7 +496,7 @@ for (i in run_no){
       data_for_boot_2 %>% 
       group_by(agency_primary) %>% 
       # group_by(PM) %>% 
-      slice_sample(n=PM_max,replace=TRUE) %>% 
+      slice_sample(n=PM_last_yr,replace=TRUE) %>% 
       arrange(agency_primary) %>% 
       mutate(yr=j) %>% 
       group_by(yr,agency_primary) %>% 
@@ -480,7 +532,7 @@ write_csv(bs_output_less_conservative,paste("./data_clean/bs_output_less_conserv
 
 bs_output_run_cml_less_conservative<-
   bs_output_less_conservative %>% 
-  filter(PM_bs==PM_max) %>% 
+  filter(PM_bs==PM_last_yr) %>% 
   ungroup() %>% 
   group_by(run,yr) %>% 
   mutate(cumul_pubs=sum(cum_agency)) %>% 
@@ -502,7 +554,7 @@ bs_output_run_cml_less_conservative<-
 bs_stats_2<-bs_output_run_cml_less_conservative %>% 
   ungroup() %>% 
   # select(-yr,-index) %>% 
-  # filter(PM_bs==PM_max) %>% 
+  # filter(PM_bs==PM_last_yr) %>% 
   # group_by(run) %>% 
   # mutate(cumul_pubs=sum(cum_agency)) %>% 
   # select(cumul_pubs) %>% 
@@ -516,17 +568,17 @@ bs_stats_2<-bs_output_run_cml_less_conservative %>%
 # %>% 
 # 
 #   left_join(avg_cum_obs) %>% 
-#   left_join(c_pubs_25)
+#   left_join(c_pubs_26)
 
 bs_stats
 avg_cum_obs
-c_pubs_25
+c_pubs_26
 
-x_min<-c_pubs_25 %>% 
-  filter(PM==PM_max) %>% 
-  select(n_c_25) %>% 
-  mutate(n_c_25=as.numeric(n_c_25-2000)) %>% 
-  mutate(n_c_25=round(n_c_25,-3))
+x_min<-c_pubs_26 %>% 
+  filter(PM==PM_last_yr) %>% 
+  select(n_c_26) %>% 
+  mutate(n_c_26=as.numeric(n_c_26-2000)) %>% 
+  mutate(n_c_26=round(n_c_26,-3))
 x_min<-as.numeric(x_min)
 
 
@@ -539,7 +591,7 @@ x_max<-bs_output_run_cml_less_conservative %>%
 x_max<-as.numeric(x_max)
 
 final_bs_n_less_conservative<-bs_output_run_cml_less_conservative %>% 
-  # filter(PM==PM_max) %>% 
+  # filter(PM==PM_last_yr) %>% 
   ggplot(aes(cumul_pubs)) +
   geom_histogram(color="darkgray", 
                  fill="white",
@@ -547,16 +599,16 @@ final_bs_n_less_conservative<-bs_output_run_cml_less_conservative %>%
   theme_classic()+
   labs(x = paste("Cumulative publications (N = ",runs," Bootstrap Runs)",sep=""), size=5)+
   labs(y = "No. of Bootstrap runs", size=5)+
-  geom_segment(x = as.numeric(c_pubs_25 %>% filter(PM==PM_max) %>% select(n_c_25)), 
+  geom_segment(x = as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)), 
                y= 0 , 
-               xend = as.numeric(c_pubs_25 %>% filter(PM==PM_max) %>% select(n_c_25)), 
+               xend = as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)), 
                yend = 100, 
                colour = "darkred",
                linetype = 2,
                linewidth = 1)+
-  annotate(geom="text", x=as.numeric(c_pubs_25 %>% filter(PM==PM_max) %>% select(n_c_25)),
+  annotate(geom="text", x=as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)),
            y=110,
-           label=paste("No. Publications\n","Jan-",month[PM_max,1], " 2025",sep=""),
+           label=paste("No. Publications\n","Jan-",month[PM_last_yr,1], " 2026",sep=""),
            color="darkred",
            size=3)+
   theme(axis.text.y = element_text(size = 6))+
@@ -585,11 +637,11 @@ ggsave(paste(save_dir,"/","final_bs_n_less_conservative.png",sep=""),
 
 # Percent < 2025
 
-obs<-c_pubs_25 %>% filter(PM==PM_max) %>% select(n_c_25)
+obs<-c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)
 
 
 n_runs_less_than_obs<-bs_output_run_cml %>% 
-  # filter(PM==PM_max) %>% 
+  # filter(PM==PM_last_yr) %>% 
   ungroup() %>% 
   select(cumul_pubs) %>% 
   mutate(less_than_obs=cumul_pubs<obs) %>% 
@@ -598,7 +650,7 @@ n_runs_less_than_obs<-bs_output_run_cml %>%
 percent_below<-n_runs_less_than_obs/runs*100
 
 n_runs_less_than_obs_2<-bs_output_run_cml_less_conservative %>% 
-  # filter(PM==PM_max) %>% 
+  # filter(PM==PM_last_yr) %>% 
   ungroup() %>% 
   select(cumul_pubs) %>% 
   mutate(less_than_obs=if_else(cumul_pubs<as.numeric(obs),TRUE,FALSE)) 
@@ -653,7 +705,7 @@ ggsave(paste(save_dir,"/","bs_composite_fig.png",sep=""),
 #   # group_by(PY,PM) %>% 
 #   tally() %>% 
 #   arrange(PM,agency_primary) %>% 
-#   filter(PM<PM_max+1)
+#   filter(PM<PM_last_yr+1)
 # 
 # 
 # # https://mac-theobio.github.io/QMEE/lectures/permutation_examples.notes.html

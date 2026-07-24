@@ -2093,6 +2093,7 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     mutate(
       agency_short =
         case_when(
+          
           # agency_short=="nphs"~"usphs",
           # agency_short=="usgs"~"interior",
           str_detect(affiliation, "california department") ~ NA_character_,
@@ -2476,7 +2477,7 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
           country == "usa" & str_detect(affiliation, "defense innovation unit") ~ "dod",
           country == "usa" & str_detect(affiliation, "defense medical ethics center") ~ "usuhs",
           country == "usa" & str_detect(affiliation, "frederick national") ~ "nih",
-          country == "usa" & str_detect(affiliation, "national estuarine") ~ "interior",
+          country == "usa" & str_detect(affiliation, "national estuarine") ~ "commerce",
           country == "usa" & str_detect(affiliation, "noaa") ~ "noaa",
           country == "usa" & str_detect(affiliation, "us mission") ~ "state",
           country == "usa" & str_detect(affiliation, "malaria initiative improving malaria") ~ "eop",
@@ -2661,7 +2662,8 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
       .default = as.character(agency_primary)
     ))
 
-
+  
+  
   # Final text changes
   affils_df_corrected <- affils_df_corrected %>%
   mutate(affiliation = gsub("vhagla", "vha greater los angeles", affiliation)) %>%  
@@ -2781,7 +2783,7 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     
     affils_df_corrected <- affils_df_corrected %>%
     mutate(affiliation = case_when(
-
+      affiliation=='usdoi blm' ~'blm',
       agency_primary=='commerce' & str_detect(affiliation,'national center for environmental prediction') ~'national centers for environmental prediction',
       agency_primary=='commerce' & str_detect(affiliation,'noaa alaska fisheries science center') ~'noaa nmfs alaska fisheries science center',
       agency_primary=='commerce' & str_detect(affiliation,'noaa atmospheric turbulence and diffusion division') ~'noaa arl atmospheric turbulence and diffusion division',
@@ -3086,7 +3088,43 @@ agency_primary=='hhs' & str_detect(affiliation,'fda center for biologics evaluat
 )
 
 
-
+    
+    affils_df_corrected <- affils_df_corrected %>%
+      
+      mutate(agency_short = case_when(
+        affil_id==123432690~ "nist",
+        affil_id==115188525~ "usgs",
+        
+        str_detect(affiliation, "nws ") ~ "noaa",
+        str_detect(affiliation, "noaa nws") ~ "noaa",
+        str_detect(affiliation, "national estuarine research") ~ "noaa",
+        agency_primary == "interior" & str_detect(affiliation, "blm") ~ "blm",
+        agency_primary == "interior" & str_detect(affiliation, " national park") ~ "nps",
+        agency_primary == "interior" & str_detect(affiliation, "national historic site") ~ "nps",
+        
+        agency_primary == "interior" & str_detect(affiliation, "national lakeshore") ~ "nps",
+        agency_primary == "interior" & str_detect(affiliation, "national seashore") ~ "nps",
+        agency_primary == "interior" & str_detect(affiliation, "national park service") ~ "nps",
+        agency_primary == "interior" & str_detect(affiliation, "national parks of eastern north carolina") ~ "nps",
+        affil_id == 112622437 ~ "fws",
+        agency_primary == "interior" & str_detect(affiliation, "national fish hatchery") ~ "fws",
+        agency_primary == "interior" & str_detect(affiliation, "usfws") ~ "fws",
+        agency_primary == "interior" & str_detect(affiliation, "fish and wildlife office") ~ "fws",
+        agency_primary == "interior" & str_detect(affiliation, "fish and wildlife conservation office") ~ "fws",
+        
+  
+        agency_primary == "interior" & str_detect(affiliation, "national widlife refuge") ~ "fws",
+        agency_primary == "interior" & str_detect(affiliation, "national widlife") & str_detect(affiliation, "refuge")~ "fws",
+        agency_primary == "interior" & str_detect(affiliation, "cooperative fish and wildlife") ~ "usgs",
+        agency_primary == "interior" & str_detect(affiliation, "usgs") ~ "usgs",
+        agency_primary == "usda" & str_detect(affiliation, "national forest") ~ "usfs", 
+        agency_primary == "usda" & str_detect(affiliation, "usfs") ~ "usfs", 
+        agency_primary == "usda" & str_detect(affiliation, "nrcs") ~ "nrcs", 
+        agency_primary == "usda" & str_detect(affiliation, "ars ") ~ "ars", 
+        agency_primary == "usda" & str_detect(affiliation, " ars") ~ "ars", 
+        .default = as.character(agency_short)
+      ))
+    
   affils_df_corrected <- affils_df_corrected %>%
     mutate(agency_primary = case_when(
       federal == TRUE & !(agency_primary %in% c(
@@ -3158,6 +3196,7 @@ agency_primary=='hhs' & str_detect(affiliation,'fda center for biologics evaluat
     )
 
   # CONTRACTORS AND CONSULTANTS = CORREECT FEDERAL TO FALSE
+  # also includes national paerks conservancy
 
   affils_df_original <- affils_df_original %>%
     mutate(federal = case_when(
@@ -3169,13 +3208,24 @@ agency_primary=='hhs' & str_detect(affiliation,'fda center for biologics evaluat
         118735849, 119756321, 125564413, 124147905, 130621205, 131146576, 129771404,
         101568411, 129027339, 125868899, 132236003, 121850386, 127059382,
         125366315, 123102696, 126342874, 126457955, 129214899, 124218979, 129787947,
-        127423673, 132506320
+        127423673, 132506320, 131522426, 116167349,125152278
       ) ~ FALSE,
       .default = federal
     ))
+  
+# to check affiliation  
+  # 
+  # affils_ag<-affils_df_clean_fed_20260101 %>%
+  #   filter(federal==TRUE) %>%
+  #   filter(agency_primary=="interior") %>%
+  #   select(agency_primary,agency,affil_id,affiliation) %>%
+  #   distinct() %>%
+  #   arrange(agency,affiliation)
 
-
-
-
+  # 131312745 office of minority health and health disparities research
+  # 60005281 national heart lung and blood institute
+  # National Institute of Child Health and Human Development (NICHD)
+  
+  
   return(affils_df_original)
 }

@@ -16,7 +16,8 @@ library(future)
 
 # load packages -----------------------------------------------------------
 
-api<-"38c1ea28aed25f40f11034d20557ccde"
+# 
+api<-"c782e7c10e697fa3c56280cd5a72cfcf"
 api_key<-api
 set_api_key(api)
 
@@ -205,14 +206,15 @@ library(future)
 
 # Set up parallel processing
 plan(multisession, workers = 2)  # Adjust based on API limits and CPU cores
-# done: florida,"michigan"
+
 # "harvard"      
 # "mass_general"      "minn"         "ohio_state"   "penn"         "stanford"    
 # "ucla"         "ucsd"         "ucsf"         "unc_ch"       "uscd"         "washington" 
 
 # Prepare search grid
 search_term_all <- affils_to_search_all %>% 
-  filter(uni=="minn"|uni=="florida"|uni=="michigan") 
+  filter(uni=="harvard")
+  # filter(uni=="minn"|uni=="florida"|uni=="michigan") 
 
 # %>% 
 #   slice(3:81)

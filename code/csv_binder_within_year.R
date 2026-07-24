@@ -38,16 +38,23 @@ library(here)
   # Configuration ----
   data_path <- paste0("scopus_downloads/", cat, "_", date)
   
-  folders <- if (cat == "fed") {
+  folder <- if (cat == "fed") {
     c("usgs", "2020", "2021", "2022", "2023", "2024", "2025", "2026")
   } else if (cat == "uni") {
     c("2020", "2021", "2022", "2023", "2024", "2025", "2026")
+  } else if (cat == "lag_test") {
+    c(
+      # "2019","2020", "2021", "2022", "2023", 
+      "2024"
+      # ,"2025", "2026"
+      )
+    
   } else {
     stop("ERROR: Please enter 'fed' or 'uni' for the variable 'cat'")
   }
   
-
-
+  # data_path <- paste0("scopus_downloads/", cat)
+  # data_dir <- paste0("./data_raw/scopus_downloads/", cat)
   # Setup directory structure ----
   base_dir <- file.path("data_raw", paste0(cat, "_", date))
   dir.create(base_dir, showWarnings = FALSE, recursive = TRUE)
@@ -76,7 +83,7 @@ folder_id <- seq_along(folder)
 # Define folder paths
       
       # setting up the main directory
-  data_dir <- paste("./data_raw/",data,sep="")
+  data_dir <- paste0("./data_raw/","scopus_downloads/",cat,"_",date)
       
       
 folder_path_papers  <- file.path(data_dir, "papers",folder[k])
@@ -400,12 +407,12 @@ authors_df<-authors_df %>%
 # save --------------------------------------------------------------------
 
   # # FOR WITHIN YEAR BINDING - 
-  write_csv(papers_df,paste(main_dir3,"/","papers_df_",folder[k],".csv",sep=""))
-  write_csv(authors_df,paste(main_dir4,"/","authors_df_",folder[k],".csv",sep=""))
-  write_csv(affils_df,paste(main_dir5,"/","affils_df_",folder[k],".csv",sep=""))
+  write_csv(papers_df,paste(base_dir,"/","papers/papers_df_",folder[k],".csv",sep=""))
+  write_csv(authors_df,paste(base_dir,"/","authors/authors_df_",folder[k],".csv",sep=""))
+  write_csv(affils_df,paste(base_dir,"/","affils/affils_df_",folder[k],".csv",sep=""))
   
 
-  write_csv(incompletes_to_remove,paste(main_dir2,"/",sub_dir6,"/","incompletes_removed_",folder[k],".csv",sep=""))
+  write_csv(incompletes_to_remove,paste0(base_dir,"/","incomplete_records_removed/","incompletes_removed_",folder[k],".csv"))
 
     }
 }

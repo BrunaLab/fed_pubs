@@ -8,6 +8,14 @@
 # https://pubs.usgs.gov/
 # save as usgs_YYYYMMDD.csv in './data_raw/usgs_warehouse_downloads'
 
+# process the usgs publication file downloaded from their website ---------
+
+# api_code<-""
+# usgs_mostrecent<-"usgs_20260624.csv"
+# # # Process with `process_usgs.R`
+# source("./code/process_usgs.R")
+# process_usgs(usgs_mostrecent,api_code)
+
  
 ###########################################################################
 ###########################################################################
@@ -18,22 +26,25 @@
 
 
 date<-"20260101"
-PM_max<-12
-PY_max<-2025
+PM_max<-12 # using december - lag time of 3 moinths = ~3-5% underestimate
+PY_max<-2026
 PY_min_dataset<-2020
 PY_min_analyses<-2020
 author_position<-"first"
+# PM_last_yr<-6
+# this is the month_id 
+cutoff<-78  
+# 84 = 12 2026
+# 83 = 11 2026
+# 82 = 10 2026
+# 81 = 9 2026
+# 80 = 8 2026
+# 79 = 7 2026
+# 78 = 6 2026
+
 # author_position<-"anywhere"
 
 # process federal records -------------------------------------------------
-
-# process the usgs publication file downloaded from their website ---------
-
-# api_code<-"---"
-# usgs_mostrecent<-"usgs_20260327.csv"
-# # Process with `process_usgs.R`
-# source("./code/process_usgs.R")
-# process_usgs(usgs_mostrecent,api_code)
 
 # within year: bind csvs for the scopus IDs -------------------------------
 
@@ -87,20 +98,20 @@ prep_analysis_datasets_uni(date, PM_max, PY_min_dataset, PY_max)
 # figures and summaries of results ----------------------------------------
 
 source("./code/make_figs_fed.R")
-make_figs_fed(date,PM_max,PY_min_analyses,PY_max,author_position)
+make_figs_fed(date,PM_max,PY_min_analyses,PY_max,author_position,cutoff)
 
 source("./code/make_figs_uni.R")
-make_figs_uni(date,PM_max,PY_min_analyses,PY_max,author_position)
+make_figs_uni(date,PM_max,PY_min_analyses,PY_max,author_position,cutoff)
 
 
 
 # bootstrapping -----------------------------------------------------------
 
 source("./code/bootstrap_npubs_fed.R")
-bootstrap_npubs_fed(date,PM_max,author_position)
+bootstrap_npubs_fed(date,PY_max,PM_last_yr,author_position)
 
 source("./code/bootstrap_npubs_uni.R")
-bootstrap_npubs_uni(date,PM_max,author_position)
+bootstrap_npubs_uni(date,PY_max,PM_last_yr,author_position)
 
 # render MS ^ Supplementary Information File -------------------------------
 
@@ -119,12 +130,12 @@ bootstrap_npubs_uni(date,PM_max,author_position)
 
 
 # lag test ----------------------------------------------------------------
-
-source("code/lag_test.R")
+library(here)
+source(here("code","lag_test.R"))
 lag_test_output<-lag_test()
 lag_data<-as.data.frame(lag_test_output[1])
 lag_fig<-lag_test_output[2]
-lag_fig<-lag_fig[[1]]
+# lag_fig<-lag_fig[[1]]
 sum(lag_data$n_lag)
 # date1<-"20250901"
 # date2<-"20251010"
