@@ -17,10 +17,10 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
   
   pubs_mo_info <- papers_df_info %>% inner_join(authors_df_info)
   
-  pubs_mo_info %>% group_by(refID) %>% tally() %>% arrange(desc(n))
-  
-  unique(pubs_mo_info$uni)
-  
+  # pubs_mo_info %>% group_by(refID) %>% tally() %>% arrange(desc(n))
+  # 
+  # unique(pubs_mo_info$uni)
+  # 
   
   pubs_mo<-pubs_mo_info %>% 
     filter(!is.na(uni)) %>% 
@@ -33,9 +33,10 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
     arrange(PY, PM) %>% 
     mutate(month_id=row_number()) %>% 
     left_join(month) %>% 
-    mutate(month_name=reorder(month_name,PM))
+    mutate(month_name=reorder(month_name,PM)) |> 
+    filter(uni!="other")
   
-  unique(pubs_mo$uni)
+  # unique(pubs_mo$uni)
   
   
   
@@ -45,27 +46,27 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
     group_by(PY,uni) %>% 
     mutate(cumul_pubs=cumsum(n)) %>% 
     arrange(desc(PY))
-  
-  final_yr<-pubs_mo_cum %>% 
-    filter(PY==PY_max) 
+  # 
+  # final_yr<-pubs_mo_cum %>% 
+  #   filter(PY==PY_max) 
     
     
-  
-  
-  prior_yrs<-pubs_mo_cum %>% 
-    filter(PY<PY_max) 
-  
-  counter<-pubs_mo_cum %>% 
-    select(PM,month_name) %>% 
-    ungroup() %>% 
-    select(-PY) %>% 
-    distinct()
+  # 
+  # 
+  # prior_yrs<-pubs_mo_cum %>% 
+  #   filter(PY<PY_max) 
+  # 
+  # counter<-pubs_mo_cum %>% 
+  #   select(PM,month_name) %>% 
+  #   ungroup() %>% 
+  #   select(-PY) %>% 
+  #   distinct()
   
   prior_yrs_avg<-
-    prior_yrs %>% 
-    group_by(uni,PM) %>% 
+    pubs_mo_cum %>% 
+    group_by(uni,PM,month_name) %>% 
     mutate(n=mean(n)) %>% 
-    group_by(uni,PM) %>% 
+    # group_by(uni,PM,month_name) %>% 
     mutate(cumul=cumsum(n)) %>% 
     arrange(uni,PM) %>% 
     select(PM,month_id,uni,month_name,n) %>% 
@@ -94,9 +95,10 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
   #   mutate(cumul_pubs=cumsum(n)) %>% 
   #   arrange(uni,PM)
   # 
+  # bind_rows(final_yr,prior_yrs) %>% 
   
-  
-  plot_data<-bind_rows(final_yr,prior_yrs) %>% 
+  perc_change<-pubs_mo_cum |> 
+    
     mutate(PY=as.character(PY)) %>% 
     arrange(uni,PY,desc(PM)) %>% 
     group_by(uni,PM) %>% 
@@ -104,6 +106,7 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
     mutate(perc_previous = ((change_n) / lag(cumul_pubs)) * 100) %>%
     mutate(perc_previous=round(perc_previous,2)) %>% 
     arrange(uni,PM,desc(PY)) %>% 
+    drop_na() |> 
     bind_rows(prior_yrs_avg)
   
   
@@ -175,14 +178,11 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
   #   # filter(PY==PY_max-1) %>% 
   #   select(PY,PM,perc_change,uni)
   
-  plot_data<-plot_data %>% 
-    # left_join(perc_change) %>% 
-    # bind_rows(prior_yrs_avg)  %>% 
-    filter(uni!="other") 
+  
     
   
   
-  order<-plot_data %>% 
+  order<-perc_change %>% 
     group_by(uni) %>% 
     mutate(rank=sum(n)) %>% 
     group_by(uni) %>% 
@@ -201,7 +201,9 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
   order<-full_join(order,letters) %>% 
     mutate_all(as.character) %>% 
     select(-PY)
-  plot_data<-plot_data %>% 
+  
+  
+  plot_data<-perc_change %>% 
     left_join(order) %>% 
     rename(perc_change=perc_previous)
   
@@ -262,10 +264,10 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
   
   plot_data<-plot_data %>% 
     ungroup() %>% 
-    mutate(label=if_else(PY=="2024"|PY=="2025",PY,NA)) %>% 
+    mutate(label=if_else(PY=="2024"|PY=="2025"|PY=="avg",PY,NA)) %>% 
     # group_by(PY) %>% 
     mutate(label=if_else(PM==12,label,NA)) %>% 
-    mutate(label=if_else(plot_data$month_id==cutoff,plot_data$PY,label))
+    mutate(label=if_else(PY=="2026" & plot_data$month_id==cutoff,plot_data$PY,label))
     
     
   
@@ -302,7 +304,7 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
     # geom_line(linewidth = if_else(plot_data$PY == "Avg. (all yrs)",1.5,0.75)) + 
     geom_point(size=1.0)+
     # scale_color_manual(values=c(rep("lightgray",6),"#8B0000","black"))+
-    scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000","#8B0000","black"))+
+    scale_color_manual(values=c(rep("lightgray",3),"#36648B","#8B0000","#8B0000","black"))+
     # scale_color_manual(values=c(rep("lightgray",5),"#36648B","#8B0000","black"))+
     scale_linetype_manual(values = c(rep("solid", 6), "solid", "longdash"))+
     # expand_limits(y = 0)+

@@ -8,49 +8,59 @@ pubs_per_month_cumulative <- function(pubs_mo, PY_max,cutoff) {
     arrange(month_id,PY,PM) %>% 
     group_by(PY) %>% 
     mutate(cumul_pubs=cumsum(n)) 
-  
-  prior_yrs<-pubs_mo_cum%>% 
-    filter(PY<PY_max) 
-    
+  # 
+  # prior_yrs<-pubs_mo_cum%>% 
+  #   filter(PY<PY_max) 
+  #   
   
   
   # final_yr<-pubs_mo_cum %>% 
   #   filter(PY==PY_max)
   # 
   
-  final_yr<-pubs_mo_cum %>% 
-    filter(PY==PY_max) 
-    
-  
-  
+  # 
+  # 
+  # final_yr<-pubs_mo_cum %>% 
+  #   filter(PY>=PY_max-1) |> 
+  #   group_by(PM) %>% 
+  #   mutate(change_n = (cumul_pubs - lag(cumul_pubs))) %>%
+  #   mutate(perc_previous = ((change_n) / lag(cumul_pubs)) * 100) %>%
+  #   mutate(perc_previous=round(perc_previous,2)) %>% 
+  #   drop_na() |> 
+  #   arrange(PM,desc(PY)) 
+  # 
   # prior_yrs<-pubs_mo_cum %>% 
-  #   filter(PY<PY_max-1) %>% 
+  #   filter(PY<PY_max) %>% 
   #   arrange(desc(PY))
   # 
   # 
   # 
-  counter<-pubs_mo_cum %>%
-    select(PM,month_name) %>%
-    ungroup() %>%
-    select(-PY) %>%
-    distinct()
+  # counter<-pubs_mo_cum %>%
+  #   select(PM,month_name) %>%
+  #   ungroup() %>%
+  #   select(-PY) %>%
+  #   distinct()
   
-  prior_yrs_avg<-prior_yrs %>% 
-    group_by(PM) %>% 
+  prior_yrs_avg<-pubs_mo_cum %>% 
+    filter(PY<PY_max) |> 
+    group_by(PM,month_name) %>% 
     summarize(n=mean(n)) %>% 
+    ungroup() |> 
     mutate(cumul_pubs=cumsum(n)) %>% 
-    mutate(PY="Avg. (all yrs)") %>% 
-    left_join(counter)
+    mutate(PY="Avg. (all yrs)") 
+  # %>% 
+  #   left_join(counter)
   
   
-  plot_data<-bind_rows(final_yr,prior_yrs) %>% 
+  perc_change<- pubs_mo_cum |> 
     mutate(PY=as.character(PY)) %>% 
-    arrange(PY,desc(PM)) %>% 
+    arrange(desc(PM),PY) %>% 
     group_by(PM) %>% 
       mutate(change_n = (cumul_pubs - lag(cumul_pubs))) %>%
     mutate(perc_previous = ((change_n) / lag(cumul_pubs)) * 100) %>%
       mutate(perc_previous=round(perc_previous,2)) %>% 
-    arrange(PM,desc(PY)) %>% 
+    arrange(desc(PY),PM) %>% 
+    drop_na() |> 
     bind_rows(prior_yrs_avg)
   
   
@@ -110,16 +120,17 @@ pubs_per_month_cumulative <- function(pubs_mo, PY_max,cutoff) {
   
   # label<-plot_data %>% group_by(PY) %>% filter(PM==max(PM)) %>% select(PM)
   plot_data<-
-  plot_data %>%
+  perc_change %>%
     ungroup() %>% 
-    arrange(desc(PM)) %>% 
-    mutate(label=if_else(PM=="12", PY,NA)) %>%
-    mutate(label=if_else(month_id==cutoff, PY,label)) 
+    group_by(PY) |> 
+    mutate(label=if_else(PM==max(PM), PY,NA)) |> 
+    ungroup()
     
   
   
   pubs_mo_cum_fig<-
     plot_data %>% 
+    arrange(PY) |> 
     # filter(PM<=PM_max) %>% 
     # mutate(label = if_else(PM == max(PM), as.character(PY), NA_character_)) %>% 
     # mutate(label = if_else(PY == "Avg. (all yrs)", NA, as.character(label))) %>% 
@@ -133,7 +144,7 @@ pubs_per_month_cumulative <- function(pubs_mo, PY_max,cutoff) {
     geom_point(size=1.0)+
     # scale_color_manual(values=c(rep("darkgray",6),"#8B0000","black"))+
     # scale_color_manual(values=c(rep("darkgray",5),"#8B0000","black"))+
-    scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000","#8B0000","black"))+
+    scale_color_manual(values=c(rep("lightgray",4),"#8B0000","#8B0000","gray"))+
     # scale_color_manual(values=c(rep("lightgray",5),"#36648B","#8B0000","black"))+
     scale_linetype_manual(values = c(rep("solid", 6), "solid", "longdash"))+
     # expand_limits(y = 0)+

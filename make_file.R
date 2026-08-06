@@ -33,7 +33,7 @@ PY_min_analyses<-2020
 author_position<-"first"
 # PM_last_yr<-6
 # this is the month_id 
-cutoff<-78  
+cutoff<-77  
 # 84 = 12 2026
 # 83 = 11 2026
 # 82 = 10 2026
@@ -41,6 +41,7 @@ cutoff<-78
 # 80 = 8 2026
 # 79 = 7 2026
 # 78 = 6 2026
+# 77 = 5 2026
 
 # author_position<-"anywhere"
 

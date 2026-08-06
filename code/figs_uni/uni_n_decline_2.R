@@ -1,12 +1,14 @@
 uni_n_decline_2 <- function(uni_n_decline) {
   
-  
+  filter_mo<- uni_n_decline |> ungroup() |> filter(PY==max(PY)) |> filter(PM==max(PM)) |> select(PM) |> distinct() 
   
   
   uni_n_decline_2_fig<- uni_n_decline %>%
-    filter(uni!="other") %>% 
+    # filter(uni!="other") %>% 
     # filter(PY<PY_max %>% 
-      group_by(PY) %>% 
+    filter(PM<=as.numeric(filter_mo)) |> 
+    ungroup() |> 
+    group_by(PY) %>% 
       mutate(yr_total=sum(n)) %>% 
       mutate(uni = fct_reorder(uni, desc(n))) %>%
       mutate(PY=as.factor(PY)) %>% 

@@ -1,11 +1,11 @@
-agency_n_decline_bar_facets <- function(agency_n_decline_first,threshhold_ct, PY_max) {
+agency_n_decline_bar_facets <- function(agency_n_decline_first,threshhold_ct, PY_max,cutoff) {
   
   library(tidyverse)
   library(patchwork)
   
   
   
-    fig_data<-agency_n_decline_first %>% 
+  fig_data<-agency_n_decline_first %>% 
     # filter(PY>2019) %>% 
       filter(PY>2020) %>% 
       filter(agency_primary%in%threshhold_ct$agency_primary) %>% 
@@ -21,26 +21,31 @@ agency_n_decline_bar_facets <- function(agency_n_decline_first,threshhold_ct, PY
         agency_primary == "Commerce"~"(F) Dept Commerce",
         agency_primary == "Interior"~"(G) Dept Interior",
         agency_primary == "NASA"~"(H) NASA",
-        # agency_primary == "Smithsonian"~"(I) Smithsonian",
-        agency_primary == "NSF"~"National Science Foundation",
-        agency_primary == "EPA"~"Environmental Protection Agency",
-        agency_primary == "DOJ"~"Justice",
-        agency_primary == "DOT"~"Transportation",
-        agency_primary == "HUD"~"Housing & Urban Development",
-        agency_primary == "DHS"~"Homeland Security",
-        agency_primary == "Other"~"Other federal units",
+        agency_primary == "Smithsonian"~"(I) Smithsonian",
+        agency_primary == "NSF"~"(J) National Science Foundation",
+        # agency_primary == "EPA"~"Environmental Protection Agency",
+        # agency_primary == "DOJ"~"Justice",
+        # agency_primary == "DOT"~"Transportation",
+        # agency_primary == "HUD"~"Housing & Urban Development",
+        # agency_primary == "DHS"~"Homeland Security",
+        # agency_primary == "Other"~"Other federal units",
         .default = as.character(agency_primary)
       )
       )
     
     
-  
+  fig_data<-  fig_data %>% 
+    filter(!is.na(month)) %>% 
+    filter(month<=cutoff) %>% 
+    group_by(PY) %>% 
+    filter(PM==max(PM))
     
     
     
     
-    order<-fig_data %>% group_by(agency_primary) %>% 
-      mutate(rank=sum(n)) %>% 
+    order<-fig_data %>% 
+      group_by(agency_primary) %>% 
+      mutate(rank=sum(cumul_pubs)) %>% 
       slice_head(n=1) %>% 
       arrange(desc(rank)) %>% 
       mutate(agency_primary = fct_reorder(agency_primary, rank)) %>%
@@ -59,9 +64,9 @@ agency_n_decline_bar_facets <- function(agency_n_decline_first,threshhold_ct, PY
     labs(x = "Year", size=7)+
     labs(y = "Percent change in productivity", size=5)+
     geom_bar(stat="identity", color="black")+
-    scale_fill_manual(values=c(rep("#36648B",4),"#8B0000"))+
+    scale_fill_manual(values=c(rep("#36648B",5),rep("#8B0000",2)))+
     # scale_fill_manual(values=c("#8B0000",rep("#36648B",4),"#8B0000"))+
-    geom_text(aes(label=n), position=position_dodge(width=0.9), color="black", size = 3)+
+    geom_text(aes(label=cumul_pubs), position=position_dodge(width=0.9), color="black", size = 3)+
     
     facet_wrap(~factor(agency_primary, c(as.vector(order$agency_primary))),
                ncol = 2, 

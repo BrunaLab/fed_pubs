@@ -1,12 +1,6 @@
 # PY = the max year for which you want pubs per year
 
-total_pubs_per_year <- function(papers_dataset, PY_max) {
-  
-  
-  pubs_yr <- papers_dataset %>% 
-    distinct(refID,PY) %>% 
-    group_by(PY) %>% 
-    tally()
+total_pubs_per_year <- function(pubs_yr, PY_max) {
   
   
   

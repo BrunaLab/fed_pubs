@@ -147,7 +147,7 @@ cutoff<-cutoff$month_id
   
 
 
-
+# no of 1st (lead) authors per agency per year
 la_by_agencyyr<-authors_dataset %>% group_by(PY,agency_primary) %>% tally() %>% arrange(agency_primary,desc(PY))
 
 # message("focal dataset chosen")
@@ -155,34 +155,22 @@ la_by_agencyyr<-authors_dataset %>% group_by(PY,agency_primary) %>% tally() %>% 
 
 # publications per year ---------------------------------------------------
 
-# 
-# pubs_by_affil<-authors_dataset %>% 
-#   filter(federal==TRUE) %>% 
-#   group_by(affil_id,agency_primary,agency) %>% 
-#   tally() %>% 
-#   arrange(desc(n)) 
-# 
-# pubs_by_agency<-authors_dataset %>% 
-#   filter(federal==TRUE) %>% 
-#   group_by(agency_primary,
-#            agency) %>% 
-#   tally() %>% 
-# arrange(desc(n))
-#   arrange(agency_primary,desc(n)) 
-# 
-# pubs_by_affil
+message("calculating pubs_per_yr of focal dataset")
 
-# message("calculating pubs_per_yr of focal dataset")
+# papers_dataset |> select(month_id,PM,PY) |> distinct() |> arrange(desc(month_id))
 
-papers_dataset |> select(month_id,PM,PY) |> distinct() |> arrange(desc(month_id))
+# This is all pubvlications indexed at most recent search including any indexed for any month of 2026,
+# *not* just up to the final month analyzed
+
 pubs_yr <- papers_dataset %>%
   distinct(refID,PY) %>%
   group_by(PY) %>%
   tally()
 
 
+
 source("code/figs_fed/total_pubs_per_year.R")
-pubs_yr_fig<-total_pubs_per_year(papers_dataset,PY_max)
+pubs_yr_fig<-total_pubs_per_year(pubs_yr,PY_max)
 pubs_yr_fig
 
 
@@ -198,28 +186,27 @@ ggsave(paste(save_dir,"/","total_pubs_per_yr.png",sep=""),
 
 # message("error check 1")
 
-month<-data.frame(month_name=month.abb,PM=seq(1:12)) %>% 
-  mutate(month_name=as.factor(month_name)) 
+# month<-data.frame(month_name=month.abb,PM=seq(1:12)) %>% 
+#   mutate(month_name=as.factor(month_name)) 
 
+# 
+# source("code/count_pubs_per_mo.R")
+# # message("error check 3")
 
-
-source("code/count_pubs_per_mo.R")
-# message("error check 3")
-
-
-pubs_mo<-papers_dataset %>%
-  group_by(PM, PY) %>%
-  tally() %>%
-  mutate(PM=as.numeric(PM),
-         PY=as.numeric(PY)) %>% 
-  arrange(PY, PM) %>% 
-  ungroup() %>% 
-  mutate(month=row_number()) %>% 
-  left_join(month) %>% 
-  mutate(month_name=reorder(month_name,PM)) %>% 
-  group_by(PY,PM) %>% 
-  filter(PY!=PY_max| PM<=PM_max) %>% 
-  arrange(desc(PY),PM) 
+# pubs_mo<-papers_dataset %>%
+#   group_by(PM, PY) %>%
+#   tally() %>%
+#   mutate(PM=as.numeric(PM),
+#          PY=as.numeric(PY)) %>% 
+#   arrange(PY, PM) %>% 
+#   ungroup() %>% 
+#   mutate(month=row_number()) %>% 
+#   left_join(month) %>% 
+#   mutate(month_name=reorder(month_name,PM)) %>% 
+#   group_by(PY,PM) %>% 
+#   # filter(PY!=PY_max| PM<=PM_max) %>% 
+#   # filter(PY!=PY_max) %>% 
+#   arrange(desc(PY),PM) 
 # 
 # cutoff<-pubs_mo %>% 
 #   filter(PM==PM_last_yr) %>% 
@@ -236,11 +223,13 @@ pubs_mo<-papers_dataset %>%
 
 # pubs_mo %>% filter(PM<(PM_max+1)) %>% arrange(PM,desc(PY))
 # message("error check 4")
+source("code/count_pubs_per_mo.R")
+pubs_mo<-count_pubs_per_mo(papers_dataset)
 
 source("code/figs_fed/pubs_per_month.R")
 # message("error check 5")
 
-pubs_mo_fig<-pubs_per_month(pubs_mo,PY_max)
+pubs_mo_fig<-pubs_per_month(pubs_mo)
 pubs_mo_fig
 # SAVE IMAGE
 # message("error check 6")
@@ -252,98 +241,6 @@ ggsave(paste(save_dir,"/","pubs_per_month.png",sep=""),
 # message("pubs per month fig saved")
 # pubs per month_cumulative -----------------------------------------------
 
-# 
-# count_cumul_pubs_per_month <- function(papers_dataset) {
-#   
-#   pubs_mo_cumulative <-
-#     papers_dataset %>%
-#     group_by(PM, PY) %>%
-#     tally() %>%
-#     mutate(PM=as.numeric(PM),
-#            PY=as.numeric(PY)) %>%
-#     arrange(PY, PM) %>%
-#     ungroup() %>%
-#     mutate(month=row_number()) %>%
-#     group_by(PY) %>%
-#     mutate(cumul_pubs=cumsum(n))
-# 
-# # pubs_mo_cumulative<-count_cumul_pubs_per_month(papers_dataset)
-# # last number is max month of focal year (ie 2025)
-# 
-# # pubs_mo_cumulative %>% filter(PM<(PM_max+1)) %>% arrange(PM,desc(PY))
-# 
-# pubs_mo<-count_pubs_per_mo(papers_dataset)
-# 
-# pubs_mo_cum<-pubs_mo %>% 
-#   group_by(PY) %>% 
-#   mutate(cumul_pubs=cumsum(n)) 
-# 
-# final_yr<-pubs_mo_cum %>% 
-#   filter(PY==PY_max) %>% 
-#   filter(PM<PM_max+1) 
-# 
-# 
-# prior_yrs<-pubs_mo_cum %>% 
-#   filter(PY<PY_max) 
-# 
-# prior_yrs %>% 
-#   filter(PM==12) %>% 
-#   ungroup() %>% 
-#   mutate(perc=(cumul_pubs-lag(cumul_pubs))/lag(cumul_pubs)*100)
-# 
-# counter<-pubs_mo_cum %>% 
-#   ungroup() %>% 
-#   select(PM,month_name) %>% 
-#   distinct()
-# 
-# prior_yrs_avg<-pubs_mo_cum %>% 
-#   filter(month_id<cutoff) %>% 
-#   group_by(PM) %>% 
-#   summarize(n=mean(n)) %>% 
-#   mutate(cumul_pubs=cumsum(n)) %>% 
-#   mutate(PY="Avg. (all yrs)") %>% 
-#   left_join(counter)
-# 
-# plot_data<-bind_rows(final_yr,prior_yrs) %>% 
-#   mutate(PY=as.character(PY)) %>% 
-#   bind_rows(prior_yrs_avg)
-# 
-# # percent change from previous years
-# 
-# perc_change_avg<-final_yr %>% 
-#   mutate(PY=as.character(PY)) %>% 
-#   bind_rows(prior_yrs_avg) %>% 
-#   filter(PM==PM_max) %>% 
-#   ungroup() %>% 
-#   mutate(change_n = (cumul_pubs - lead(cumul_pubs))) %>%
-#   mutate(perc_previous = ((change_n) / lead(cumul_pubs)) * 100) %>% 
-#   mutate(perc_previous=round(perc_previous,2)) %>% 
-#   filter(PY==PY_max) %>% 
-#   rename(perc_mean=perc_previous)
-# 
-# perc_change<-pubs_mo_cum %>% 
-#   filter(PM==PM_max)%>% 
-#   ungroup() %>% 
-#   mutate(change_n = (cumul_pubs - lag(cumul_pubs))) %>%
-#   mutate(perc_previous = ((change_n) / lag(cumul_pubs)) * 100) %>% 
-#   mutate(perc_previous=round(perc_previous,2))
-# 
-# 
-# 
-# 
-# return(list(plot_data,perc_change,pubs_mo_cumulative))
-# 
-# }
-# 
-# foo<-count_cumul_pubs_per_month(papers_dataset)
-# count_cumul_pubs_per_month
-# write_csv(plot_data[[1]],"./data_clean/cumulative_pubs_monthly_fed_first.csv")
-# write_csv(plot_data[[2]],"./docs/summary_info/perc_change_fed_first.csv")
-
-
-# write_csv(plot_data[[1]],"./data_clean/cumulative_pubs_monthly_fed_only.csv")
-# write_csv(plot_data[[2]],"./docs/summary_info/perc_change_fed_only.csv")
-
 # message("error check 7")
 source("code/figs_fed/pubs_per_month_cumulative_multipanel.R")
 # message("error check 8")
@@ -353,16 +250,17 @@ pubs_mo_fig_cumulative<-pubs_per_month_cumulative_multipanel(papers_dataset,
                                                              PY_max)
 # perc_chg_panel1<-pubs_mo_fig_cumulative[[2]]
 # perc_chg_panel2<-pubs_mo_fig_cumulative[[4]]
-fig<-pubs_mo_fig_cumulative[[7]]
+fig<-pubs_mo_fig_cumulative[[4]]
 # message("error check 9")
 fig
 ggsave(paste(save_dir,"/","pubs_mo_cum_fig_multipanel.png",sep=""),
           width = 8, height = 10, units = "in",
           device='png', dpi=700)  
 
-perc_change_cumul_only_feds<-as.data.frame(pubs_mo_fig_cumulative[4])
-perc_change_cumul_first_fed<-as.data.frame(pubs_mo_fig_cumulative[2])
-perc_change_cumul_any_fed<-as.data.frame(pubs_mo_fig_cumulative[6])
+perc_change_cumul_first_fed<-as.data.frame(pubs_mo_fig_cumulative[1]) %>% mutate(cat="first_fed")
+perc_change_cumul_only_feds<-as.data.frame(pubs_mo_fig_cumulative[2])%>% mutate(cat="only_feds")
+perc_change_cumul_any_fed<-as.data.frame(pubs_mo_fig_cumulative[3])%>% mutate(cat="any_fed")
+
 write_csv(perc_change_cumul_only_feds,paste(save_dir,"/","perc_change_cumul_only_feds.csv",sep="")) 
 
 write_csv(perc_change_cumul_first_fed,paste(save_dir,"/","perc_change_cumul_first_fed.csv",sep="")) 
@@ -371,11 +269,11 @@ write_csv(perc_change_cumul_any_fed,paste(save_dir,"/","perc_change_cumul_any_fe
 
 
 #TODO: convert the three csvs saved above to just one below, chanmge in Rmd
-perc_change_cumul_only_feds<-perc_change_cumul_only_feds %>% mutate(cat="only_feds")
-perc_change_cumul_first_fed<-perc_change_cumul_first_fed %>% mutate(cat="first_fed")
-perc_change_cumul_any_fed<-perc_change_cumul_any_fed %>% mutate(cat="any_fed")
+# perc_change_cumul_only_feds<-perc_change_cumul_only_feds %>% mutate(cat="only_feds")
+# perc_change_cumul_first_fed<-perc_change_cumul_first_fed %>% mutate(cat="first_fed")
+# perc_change_cumul_any_fed<-perc_change_cumul_any_fed %>% mutate(cat="any_fed")
 
-agency_n_decline_sum<-bind_rows(perc_change_cumul_only_feds,perc_change_cumul_first_fed,perc_change_cumul_any_fed)
+# agency_n_decline_sum<-bind_rows(perc_change_cumul_only_feds,perc_change_cumul_first_fed,perc_change_cumul_any_fed)
 
 # message("error check 10")
 # message("pubs_mo_cum_fig_multipanel.png saved")
@@ -438,8 +336,7 @@ agency_n_decline_sum<-bind_rows(perc_change_cumul_only_feds,perc_change_cumul_fi
 # names(authors_dataset)
 
 
-total_pubs_per_agency <- authors_df_fed_anywhere %>% 
-  # filter(federal==TRUE) %>% 
+total_pubs_per_agency <- authors_dataset %>% 
   mutate(agency=if_else(agency=="us department of the interior", "interior",agency)) %>% 
   mutate(agency=if_else(agency=="federal reserve system", "frs",agency)) %>% 
   mutate(agency=if_else(agency=="us department of defense", "dod",agency)) %>% 
@@ -450,7 +347,7 @@ total_pubs_per_agency <- authors_df_fed_anywhere %>%
   summarize(n=n_distinct(refID)) %>% 
   arrange(desc(n))
 
-threshold<-4000
+threshold<-2500
 
 agencies_over_thresh<-total_pubs_per_agency %>% 
   filter(n>=threshold) %>% 
@@ -467,69 +364,65 @@ agencies_under_thresh<-total_pubs_per_agency %>%
 
 agency_subset<-agencies_over_thresh$agency_primary
 
-agency_n_decline_first <-
-  authors_dataset %>%
-  filter(agency_primary %in% tolower(agency_subset)) %>%
-  group_by(PY,PM) %>% 
-  filter(month_id<cutoff) %>% 
-  group_by(agency_primary, PY) %>%
-  tally() %>% 
-  group_by(agency_primary) %>%
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+
+source("code/count_pubs_per_mo_by_agency.R")
+agency_n_decline_first<-count_pubs_per_mo_by_agency(authors_dataset) %>% 
   mutate(author_position="first")
+write_csv(agency_n_decline_first,paste(save_dir,"/","perc_change_agency_fed.csv",sep="")) 
+# agency_n_decline_first_last_yr<-
+# authors_dataset %>%
+#   # filter(agency_primary %in% tolower(agency_subset)) %>%
+#   filter(PY>=PY_max-1) %>% 
+#   filter(month_id<=cutoff) %>%
+#   group_by(agency_primary, PY) %>%
+#   tally() %>% 
+#   arrange(agency_primary,PY) %>% 
+#   group_by(agency_primary) %>%
+#   mutate(decline_n = (n - lag(n))) %>%
+#   mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+#   mutate(author_position="first") %>% 
+#   filter(PY==PY_max)
 
-agency_n_decline_first_last_yr<-
-authors_dataset %>%
-  filter(agency_primary %in% tolower(agency_subset)) %>%
-  filter(PY>=PY_max-1) %>% 
-  filter(month_id<=cutoff) %>%
-  group_by(agency_primary, PY) %>%
-  tally() %>% 
-  arrange(agency_primary,PY) %>% 
-  group_by(agency_primary) %>%
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
-  mutate(author_position="first") %>% 
-  filter(PY==PY_max)
-
-
-
-agency_n_decline_first<-bind_rows(agency_n_decline_first,agency_n_decline_first_last_yr) %>% 
-  arrange(agency_primary,PY)
-
-
-
-agency_n_decline_only <-
-  authors_only_fed %>%
-  filter(agency_primary %in% tolower(agency_subset)) %>%
-  group_by(PY,PM) %>% 
-  filter(month_id<cutoff) %>% 
-  group_by(agency_primary, PY) %>%
-  tally() %>% 
-  group_by(agency_primary) %>%
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
-  mutate(author_position="all_feds")
-
-agency_n_decline_only_last_yr<-
-  authors_only_fed %>%
-  filter(agency_primary %in% tolower(agency_subset)) %>%
-  filter(PY>=PY_max-1) %>% 
-  filter(month_id<=cutoff) %>%
-  group_by(agency_primary, PY) %>%
-  tally() %>% 
-  group_by(agency_primary) %>%
-  ungroup() %>% 
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
-  mutate(author_position="all_feds") %>% 
-  mutate(PY=as.numeric(PY)) %>% 
-  filter(PY==PY_max)
-
-agency_n_decline_only<-bind_rows(agency_n_decline_only,agency_n_decline_only_last_yr) %>% 
-  arrange(agency_primary,PY)
 # 
+# 
+# agency_n_decline_first<-bind_rows(agency_n_decline_first,agency_n_decline_first_last_yr) %>% 
+#   arrange(agency_primary,PY)
+
+
+agency_n_decline_only<-count_pubs_per_mo_by_agency(authors_only_fed) %>% 
+  mutate(author_position="all_feds")
+write_csv(agency_n_decline_first,paste(save_dir,"/","perc_change_agency_all_authors_fed.csv",sep="")) 
+# 
+# agency_n_decline_only <-
+#   authors_only_fed %>%
+#   filter(agency_primary %in% tolower(agency_subset)) %>%
+#   group_by(PY,PM) %>% 
+#   filter(month_id<cutoff) %>% 
+#   group_by(agency_primary, PY) %>%
+#   tally() %>% 
+#   group_by(agency_primary) %>%
+#   mutate(decline_n = (n - lag(n))) %>%
+#   mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+#   mutate(author_position="all_feds")
+# 
+# agency_n_decline_only_last_yr<-
+#   authors_only_fed %>%
+#   filter(agency_primary %in% tolower(agency_subset)) %>%
+#   filter(PY>=PY_max-1) %>% 
+#   filter(month_id<=cutoff) %>%
+#   group_by(agency_primary, PY) %>%
+#   tally() %>% 
+#   group_by(agency_primary) %>%
+#   ungroup() %>% 
+#   mutate(decline_n = (n - lag(n))) %>%
+#   mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+#   mutate(author_position="all_feds") %>% 
+#   mutate(PY=as.numeric(PY)) %>% 
+#   filter(PY==PY_max)
+# 
+# agency_n_decline_only<-bind_rows(agency_n_decline_only,agency_n_decline_only_last_yr) %>% 
+#   arrange(agency_primary,PY)
+# # 
 # agency_n_decline_sum<- agency_n_decline %>%
 #   # filter(author_position=="any") %>%
 #   select(agency_primary,PY,n) %>%
@@ -562,16 +455,14 @@ agency_n_decline_only<-bind_rows(agency_n_decline_only,agency_n_decline_only_las
 # filter(PY > 2023)
 # message("error check 13")
 source("code/figs_fed/pubs_per_month_cumulative_agency.R")
-pubs_per_month_cumulative_agency<-pubs_per_month_cumulative_agency(papers_dataset,authors_dataset,PY_max,cutoff)
+pubs_per_month_cumulative_agency<-pubs_per_month_cumulative_agency(agency_n_decline_first,PY_max,cutoff,agencies_over_thresh)
+pubs_per_month_cumulative_agency
 
-perc_change<-as.data.frame(pubs_per_month_cumulative_agency[[1]])
-write_csv(perc_change,paste(save_dir,"/","perc_change_agency_fed.csv",sep="")) 
+
 # ggsave("./docs/images/pubs_mo_cum_agency_lines.png",
 #        width = 11, height = 8, units = "in",
 #        device='png', dpi=700)
 
-pubs_mo_cum_agency_lines<-pubs_per_month_cumulative_agency[[2]]
-pubs_mo_cum_agency_lines
 ggsave(paste(save_dir,"/","pubs_mo_cum_agency_lines.png",sep=""),
        width = 8, height = 10, units = "in",
        device='png', dpi=700)
@@ -591,18 +482,9 @@ ggsave(paste(save_dir,"/","pubs_mo_cum_agency_lines.png",sep=""),
 
 
 # bar chart percent by agency ---------------------------------------------
-threshold<-6000
+# threshold<-10000
 
-threshhold_ct<-authors_dataset %>% 
-  mutate(agency=if_else(agency=="us department of the interior", "interior",agency)) %>% 
-  mutate(agency=if_else(agency=="federal reserve system", "frs",agency)) %>% 
-  mutate(agency=if_else(agency=="us department of defense", "dod",agency)) %>% 
-  select(refID,agency_primary) %>% 
-  distinct() %>% 
-  drop_na() %>% 
-  group_by(agency_primary) %>% 
-  summarize(n=n_distinct(refID)) %>% 
-  arrange(desc(n)) %>% 
+threshhold_ct<-total_pubs_per_agency %>% 
   filter(n>=threshold) %>% 
   select(agency_primary)
 
@@ -622,8 +504,8 @@ threshhold_ct<-authors_dataset %>%
 
 
 source("code/figs_fed/agency_n_decline_bar_facets.R")
-agency_perc_decline_bar_fig2 <- agency_n_decline_bar_facets(agency_n_decline_first, threshhold_ct, PY_max) 
-
+agency_perc_decline_bar_fig2 <- agency_n_decline_bar_facets(agency_n_decline_first, threshhold_ct, PY_max,cutoff) 
+agency_perc_decline_bar_fig2
 ggsave(paste(save_dir,"/","perc_change_bar_multipanel_2.png",sep=""),
        width = 6, height = 8, units = "in",
        device='png', dpi=700)  
@@ -639,7 +521,7 @@ ggsave(paste(save_dir,"/","perc_change_bar_multipanel_2.png",sep=""),
 focal_agencies<-c(
    "noaa",
    "nih",
-   "blm",
+   # "blm",
    "usgs",
    "fws",
   "nps",
@@ -650,7 +532,8 @@ focal_n_decline_first <-
   authors_dataset %>%
   # filter(agency_primary %in% tolower(agency_subset)) %>%
   # mutate(PM=if_else(PY==2025,5,PM)) %>%
-  filter(PM<(PM_max+1)) %>%
+  filter(month_id<=cutoff) %>% 
+  # filter(PM<(PM_max+1)) %>%
   filter(agency%in%focal_agencies) %>% 
   group_by(agency, PY) %>%
   tally() %>%
@@ -663,46 +546,46 @@ focal_n_decline_first <-
 
 source("code/figs_fed/focal_n_decline_bar_facets.R")
 focal_perc_decline_bar_fig <- focal_n_decline_bar_facets(focal_n_decline_first,PY_max) 
-
+focal_perc_decline_bar_fig
 ggsave(paste(save_dir,"/","perc_change_bar_multipanel_focal.png",sep=""),
        width = 6, height = 8, units = "in",
        device='png', dpi=700)  
 
 
 
-
-focal_n_decline_first
-
-focal_n_decline_first %>%
-  filter(PY>2021) %>% 
-  ggplot(aes(x=PY, y=n)) +
-  geom_line() +
-  geom_point() + 
-  facet_wrap(~agency, scales="free_y", ncol=1)
-
+# 
+# focal_n_decline_first
+# 
+# focal_n_decline_first %>%
+#   filter(PY>2021) %>% 
+#   ggplot(aes(x=PY, y=n)) +
+#   geom_line() +
+#   geom_point() + 
+#   facet_wrap(~agency, scales="free_y", ncol=1)
+# 
 
 
 
 
 # table for ms ------------------------------------------------------------
 
-
-agency_n_decline_first <-
-  authors_dataset %>%
-  # filter(agency_primary %in% tolower(agency_subset)) %>%
-  # mutate(PM=if_else(PY==2025,5,PM)) %>%
-  # group_by(PY,PM) %>% 
-  # filter(PY!=PY_max| PM<=PM_max) %>% 
-  filter(PM<=PM_max) %>%
-  group_by(agency_primary, PY) %>%
-  tally() %>%
-  group_by(agency_primary) %>%
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
-  mutate(author_position="first") 
+# 
+# agency_n_decline_first <-
+#   authors_dataset %>%
+#   # filter(agency_primary %in% tolower(agency_subset)) %>%
+#   # mutate(PM=if_else(PY==2025,5,PM)) %>%
+#   # group_by(PY,PM) %>% 
+#   # filter(PY!=PY_max| PM<=PM_max) %>% 
+#   filter(PM<=PM_max) %>%
+#   group_by(agency_primary, PY) %>%
+#   tally() %>%
+#   group_by(agency_primary) %>%
+#   mutate(decline_n = (n - lag(n))) %>%
+#   mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+#   mutate(author_position="first") 
 
 # write_csv(agency_n_decline_first,"./docs/summary_info/agency_n_decline_first.csv")
-write_csv(agency_n_decline_first,paste(save_dir,"/","agency_n_decline_first.csv",sep=""))
+# write_csv(agency_n_decline_first,paste(save_dir,"/","agency_n_decline_first.csv",sep=""))
 
 # message("error check 14")
 

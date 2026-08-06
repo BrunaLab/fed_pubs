@@ -141,7 +141,7 @@ pubs_yr <- papers_dataset %>%
 
 source("code/figs_uni/total_pubs_per_year.R")
 pubs_yr_fig<-total_pubs_per_year(pubs_yr,PY_max)
-
+# pubs_yr_fig
 ggsave(paste(save_dir,"/","total_pubs_per_yr_uni.png",sep=""),
        width = 6, height = 8, units = "in",
        device='png', dpi=700)  
@@ -293,45 +293,45 @@ total_pubs_per_uni <- authors_dataset %>%
 
 years_info<-papers_dataset %>% select(refID,PY,PM,month_id)
 names(authors_dataset)
-
-uni_n_decline_first <-
-  authors_dataset %>%
-  left_join(years_info) %>% 
-  # filter(uni %in% uni_subset) %>%
-  # mutate(PM=if_else(PY==2025,5,PM)) %>%
-  filter(PY<PY_max) %>% 
-  group_by(uni, PY) %>%
-  tally() %>%
-  group_by(uni) %>%
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
-  mutate(author_position="first") 
-  
-
-final_month<-pubs_mo_cum |> 
-  filter(month_id==cutoff) |> 
-  ungroup() |> 
-  select(PM) |> 
-  distinct() %>% 
-  droplevels()
-final_month<-as.character(final_month$PM)
-
-uni_n_decline_first_last_yr <-
-  authors_dataset %>%
-  left_join(years_info) %>% 
-  # filter(uni %in% uni_subset) %>%
-  # mutate(PM=if_else(PY==2025,5,PM)) %>%
-  filter(PY>=PY_max-1) %>% 
-  filter(PM<=final_month) %>%
-  group_by(uni, PY) %>%
-  tally() %>%
-  group_by(uni) %>%
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
-  mutate(author_position="first") %>% 
-  filter(PY==PY_max)
-uni_n_decline_first <- bind_rows(uni_n_decline_first,uni_n_decline_first_last_yr) %>% 
-  arrange(uni,desc(PY)) %>% filter(uni!="other")
+# 
+# uni_n_decline_first <-
+#   authors_dataset %>%
+#   left_join(years_info) %>% 
+#   # filter(uni %in% uni_subset) %>%
+#   # mutate(PM=if_else(PY==2025,5,PM)) %>%
+#   filter(PY<PY_max) %>% 
+#   group_by(uni, PY) %>%
+#   tally() %>%
+#   group_by(uni) %>%
+#   mutate(decline_n = (n - lag(n))) %>%
+#   mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+#   mutate(author_position="first") 
+#   
+# 
+# final_month<-pubs_mo_cum |> 
+#   filter(month_id==cutoff) |> 
+#   ungroup() |> 
+#   select(PM) |> 
+#   distinct() %>% 
+#   droplevels()
+# final_month<-as.numeric(final_month$PM)
+# 
+# uni_n_decline_first_last_yr <-
+#   authors_dataset %>%
+#   left_join(years_info) %>% 
+#   # filter(uni %in% uni_subset) %>%
+#   # mutate(PM=if_else(PY==2025,5,PM)) %>%
+#   filter(PY>=PY_max-1) %>% 
+#   filter(PM<=final_month) %>%
+#   group_by(uni, PY) %>%
+#   tally() %>%
+#   group_by(uni) %>%
+#   mutate(decline_n = (n - lag(n))) %>%
+#   mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+#   mutate(author_position="first") %>% 
+#   filter(PY==PY_max)
+# uni_n_decline_first <- bind_rows(uni_n_decline_first,uni_n_decline_first_last_yr) %>% 
+#   arrange(uni,desc(PY)) %>% filter(uni!="other")
 
 # uni_n_decline_last <-
 #   last_authors %>%
@@ -359,7 +359,7 @@ uni_n_decline_first <- bind_rows(uni_n_decline_first,uni_n_decline_first_last_yr
 #   mutate(author_position="any")
 
 # uni_n_decline<-bind_rows(uni_n_decline_first,uni_n_decline_last,uni_n_decline_any) %>% mutate(PY=as.numeric(PY))
-uni_n_decline<-uni_n_decline_first %>% mutate(PY=as.numeric(PY))
+# uni_n_decline<-uni_n_decline_first %>% mutate(PY=as.numeric(PY))
 
 
 
@@ -369,36 +369,56 @@ uni_n_decline<-uni_n_decline_first %>% mutate(PY=as.numeric(PY))
 # this doesnt corrct for 2026 being only 6 mos
 
   
-  uni_n_decline_first_pooled <-
-  authors_dataset %>%
-  left_join(years_info) %>% 
-    filter(uni!="other") %>% 
-  # filter(uni %in% uni_subset) %>%
-  # mutate(PM=if_else(PY==2025,5,PM)) %>%
-  filter(PY<PY_max) %>% 
-  group_by(PY) %>%
-  tally() %>%
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
-  mutate(author_position="first") 
+  # uni_n_decline_first_pooled <-
+  # authors_dataset %>%
+  # left_join(years_info) %>% 
+  #   filter(uni!="other") %>% 
+  # # filter(uni %in% uni_subset) %>%
+  # # mutate(PM=if_else(PY==2025,5,PM)) %>%
+  # filter(PY<PY_max) %>% 
+  # group_by(PY) %>%
+  # tally() %>%
+  # mutate(decline_n = (n - lag(n))) %>%
+  # mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+  # mutate(author_position="first") 
 
 
-uni_n_decline_first_last_yr_pooled <-
+uni_n_decline<-
   authors_dataset %>%
   left_join(years_info) %>% 
   filter(uni!="other") %>% 
-  # filter(uni %in% uni_subset) %>%
-  # mutate(PM=if_else(PY==2025,5,PM)) %>%
-  filter(PY>=PY_max-1) %>% 
-  filter(PM<=final_month) %>%
-  group_by(PY) %>%
+  group_by(uni,PY,PM) %>%
   tally() %>%
-  mutate(decline_n = (n - lag(n))) %>%
-  mutate(perc_previous = ((decline_n) / lag(n)) * 100) %>%
+  mutate(cumul_pubs=cumsum(n)) %>%
+  ungroup() |> 
+  arrange(uni,PM,PY) |> 
+  group_by(uni,PM) |> 
+  mutate(decline_n = (cumul_pubs - lag(cumul_pubs))) %>%
+  mutate(perc_previous = ((decline_n) / lag(cumul_pubs)) * 100) %>%
   mutate(author_position="first") %>% 
-  filter(PY==PY_max)
-uni_n_decline_sum<- bind_rows(uni_n_decline_first_pooled,uni_n_decline_first_last_yr_pooled) %>% 
-  arrange(desc(PY))
+  drop_na()
+
+
+
+uni_n_decline_all_uni_yrs_pooled<-
+  authors_dataset %>%
+  left_join(years_info) %>% 
+  filter(uni!="other") %>% 
+  group_by(PY,PM) %>%
+  tally() %>%
+  mutate(cumul_pubs=cumsum(n)) %>%
+  ungroup() |> 
+  arrange(PM,PY) |> 
+  group_by(PM) |> 
+  mutate(decline_n = (cumul_pubs - lag(cumul_pubs))) %>%
+  mutate(perc_previous = ((decline_n) / lag(cumul_pubs)) * 100) %>%
+  mutate(author_position="first") %>% 
+  drop_na()
+
+
+# 
+# uni_n_decline_sum<- bind_rows(uni_n_decline_first_pooled,uni_n_decline_first_last_yrs_pooled) %>% 
+#   arrange(desc(PY))
 # 
 # ggsave("./docs/images/uni_n_decline_sum.png", width = 4, height = 6, units = "in")
 
