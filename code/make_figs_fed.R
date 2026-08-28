@@ -250,12 +250,44 @@ pubs_mo_fig_cumulative<-pubs_per_month_cumulative_multipanel(papers_dataset,
                                                              PY_max)
 # perc_chg_panel1<-pubs_mo_fig_cumulative[[2]]
 # perc_chg_panel2<-pubs_mo_fig_cumulative[[4]]
-fig<-pubs_mo_fig_cumulative[[4]]
+fig_composite<-pubs_mo_fig_cumulative[[4]]
 # message("error check 9")
-fig
+fig_composite
 ggsave(paste(save_dir,"/","pubs_mo_cum_fig_multipanel.png",sep=""),
           width = 8, height = 10, units = "in",
           device='png', dpi=700)  
+
+
+fig_all<-pubs_mo_fig_cumulative[[5]]
+# message("error check 9")
+fig_all
+ggsave(paste(save_dir,"/","pubs_mo_cum_fig_fed_all.png",sep=""),
+       width = 8, height = 8, units = "in",
+       device='png', dpi=700)  
+
+
+
+fig_first<-pubs_mo_fig_cumulative[[6]]
+# message("error check 9")
+fig_first
+ggsave(paste(save_dir,"/","pubs_mo_cum_fig_fed_first.png",sep=""),
+       width = 8, height = 8, units = "in",
+       device='png', dpi=700)  
+
+
+fig_any<-pubs_mo_fig_cumulative[[7]]
+# message("error check 9")
+fig_any
+ggsave(paste(save_dir,"/","pubs_mo_cum_fig_fed_any.png",sep=""),
+       width = 8, height = 8, units = "in",
+       device='png', dpi=700)  
+
+
+
+
+
+
+
 
 perc_change_cumul_first_fed<-as.data.frame(pubs_mo_fig_cumulative[1]) %>% mutate(cat="first_fed")
 perc_change_cumul_only_feds<-as.data.frame(pubs_mo_fig_cumulative[2])%>% mutate(cat="only_feds")

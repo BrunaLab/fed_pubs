@@ -183,7 +183,7 @@ fed_scopus_codes<-pull %>%
   mutate(agency_primary=tolower(agency_primary)) %>% 
   mutate(agency_primary=gsub("[,]","",agency_primary)) %>% 
   mutate(affiliation=gsub("[,]","",affiliation)) %>% 
-  write_csv(here("./data_archive/fed_scopus_codes.csv"))
+  write_csv(here("data_clean","for_pub","fed_scopus_codes.csv"))
 rm(fed_scopus_codes)
 
 pull<-pull %>%

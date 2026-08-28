@@ -205,7 +205,8 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
   
   plot_data<-perc_change %>% 
     left_join(order) %>% 
-    rename(perc_change=perc_previous)
+    rename(perc_change=perc_previous) |> 
+    filter(PY!="avg")
   
   perc_change<-plot_data %>% 
     filter(PY>PY_max-2) %>% 
@@ -264,14 +265,20 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
   
   plot_data<-plot_data %>% 
     ungroup() %>% 
-    mutate(label=if_else(PY=="2024"|PY=="2025"|PY=="avg",PY,NA)) %>% 
-    # group_by(PY) %>% 
-    mutate(label=if_else(PM==12,label,NA)) %>% 
-    mutate(label=if_else(PY=="2026" & plot_data$month_id==cutoff,plot_data$PY,label))
-    
+    # group_by(PY) |> 
+    # mutate(label=if_else(PM==max(PM),PY,NA)) |> 
+    # ungroup()
+    # 
+    # mutate(label=if_else(PY=="2025"|PY=="2026"|PY=="avg",PY,NA)) %>% 
+     mutate(label=if_else(PY=="2025",PY,NA)) %>% 
+
+    mutate(label=if_else(PY=="2026" & plot_data$month_id==cutoff,plot_data$PY,label)) |> 
+    group_by(PY) |>
+    mutate(label=if_else(PM==max(PM),label,NA))
+  # mutate(label=if_else(PY=="2025" & plot_data$month_id==max(PM),plot_data$PY,label))
     
   
-  unique(plot_data$label)
+  # unique(plot_data$label)
   
   
   strip_labels<-plot_data %>% 
@@ -304,7 +311,7 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
     # geom_line(linewidth = if_else(plot_data$PY == "Avg. (all yrs)",1.5,0.75)) + 
     geom_point(size=1.0)+
     # scale_color_manual(values=c(rep("lightgray",6),"#8B0000","black"))+
-    scale_color_manual(values=c(rep("lightgray",3),"#36648B","#8B0000","#8B0000","black"))+
+    scale_color_manual(values=c(rep("lightgray",4),"#8B0000","#8B0000"))+
     # scale_color_manual(values=c(rep("lightgray",5),"#36648B","#8B0000","black"))+
     scale_linetype_manual(values = c(rep("solid", 6), "solid", "longdash"))+
     # expand_limits(y = 0)+

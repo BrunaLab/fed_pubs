@@ -88,11 +88,15 @@ clean_fed <- function(date) {
   }
   
   if (date=="20260101"){
-    scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") 
+    # scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") 
+    scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched.csv") 
+    
   }
   
   
   scopus_ids_searched<-scopus_ids_searched %>% mutate(city=NA)
+  # unique(scopus_ids_searched$search)
+  # unique(scopus_ids_searched$search_cat)
   # 
   # scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") %>% 
   # mutate(city=NA)
@@ -103,6 +107,9 @@ clean_fed <- function(date) {
   
   
   affils_df<-read_csv(paste("./data_raw/fed_",date,"/","all_affils_df_fed.csv",sep=""))
+  
+  
+  
   
   message("STEP 2/7: tagging federal affiliations and authors...this might take a while...")
   

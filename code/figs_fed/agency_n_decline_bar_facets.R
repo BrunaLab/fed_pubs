@@ -64,7 +64,7 @@ agency_n_decline_bar_facets <- function(agency_n_decline_first,threshhold_ct, PY
     labs(x = "Year", size=7)+
     labs(y = "Percent change in productivity", size=5)+
     geom_bar(stat="identity", color="black")+
-    scale_fill_manual(values=c(rep("#36648B",5),rep("#8B0000",2)))+
+    scale_fill_manual(values=c(rep("#36648B",4),rep("#8B0000",2)))+
     # scale_fill_manual(values=c("#8B0000",rep("#36648B",4),"#8B0000"))+
     geom_text(aes(label=cumul_pubs), position=position_dodge(width=0.9), color="black", size = 3)+
     

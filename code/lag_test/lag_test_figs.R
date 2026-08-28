@@ -1,16 +1,11 @@
 lag_test_figs <- function(cat) {
 
 # library(janitor)
-library(tidyverse)
-library(fs)
-library(data.table)
-library(viridis)
-library(gghighlight)
-library(gghighlight)
+
   
   
   
-papers_uni<-read_rds("./data_clean/for_pub/papers_df_clean_lag_test_20260101.rds") %>% 
+papers_uni<-read_rds("./data_clean/lag_test/papers_df_clean_lag_test_20260101.rds") %>% 
     mutate(cat="uni")
   
   
@@ -46,7 +41,7 @@ papers_title<-c("editorial comment",
 papers_all<-papers_uni
 
 papers_all <- papers_all %>%
-  filter(PY<2025) %>% 
+  # filter(PY<2025) %>% 
   filter(DT%in%papers_cat) %>% # KEEP the categories
   filter(!TI%in%papers_title) # EXCLUDE the titles
 
@@ -55,7 +50,15 @@ papers_all <- papers_all %>%
 
 
 
-  
+
+
+lag_data_23<-papers_all %>% 
+  # filter(SO=="science") %>% 
+  filter(PY==2023)
+
+lag_data_24<-papers_all %>% 
+  filter(PY==2024) 
+  # filter(SO=="science") 
 # time_df<-expand_grid(PY=seq(2015,2026,by=1),PM=seq(1,12,by=1)) %>% 
 # mutate(counter_pub=row_number()) 
 # 
@@ -64,108 +67,208 @@ papers_all <- papers_all %>%
 # time_df2<-expand_grid(upload_yr=seq(2015,2026,by=1),upload_mo=seq(1,12,by=1)) %>% 
 #   mutate(counter_lag=row_number()) 
 
-
-time_df<-expand_grid(PY=seq(2015,2026,by=1),PM=seq(1,12,by=1)) %>% 
-  mutate(counter_pub=row_number()) 
-
-
-time_df2<-expand_grid(upload_yr=seq(2015,2026,by=1),upload_mo=seq(1,12,by=1)) %>% 
-  mutate(counter_lag=row_number()) 
-
-lag_data<-papers_all %>% 
-  select(DT,SO,PY,PM,original_source_file,refID,cat) %>% 
-  mutate(original_source_file_tosplit=original_source_file) %>%
-  mutate(DT=factor(DT, ordered = TRUE, 
-                   levels = c("article", "review", "note","book chapter"))) %>% 
-
-  separate_wider_delim(original_source_file_tosplit, 
-                     "_", 
-                     names = c("affil_id","upload_yr","upload_mo"), 
-                     too_many = "merge",
-                     too_few="align_start") %>% 
-  filter(affil_id!="usgs") %>% 
-  filter(!is.na(upload_mo)) %>% 
-  mutate(upload_yr=as.numeric(upload_yr)) %>% 
-  mutate(upload_mo=as.numeric(upload_mo)) %>% 
-  left_join(time_df) %>% 
-  relocate(counter_pub,.after=PM) %>% 
-  left_join(time_df2) %>% 
-  relocate(counter_lag,.after=counter_pub) %>% 
-  mutate(lag=if_else(upload_yr<=PY,0,NA)) %>% 
-  mutate(lag=if_else(upload_yr==PY+1,upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+2,12+upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+3,24+upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+4,36+upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+5,48+upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+6,60+upload_mo,lag)) %>% 
-  mutate(lag2=counter_lag-counter_pub) %>% 
-  relocate(c(original_source_file,
-             affil_id,
-             refID, 
-             PY,
-             PM,
-             upload_yr,
-             upload_mo,
-             lag,
-             lag2
-             ),.before=1) 
-# lag_data %>% filter(SO=="nature")
+lag_data <- function(papers_df) {
+  
+  lag_data_all<-papers_df %>% 
+    select(DT,SO,PY,PM,original_source_file,refID,cat) %>% 
+    mutate(original_source_file_tosplit=original_source_file) %>%
+    mutate(DT=factor(DT, ordered = TRUE, 
+                     levels = c("article", "review", "note","book chapter"))) %>% 
+  
+    separate_wider_delim(original_source_file_tosplit, 
+                       "_", 
+                       names = c("affil_id","upload_yr","upload_mo"), 
+                       too_many = "merge",
+                       too_few="align_start") %>% 
+    filter(affil_id!="usgs") %>% 
+    filter(!is.na(upload_mo)) %>% 
+    mutate(upload_yr=as.numeric(upload_yr)) %>% 
+    mutate(upload_mo=as.numeric(upload_mo)) 
+  
+  
+  
+  time_df<-expand_grid(PY=seq(min(lag_data_all$upload_yr),max(lag_data_all$upload_yr),by=1),PM=seq(1,12,by=1)) %>% 
+    mutate(counter_pub=row_number()) 
+  
+  
+  time_df2<-expand_grid(upload_yr=seq(min(lag_data_all$upload_yr),max(lag_data_all$upload_yr),by=1),upload_mo=seq(1,12,by=1)) %>% 
+    mutate(counter_lag=row_number()) 
+  
+  lag_data_all<-lag_data_all %>% 
+    left_join(time_df) %>% 
+    relocate(counter_pub,.after=PM) %>% 
+    left_join(time_df2) %>% 
+    relocate(counter_lag,.after=counter_pub) %>% 
+    mutate(counter_lag=counter_lag-min(counter_pub)+1) %>% 
+    mutate(counter_pub=counter_pub-min(counter_pub)+1) %>% 
+    
+    arrange(counter_pub) %>% 
+    mutate(lag=counter_lag-counter_pub,.after="counter_lag") %>% 
+    mutate(lag=if_else(lag<=0,0,lag))  %>% 
+    
+  # 
+  # %>% 
+  #   mutate(lag=if_else(upload_yr<=PY,0,NA)) %>% 
+  #   mutate(lag=if_else(upload_yr==PY+1,upload_mo,lag)) %>% 
+  #   mutate(lag=if_else(upload_yr==PY+2,12+upload_mo,lag)) %>% 
+  #   mutate(lag=if_else(upload_yr==PY+3,24+upload_mo,lag)) %>% 
+  #   mutate(lag=if_else(upload_yr==PY+4,36+upload_mo,lag)) %>% 
+  #   mutate(lag=if_else(upload_yr==PY+5,48+upload_mo,lag)) %>% 
+  #   mutate(lag=if_else(upload_yr==PY+6,60+upload_mo,lag)) %>% 
+  #   mutate(lag2=counter_lag-counter_pub) %>% 
+    relocate(c(original_source_file,
+               affil_id,
+               refID, 
+               PM,
+               PY,
+               upload_mo,
+               upload_yr,
+               counter_pub,
+               counter_lag,
+               lag
+               ),.before=1) 
+return(lag_data_all)
+}
+# lag_data_all %>% filter(SO=="nature")
 # 
-# rm(papers_fed,papers_uni)
 
-summary_counts<-lag_data %>% 
-  group_by(DT) %>% 
-  tally() %>% 
-  mutate(perc=n/sum(n)*100)
-
-# LAG BY DT & YEAR ALL AFFILS COMBINED
-
-counts_per_PY<-lag_data %>% 
-  group_by(DT,PY) %>% 
-  tally() %>% 
-  replace_na(list(n=0)) %>% 
-  rename(n_PY=n)
+lag_data_23<-lag_data(lag_data_23)
+lag_data_24<-lag_data(lag_data_24)
+max(lag_data_24$counter_pub)
+max(lag_data_23$counter_pub)
 
 
-PY_counts_per_lag<-lag_data %>% 
-  group_by(DT,PY,lag) %>% 
-  tally() %>% 
-  rename(n_lag=n) %>% 
-  replace_na(list(n_lag=0)) %>% 
-  left_join(counts_per_PY,by=c("DT","PY")) %>% 
-  mutate(perc=n_lag/n_PY*100) %>% 
-  group_by(DT,PY) %>% 
-  mutate(cumul_perc=cumsum(perc)) %>% 
-  mutate(cumul_perc=round(cumul_perc,2))
+cumulative_lag_calc <- function(lag_data) {
+  
+  plot_data <- data.frame(
+    "PY"=integer(),
+    "DT"=factor(),
+    "cover_month"=integer(),
+    "n_uploaded"=integer(),
+    "n_published"=integer(),
+    "perc_uploaded"=numeric())
+  
+  for (z in 1:max(lag_data$lag)) {
+    
+    PY<-lag_data %>% 
+      select(PY) %>% 
+      distinct()
+    
+    cum_by_cover_month<-lag_data %>% 
+      filter(counter_pub<=z) %>% 
+      group_by(DT) %>% 
+      tally()
+    
+    cum_by_cover_month_all<-lag_data %>% 
+      filter(counter_pub<=z) %>% 
+      tally() %>% 
+      as_tibble() %>% 
+      mutate(DT="all categories")
+    
+    cum_by_cover_month<-bind_rows(cum_by_cover_month,cum_by_cover_month_all) %>% 
+      rename(n_published=n)
+    
+    cum_actually_uploaded<-lag_data %>% 
+      filter(counter_pub==z&lag==0|counter_pub<z&lag<z) %>% 
+      group_by(DT) %>% 
+      tally()
+    
+    cum_actually_uploaded_all<-lag_data %>% 
+      filter(counter_pub==z&lag==0|counter_pub<z&lag<z) %>% 
+      tally() %>% 
+      as_tibble() %>% 
+      mutate(DT="all categories")
+    
+    cum_actually_uploaded<-bind_rows(cum_actually_uploaded,cum_actually_uploaded_all) %>% 
+      rename(n_uploaded=n)
+    
+    data<-full_join(cum_actually_uploaded,cum_by_cover_month)
+    
+    data<-data %>% 
+      mutate(perc_uploaded=n_uploaded/n_published*100) %>% 
+      mutate(PY=PY$PY,
+             cover_month=z)
+    
+    # data<-data.frame("PY"=PY,
+    #                  "DT"=factor(),
+    #                  "cover_month"=z,
+    #                  "cum_actually_uploaded"=n_uploaded,
+    #                  "cum_by_cover_month"=n_published,
+    #                  "perc_uploaded"=perc_uploaded)
+    plot_data<-add_row(plot_data,data)
+    
+  }
+  
+  
+  plot_data<-plot_data %>% 
+    filter(perc_uploaded!="NaN")
+return(plot_data)
+}
 
 
-all_cats_summary<-PY_counts_per_lag %>% select(PY,lag,n_lag) %>% 
-  group_by(PY,lag) %>% 
-  summarize(n_lag=sum(n_lag)) %>%
-  group_by(PY) %>% 
-  mutate(n_PY=sum(n_lag)) %>% 
-  mutate(perc=n_lag/n_PY*100)   %>% 
-  mutate(cumul_perc=cumsum(perc)) %>% 
-  mutate(cumul_perc=round(cumul_perc,2)) %>% 
-  mutate(DT="all article types")
+plot_data_23<-cumulative_lag_calc(lag_data_23)
+plot_data_24<-cumulative_lag_calc(lag_data_24) 
 
 
-# PLOT
-# plot_data<-affil_counts_per_lag
-# plot_data<-PY_counts_per_lag
-plot_data<-bind_rows(PY_counts_per_lag,all_cats_summary)
+months<-as.data.frame(month.abb) %>% 
+  mutate(month_2=row_number())
 
-plot_data %>% group_by(DT) %>% summarize(n=sum(n_lag)) %>% mutate(perc=n/sum(n)*100)
+plot_data<-bind_rows(plot_data_23,plot_data_24) %>% 
+  mutate(month_2=cover_month) %>% 
+  mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  left_join(months) %>% 
+  mutate(cover_month_2=paste(cover_month," (",month.abb," ",PY,")",sep="")) %>% 
+  mutate(perc_missing=100-perc_uploaded)
 
-lag_plot<-plot_data %>% 
-  filter(PY<=2024) %>% 
+# 
+# lag_plot_n<-plot_data %>% 
+#   filter(PY==2024) %>% 
+#   # filter(DT=="all categories") %>% 
+#   pivot_longer(c(n_uploaded,n_published), names_to = "category", values_to = "count") %>% 
+#   mutate(PY=as.factor(PY)) %>%
+#   ggplot(aes(x=cover_month, y=count,group=category,color=category,shape=category)) +
+#   scale_color_brewer(palette="Paired")+
+#   # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
+#   # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
+#   labs(x = "Month of Search", size=5)+
+#   labs(y = "Publications Indexed (%) ", size=5)+
+#   geom_line() + 
+#   geom_point(size=0.1) + 
+#   facet_wrap(~DT,  ncol=1)+
+#   # geom_point()+
+#   # expand_limits(y = 0)+
+#   theme_classic()+
+#   # scale_x_continuous( breaks=seq(1,12,by=1))+
+#   # scale_y_continuous(expand = c(0, 0), breaks=seq(0,(max(pubs_mo %>% select(n))+5000),by=2500))+
+#   theme(axis.text.y = element_text(size = 8))+
+#   theme(axis.text.x =element_text(size = 8))+
+#   theme(axis.title.y = element_text(size = 10))+
+#   theme(axis.title.x =element_text(size = 10))+
+#   # scale_y_continuous(expand = c(0, 0), n.breaks = 20, limits = c(0, max(pubs_mo %>% select(n))+500))+
+#   scale_y_continuous(n.breaks = 10, limits = c(30,100))+
+#   # scale_x_continuous(n.breaks = 20, limits = c(0,60))+
+#   scale_x_continuous(breaks = seq(0,15,by=3), limits = c(0,15),expand = c(0,0))+
+#   geom_hline(yintercept = 98, linetype = "dashed", color = "darkgray", size = 0.3)+
+#   geom_hline(yintercept = 90, linetype = "dashed", color = "darkgray", size = 0.3)+
+#   geom_hline(yintercept = 100, linetype = "dashed", color = "darkgray", size = 0.3)+
+#   # geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
+#   geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.3)+
+#   geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.3)
+# 
+
+
+
+lag_plot1<-plot_data %>% 
+  # filter(PY<=2024) %>% 
   mutate(PY=as.factor(PY)) %>%
-  ggplot(aes(x=lag, y=cumul_perc,group=PY,color=PY,shape=PY)) +
+  ggplot(aes(x=cover_month, y=perc_missing,group=PY,color=PY,shape=PY)) +
   scale_color_brewer(palette="Paired")+
     # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
   # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
-  labs(x = "Lag (Months after PY)", size=5)+
-  labs(y = "Cumulative percentage of papers downloaded in January 2025", size=5)+
+  labs(x = "Month of Search", size=5)+
+  labs(y = "Published articles yet to be indexed (%)", size=5)+
   geom_line() + 
   geom_point(size=0.1) + 
   facet_wrap(~DT,  ncol=1)+
@@ -179,17 +282,71 @@ lag_plot<-plot_data %>%
   theme(axis.title.y = element_text(size = 10))+
   theme(axis.title.x =element_text(size = 10))+
   # scale_y_continuous(expand = c(0, 0), n.breaks = 20, limits = c(0, max(pubs_mo %>% select(n))+500))+
-  scale_y_continuous(n.breaks = 10, limits = c(93,100))+
+  scale_y_continuous(n.breaks = 10, limits = c(0,60))+
   # scale_x_continuous(n.breaks = 20, limits = c(0,60))+
-  scale_x_continuous(breaks = seq(0,18,by=3), limits = c(0,18),expand = c(0,0))+
-  geom_hline(yintercept = 98, linetype = "dashed", color = "darkgray", size = 0.3)+
-  geom_hline(yintercept = 99, linetype = "dashed", color = "darkgray", size = 0.3)+
-  geom_hline(yintercept = 100, linetype = "dashed", color = "darkgray", size = 0.3)+
+  scale_x_continuous(breaks = seq(0,15,by=3), limits = c(0,15),expand = c(0,0))+
+  geom_hline(yintercept = 2, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 10, linetype = "dashed", color = "darkgray", size = 0.3)+
+  # geom_hline(yintercept = 100, linetype = "dashed", color = "darkgray", size = 0.3)+
   # geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
   geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.3)+
   geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.3)
-  # geom_label(aes(label = PY))
-  # geom_label(data = plot_data %>% filter(cumul_perc>99.99999), aes(label = as.numeric(PY))
+
+plot_data2<-plot_data %>% 
+  filter(DT=="all categories") %>% 
+  # arrange(desc(PY),desc(month_2)) %>% 
+  mutate(cover_month_2=as.factor(cover_month_2)) %>% 
+  mutate(cover_month_2=fct_reorder(cover_month_2,cover_month))
+
+plot_data2$cover_month_2
+
+
+
+lag_plot2<-plot_data2 %>% 
+  filter(DT=="all categories") %>% 
+  rename(`Cover Year`=PY) %>% 
+  mutate(`Cover Year`=as.factor(`Cover Year`)) %>%
+  ggplot(aes(x=cover_month, 
+             y=perc_missing,
+             group=`Cover Year`,
+             color=`Cover Year`,
+             shape=`Cover Year`)) +
+  scale_color_brewer(palette="Paired")+
+  # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
+  # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
+  labs(x = "Month of Search", size=5)+
+  labs(y = "Underestimate of articles published to date in focal year (%) \n(articles published but not yet indexed) ", size=5)+
+  geom_line() + 
+  geom_point(size=1.2) + 
+  # facet_wrap(~`Cover Year`,  ncol=1)+
+  # geom_point()+
+  # expand_limits(y = 0)+
+  theme_classic()+
+  theme(axis.text.y = element_text(size = 8))+
+  theme(axis.text.x =element_text(size = 8,angle=0,hjust=-0.1))+
+  theme(axis.title.y = element_text(size = 10))+
+  theme(axis.title.x =element_text(size = 10))+
+  scale_y_continuous(n.breaks = 20, limits = c(0,70))+
+  # theme(legend.title=element_blank())+
+  guides(fill = guide_legend(title = "Year of Publication"))+
+  scale_x_continuous(breaks = seq(0,24,by=1), limits = c(0,24),expand = c(0,0))+
+  geom_hline(yintercept = 10, linetype = "dotted", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 5, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 2.5, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 0, linetype = "solid", color = "black", size = 0.3)+
+  # geom_hline(yintercept = 100, linetype = "solid", color = "darkgray", size = 0.3)+
+  # geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
+  # geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.3)+
+  # geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_vline(xintercept = 12, linetype = "dashed", color = "darkblue", size = 0.3)+
+  annotate("text", x = 7, y = 30,
+           label = "Focal Year ",
+           size=3)+
+  annotate("text", x = 15.5, y = 30,
+           label = "Following Year",
+           size=3)
+  # geom_label(aes(label = `Cover Year`))
+  # geom_label(data = plot_data %>% filter(perc_uploaded>99.99999), aes(label = as.numeric(`Cover Year`))
            # position="jitter",
            # nudge_y = 0.8,
            # nudge_x = 0.55,
@@ -198,44 +355,193 @@ lag_plot<-plot_data %>%
            # border.color = "white")
 # label.size = unit(0,"mm")
 # gghighlight(min(n) < 50)
-  # gghighlight(PY==2023, line_label_type = c("ggrepel_text"))
-lag_plot
-summary_counts
+  # gghighlight(`Cover Year`==2023, line_label_type = c("ggrepel_text"))
+
+
+all_lag_data<-bind_rows(lag_data_23,lag_data_24)
+summary_counts<-all_lag_data %>% 
+  group_by(DT,PY) %>% 
+  tally() %>% 
+  group_by(PY) %>% 
+  mutate(total=sum(n)) %>% 
+  ungroup() %>% 
+  mutate(perc=n/total*100) %>%
+  arrange(PY)
+
+lag_plot1
+lag_plot2
+# summary_counts
+
+
+lag_data_summary<-bind_rows(plot_data_23,plot_data_24)
+
+
+write_csv(plot_data,"data_clean/lag_test/summary_lag_data.csv")
+ggsave("data_clean/lag_test/lag_plot.png",
+       width = 6, height = 8, units = "in",
+       device='png', dpi=700)  
+
+
+# lag_plot
 
 
 
+return(list(lag_data_summary,lag_plot1,lag_plot2))
 
-
-
-
-
-
-
+}
 
 # 
+# # journal lags ------------------------------------------------------------
 # 
-# PY_counts_per_lag2<-lag_data %>% 
-#   group_by(DT,PY,lag2) %>% 
-#   tally() %>% 
-#   rename(n_lag=n) %>% 
-#   replace_na(list(n_lag=0)) %>% 
-#   left_join(counts_per_PY,by=c("DT","PY")) %>% 
-#   mutate(perc=n_lag/n_PY*100) %>% 
-#   group_by(DT,PY) %>% 
-#   mutate(cumul_perc=cumsum(perc)) %>% 
-#   mutate(cumul_perc=round(cumul_perc,2)) %>% 
-#   filter(cumul_perc!=0)
+# cumulative_lag_calc <- function(datafile) {
+# 
+#   plot_data <- data.frame(
+#     "PY"=integer(),
+#     "SO"=factor(),
+#     "cover_month"=integer(),
+#     "n_uploaded"=integer(),
+#     "n_published"=integer(),
+#     "perc_uploaded"=numeric())
+# 
+#   for (z in 1:max(datafile$lag)) {
+# 
+#     PY<-datafile %>%
+#       select(PY) %>%
+#       distinct()
+# 
+#     cum_by_cover_month<-datafile %>%
+#       filter(counter_pub<=z) %>%
+#       group_by(SO) %>%
+#       tally()
+# 
+#     cum_by_cover_month_all<-datafile %>%
+#       filter(counter_pub<=z) %>%
+#       tally() %>%
+#       as_tibble() %>%
+#       mutate(SO="all jrnls")
+#     
+#     cum_by_cover_month<-bind_rows(cum_by_cover_month,cum_by_cover_month_all) %>%
+#       rename(n_published=n)
+# 
+#     cum_actually_uploaded<-datafile %>%
+#       filter(counter_pub==z&lag==0|counter_pub<z&lag<z) %>%
+#       group_by(SO) %>%
+#       tally()
+# 
+#     cum_actually_uploaded_all<-datafile %>%
+#       filter(counter_pub==z&lag==0|counter_pub<z&lag<z) %>%
+#       tally() %>%
+#       as_tibble() %>%
+#       mutate(SO="all jrnls")
+#     cum_actually_uploaded<-bind_rows(cum_actually_uploaded,cum_actually_uploaded_all) %>%
+#       rename(n_uploaded=n)
+# 
+#     data<-full_join(cum_actually_uploaded,cum_by_cover_month)
+# 
+#     data<-data %>%
+#       mutate(perc_uploaded=n_uploaded/n_published*100) %>%
+#       mutate(PY=PY$PY,
+#              cover_month=z)
+# 
+#     # data<-data.frame("PY"=PY,
+#     #                  "DT"=factor(),
+#     #                  "cover_month"=z,
+#     #                  "cum_actually_uploaded"=n_uploaded,
+#     #                  "cum_by_cover_month"=n_published,
+#     #                  "perc_uploaded"=perc_uploaded)
+#     plot_data<-add_row(plot_data,data)
+# 
+#   }
+#   plot_data<-plot_data %>%
+#     filter(!is.na(perc_uploaded))
+#   return(plot_data)
+# }
+# all_lag_data
+# jrnl_counts<-all_lag_data %>% group_by(SO) %>% tally() %>% arrange(desc(n)) %>% slice_head(n=50)
+# jrnls<-jrnl_counts %>% select(SO)
+# jrnl_lag_data<-all_lag_data %>% filter(SO%in%jrnls$SO)
+# 
+# # 
+# # 
+# # 
+# jrnl_lag_data_23<-jrnl_lag_data %>%
+#   filter(PY==2023)
 # 
 # 
-# lag_plot2<-PY_counts_per_lag2 %>% 
-#   filter(PY!=2025) %>% 
+# jrnl_lag_data_24<-jrnl_lag_data %>%
+#   filter(PY==2024)
+# 
+# jrnl_plot_data_23<-cumulative_lag_calc(jrnl_lag_data_23)
+# unique(jrnl_plot_data_23$SO)
+# jrnl_plot_data_24<-cumulative_lag_calc(jrnl_lag_data_24) %>%
+#   mutate(cover_month=cover_month-12)
+# 
+# # 
+# # 
+# # 
+# jrnls_lag_plot<-jrnl_plot_data_23 %>%
+#   filter(SO!="all jrnls") %>%
+#   # filter(SO=="all jrnls") %>%
 #   mutate(PY=as.factor(PY)) %>%
-#   ggplot(aes(x=lag2, y=cumul_perc,group=PY,color=PY)) +
+#   ggplot(aes(x=cover_month, y=perc_uploaded,group=SO,color=SO)) +
+#   # scale_color_brewer(palette="Paired")+
+#   # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
+#   # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
+#   labs(x = "Publication Lag (Months after Cover Date)", size=5)+
+#   labs(y = "Cumulative percentage of year's publications", size=5)+
+#   theme_classic()+
+#   theme(legend.position="none")+
+# 
+#   geom_line()
+# jrnls_lag_plot
+# 
+# +
+#   geom_point(size=0.1) +
+#   facet_wrap(~SO,  ncol=4)+
+#   # geom_point()+
+#   # expand_limits(y = 0)+
+# 
+#   # scale_x_continuous( breaks=seq(1,12,by=1))+
+#   # scale_y_continuous(expand = c(0, 0), breaks=seq(0,(max(pubs_mo %>% select(n))+5000),by=2500))+
+#   theme(axis.text.y = element_text(size = 8))+
+#   theme(axis.text.x =element_text(size = 8))+
+#   theme(axis.title.y = element_text(size = 10))+
+#   theme(axis.title.x =element_text(size = 10))+
+#   # scale_y_continuous(expand = c(0, 0), n.breaks = 20, limits = c(0, max(pubs_mo %>% select(n))+500))+
+#   scale_y_continuous(n.breaks = 10, limits = c(30,100))+
+#   # scale_x_continuous(n.breaks = 20, limits = c(0,60))+
+#   scale_x_continuous(breaks = seq(0,15,by=3), limits = c(0,15),expand = c(0,0))+
+#   geom_hline(yintercept = 98, linetype = "dashed", color = "darkgray", size = 0.3)+
+#   geom_hline(yintercept = 90, linetype = "dashed", color = "darkgray", size = 0.3)+
+#   geom_hline(yintercept = 100, linetype = "dashed", color = "darkgray", size = 0.3)+
+#   # geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
+#   geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.3)+
+#   geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.3)
+# 
+# # 
+# # 
+# PY_counts_per_lag2<-jrnl_plot_data_23 %>%
+#   group_by(SO,PY,lag2) %>%
+#   tally() %>%
+#   rename(n_lag=n) %>%
+#   replace_na(list(n_lag=0)) %>%
+#   left_join(counts_per_PY,by=c("DT","PY")) %>%
+#   mutate(perc=n_lag/n_PY*100) %>%
+#   group_by(DT,PY) %>%
+#   mutate(perc_uploaded=cumsum(perc)) %>%
+#   mutate(perc_uploaded=round(perc_uploaded,2)) %>%
+#   filter(perc_uploaded!=0)
+# 
+# 
+# lag_plot2<-PY_counts_per_lag2 %>%
+#   filter(PY!=2025) %>%
+#   mutate(PY=as.factor(PY)) %>%
+#   ggplot(aes(x=lag2, y=perc_uploaded,group=PY,color=PY)) +
 #   scale_color_viridis(discrete = TRUE,option="A", begin = 0.2, end = 0.9) +
 #   # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
 #   labs(x = "Lag (Months after PY)", size=5)+
 #   labs(y = "Cumulative percentage of papers downloaded in January 2025", size=5)+
-#   geom_line() + 
+#   geom_line() +
 #   facet_wrap(~DT,  ncol=1)+
 #   # geom_point()+
 #   expand_limits(y = 0)+
@@ -257,7 +563,7 @@ summary_counts
 #   geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.5)+
 #   geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.5)
 # # geom_label(aes(label = PY))
-# # geom_label(data = plot_data %>% filter(cumul_perc>99.99999), aes(label = as.numeric(PY))
+# # geom_label(data = plot_data %>% filter(perc_uploaded>99.99999), aes(label = as.numeric(PY))
 # # position="jitter",
 # # nudge_y = 0.8,
 # # nudge_x = 0.55,
@@ -268,26 +574,14 @@ summary_counts
 # # gghighlight(min(n) < 50)
 # # +gghighlight(PY==2020, line_label_type = c("ggrepel_text"))
 # lag_plot2
-# 
-# 
-# 
+# # 
+# # 
+# # 
 # 
 
 
 # Create a separate data frame with custom labels and their positions
 
-lag_plot
-
-write_csv(lag_data,"data_clean/lag_test/lag_data.csv")
-ggsave("data_clean/lag_test/lag_plot.png",
-       width = 6, height = 8, units = "in",
-       device='png', dpi=700)  
-
-
-
-return(list(PY_counts_per_lag,lag_plot))
-
-}
 
 
 
@@ -311,8 +605,8 @@ return(list(PY_counts_per_lag,lag_plot))
 #   left_join(counts_per_PY,by=c("SO","PY")) %>% 
 #   mutate(perc=n_lag/n_PY*100) %>% 
 #   group_by(SO,PY) %>% 
-#   mutate(cumul_perc=cumsum(perc)) %>% 
-#   mutate(cumul_perc=round(cumul_perc,2))
+#   mutate(perc_uploaded=cumsum(perc)) %>% 
+#   mutate(perc_uploaded=round(perc_uploaded,2))
 # 
 # 
 # top_jrnls_2022<-counts_per_PY_SO %>% 
@@ -343,7 +637,7 @@ return(list(PY_counts_per_lag,lag_plot))
 # 
 # lag_plot_SO<-plot_data %>% 
 #   mutate(PY=as.factor(PY)) %>%
-#   ggplot(aes(x=lag, y=cumul_perc,group=SO,color=SO)) +
+#   ggplot(aes(x=lag, y=perc_uploaded,group=SO,color=SO)) +
 #   scale_color_viridis(discrete = TRUE,option="A", begin = 0.2, end = 0.9) +
 #   # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
 #   labs(x = "Lag (Months after PY)", size=5)+
@@ -395,7 +689,7 @@ return(list(PY_counts_per_lag,lag_plot))
 #   left_join(counts_per_affil,by=c("affil_id","PY","DT")) %>% 
 #   mutate(perc=n_lag/n_PY*100) %>% 
 #   group_by(affil_id,PY,DT) %>% 
-#   mutate(cumul_perc=cumsum(perc))
+#   mutate(perc_uploaded=cumsum(perc))
 # 
 # # this is to plot by affiliation, need to add
 # 
@@ -413,12 +707,12 @@ return(list(PY_counts_per_lag,lag_plot))
 #   left_join(counts_per_PY_affil,by=c("DT","PY","affil_id")) %>%
 #   mutate(perc=n_lag/n_PY*100) %>%
 #   group_by(DT,PY,affil_id) %>%
-#   mutate(cumul_perc=cumsum(perc)) %>%
-#   mutate(cumul_perc=round(cumul_perc,2)) %>%
+#   mutate(perc_uploaded=cumsum(perc)) %>%
+#   mutate(perc_uploaded=round(perc_uploaded,2)) %>%
 #   group_by(DT,PY,lag) %>%
 #   summarize(
-#     mean=mean(cumul_perc),
-#     sd=sd(cumul_perc),
+#     mean=mean(perc_uploaded),
+#     sd=sd(perc_uploaded),
 #     upper_sd=mean+sd,
 #     lower_sd=mean-sd
 #   )
@@ -434,7 +728,7 @@ return(list(PY_counts_per_lag,lag_plot))
 #   filter(PY!=2025) %>%
 #   # filter(PY<2022) %>%
 #   mutate(PY=as.factor(PY)) %>%
-#   # ggplot(aes(x=lag, y=cumul_perc,group=PY,color=PY)) +
+#   # ggplot(aes(x=lag, y=perc_uploaded,group=PY,color=PY)) +
 #   ggplot(aes(x=lag, y=mean,group=PY,color=PY)) +
 #   # geom_errorbar(aes(ymin = lower_sd, ymax = upper_sd), width = 0.2)
 #   scale_color_viridis(discrete = TRUE,option="A", begin = 0.2, end = 0.9) +
@@ -463,7 +757,7 @@ return(list(PY_counts_per_lag,lag_plot))
 #   geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
 #   geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.5)
 # # geom_label(aes(label = PY))
-# # geom_label(data = plot_data %>% filter(cumul_perc>99.99999), aes(label = as.numeric(PY))
+# # geom_label(data = plot_data %>% filter(perc_uploaded>99.99999), aes(label = as.numeric(PY))
 # # position="jitter",
 # # nudge_y = 0.8,
 # # nudge_x = 0.55,
@@ -771,90 +1065,90 @@ return(list(PY_counts_per_lag,lag_plot))
 # }
 # 
 
-
-lag_so<-papers_all %>% 
-  select(DT,SO,PY,PM,original_source_file,refID,cat) %>% 
-  mutate(original_source_file_tosplit=original_source_file) %>%
-  mutate(DT=factor(DT, ordered = TRUE, 
-                   levels = c("article", "review", "note","book chapter"))) %>% 
-  
-  separate_wider_delim(original_source_file_tosplit, 
-                       "_", 
-                       names = c("affil_id","upload_yr","upload_mo"), 
-                       too_many = "merge",
-                       too_few="align_start") %>% 
-  filter(affil_id!="usgs") %>% 
-  filter(!is.na(upload_mo)) %>% 
-  mutate(upload_yr=as.numeric(upload_yr)) %>% 
-  mutate(upload_mo=as.numeric(upload_mo)) %>% 
-  left_join(time_df) %>% 
-  relocate(counter_pub,.after=PM) %>% 
-  left_join(time_df2) %>% 
-  relocate(counter_lag,.after=upload_mo) %>% 
-  mutate(lag=if_else(upload_yr<=PY,0,NA)) %>% 
-  mutate(lag=if_else(upload_yr==PY+1,upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+2,12+upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+3,24+upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+4,36+upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+5,48+upload_mo,lag)) %>% 
-  mutate(lag=if_else(upload_yr==PY+6,60+upload_mo,lag)) %>% 
-  mutate(lag2=counter_lag-counter_pub) %>% 
-  relocate(c(original_source_file,
-             affil_id,
-             refID, 
-             PY,
-             PM,
-             upload_yr,
-             upload_mo,
-             lag,
-             lag2
-  ),.before=1) 
-
-
-rm(papers_fed,papers_uni)
-
-summary_counts_so<-lag_data %>% 
-  group_by(PY,SO,lag) %>% 
-  tally() %>% 
-  group_by(PY,SO) %>% 
-  mutate(perc=n/sum(n)*100)
-
-so_counts<-summary_counts_so %>% group_by(SO) %>% tally() %>% 
-  arrange(desc(n))
-
-# LAG BY DT & YEAR ALL AFFILS COMBINED
-
-counts_per_PY<-lag_data %>% 
-  group_by(DT,PY) %>% 
-  tally() %>% 
-  replace_na(list(n=0)) %>% 
-  rename(n_PY=n)
-
-
-PY_counts_per_lag<-lag_data %>% 
-  group_by(DT,PY,lag) %>% 
-  tally() %>% 
-  rename(n_lag=n) %>% 
-  replace_na(list(n_lag=0)) %>% 
-  left_join(counts_per_PY,by=c("DT","PY")) %>% 
-  mutate(perc=n_lag/n_PY*100) %>% 
-  group_by(DT,PY) %>% 
-  mutate(cumul_perc=cumsum(perc)) %>% 
-  mutate(cumul_perc=round(cumul_perc,2))
-
-
-all_cats_summary<-PY_counts_per_lag %>% select(PY,lag,n_lag) %>% 
-  group_by(PY,lag) %>% 
-  summarize(n_lag=sum(n_lag)) %>%
-  group_by(PY) %>% 
-  mutate(n_PY=sum(n_lag)) %>% 
-  mutate(perc=n_lag/n_PY*100)   %>% 
-  mutate(cumul_perc=cumsum(perc)) %>% 
-  mutate(cumul_perc=round(cumul_perc,2)) %>% 
-  mutate(DT="all article types")
-
-
-# PLOT
-# plot_data<-affil_counts_per_lag
-# plot_data<-PY_counts_per_lag
-plot_data<-bind_rows(PY_counts_per_lag,all_cats_summary)
+# 
+# lag_so<-papers_all %>% 
+#   select(DT,SO,PY,PM,original_source_file,refID,cat) %>% 
+#   mutate(original_source_file_tosplit=original_source_file) %>%
+#   mutate(DT=factor(DT, ordered = TRUE, 
+#                    levels = c("article", "review", "note","book chapter"))) %>% 
+#   
+#   separate_wider_delim(original_source_file_tosplit, 
+#                        "_", 
+#                        names = c("affil_id","upload_yr","upload_mo"), 
+#                        too_many = "merge",
+#                        too_few="align_start") %>% 
+#   filter(affil_id!="usgs") %>% 
+#   filter(!is.na(upload_mo)) %>% 
+#   mutate(upload_yr=as.numeric(upload_yr)) %>% 
+#   mutate(upload_mo=as.numeric(upload_mo)) %>% 
+#   left_join(time_df) %>% 
+#   relocate(counter_pub,.after=PM) %>% 
+#   left_join(time_df2) %>% 
+#   relocate(counter_lag,.after=upload_mo) %>% 
+#   mutate(lag=if_else(upload_yr<=PY,0,NA)) %>% 
+#   mutate(lag=if_else(upload_yr==PY+1,upload_mo,lag)) %>% 
+#   mutate(lag=if_else(upload_yr==PY+2,12+upload_mo,lag)) %>% 
+#   mutate(lag=if_else(upload_yr==PY+3,24+upload_mo,lag)) %>% 
+#   mutate(lag=if_else(upload_yr==PY+4,36+upload_mo,lag)) %>% 
+#   mutate(lag=if_else(upload_yr==PY+5,48+upload_mo,lag)) %>% 
+#   mutate(lag=if_else(upload_yr==PY+6,60+upload_mo,lag)) %>% 
+#   mutate(lag2=counter_lag-counter_pub) %>% 
+#   relocate(c(original_source_file,
+#              affil_id,
+#              refID, 
+#              PY,
+#              PM,
+#              upload_yr,
+#              upload_mo,
+#              lag,
+#              lag2
+#   ),.before=1) 
+# 
+# 
+# rm(papers_fed,papers_uni)
+# 
+# summary_counts_so<-lag_data %>% 
+#   group_by(PY,SO,lag) %>% 
+#   tally() %>% 
+#   group_by(PY,SO) %>% 
+#   mutate(perc=n/sum(n)*100)
+# 
+# so_counts<-summary_counts_so %>% group_by(SO) %>% tally() %>% 
+#   arrange(desc(n))
+# 
+# # LAG BY DT & YEAR ALL AFFILS COMBINED
+# 
+# counts_per_PY<-lag_data %>% 
+#   group_by(DT,PY) %>% 
+#   tally() %>% 
+#   replace_na(list(n=0)) %>% 
+#   rename(n_PY=n)
+# 
+# 
+# PY_counts_per_lag<-lag_data %>% 
+#   group_by(DT,PY,lag) %>% 
+#   tally() %>% 
+#   rename(n_lag=n) %>% 
+#   replace_na(list(n_lag=0)) %>% 
+#   left_join(counts_per_PY,by=c("DT","PY")) %>% 
+#   mutate(perc=n_lag/n_PY*100) %>% 
+#   group_by(DT,PY) %>% 
+#   mutate(perc_uploaded=cumsum(perc)) %>% 
+#   mutate(perc_uploaded=round(perc_uploaded,2))
+# 
+# 
+# all_cats_summary<-PY_counts_per_lag %>% select(PY,lag,n_lag) %>% 
+#   group_by(PY,lag) %>% 
+#   summarize(n_lag=sum(n_lag)) %>%
+#   group_by(PY) %>% 
+#   mutate(n_PY=sum(n_lag)) %>% 
+#   mutate(perc=n_lag/n_PY*100)   %>% 
+#   mutate(perc_uploaded=cumsum(perc)) %>% 
+#   mutate(perc_uploaded=round(perc_uploaded,2)) %>% 
+#   mutate(DT="all article types")
+# 
+# 
+# # PLOT
+# # plot_data<-affil_counts_per_lag
+# # plot_data<-PY_counts_per_lag
+# plot_data<-bind_rows(PY_counts_per_lag,all_cats_summary)

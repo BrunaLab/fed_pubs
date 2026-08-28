@@ -398,54 +398,59 @@ affils_df<-affils_df %>%
 
 
 
+scopus_id_search<-read_csv("./data_clean/api_fed_affils_searched.csv")
+# # total number of scopus IDs in the initial search
+# scopus_id_1<-read_csv("./data_raw/affiliations_to_search/fed_affils/agencies_redux_clean.csv")
+# scopus_id_2<-read_csv("./data_raw/affiliations_to_search/fed_affils/agencies_orig_clean.csv")
+# scopus_id_initial_search<-bind_rows(scopus_id_2,scopus_id_1) %>% select(affil_id) %>% distinct() 
+# rm(scopus_id_1,scopus_id_2)
 
-# total number of scopus IDs in the initial search
-scopus_id_1<-read_csv("./data_raw/affiliations_to_search/fed_affils/agencies_redux_clean.csv")
-scopus_id_2<-read_csv("./data_raw/affiliations_to_search/fed_affils/agencies_orig_clean.csv")
-scopus_id_initial_search<-bind_rows(scopus_id_2,scopus_id_1) %>% select(affil_id) %>% distinct() 
-rm(scopus_id_1,scopus_id_2)
-
-scopus_id_initial<- scopus_id_initial_search %>% 
+# unique(scopus_id_search$search_cat)
+scopus_id_initial<- scopus_id_search %>% 
+  filter(search_cat=="original_affil") |> 
   summarize(n=n_distinct(affil_id))
 
 
 # scopus_id_initial
 # total number of scopus IDs in the follow-up search
+# 
+# if (date=="20250901"){
+#   
+#   scopus_id_followup<-read_csv("./data_clean/api_fed_affils_searched_2025-09-01.csv") %>%
+#     distinct(affil_id) %>% 
+#     anti_join(scopus_id_initial_search) %>% 
+#     tally() }
+#   
+# if (date=="20251010"){
+# scopus_id_followup<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") %>%
+#   group_by(search_cat) %>% 
+#   tally() %>% 
+#   filter(search_cat=="returned_affil") %>% 
+#   select(n)
+# }
+# 
+# 
+# 
+# if (date=="20251210"){
+#   scopus_id_followup<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") %>%
+#     group_by(search_cat) %>% 
+#     tally() %>% 
+#     filter(search_cat=="returned_affil") %>% 
+#     select(n)
+# }
+# 
+# 
+# if (date=="20260101"){
+#   scopus_id_followup<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") %>%
+#     group_by(search_cat) %>% 
+#     tally() %>% 
+#     filter(search_cat=="returned_affil") %>% 
+#     select(n)
+# }
 
-if (date=="20250901"){
-  
-  scopus_id_followup<-read_csv("./data_clean/api_fed_affils_searched_2025-09-01.csv") %>%
-    distinct(affil_id) %>% 
-    anti_join(scopus_id_initial_search) %>% 
-    tally() }
-  
-if (date=="20251010"){
-scopus_id_followup<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") %>%
-  group_by(search_cat) %>% 
-  tally() %>% 
-  filter(search_cat=="returned_affil") %>% 
-  select(n)
-}
-
-
-
-if (date=="20251210"){
-  scopus_id_followup<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") %>%
-    group_by(search_cat) %>% 
-    tally() %>% 
-    filter(search_cat=="returned_affil") %>% 
-    select(n)
-}
-
-
-if (date=="20260101"){
-  scopus_id_followup<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") %>%
-    group_by(search_cat) %>% 
-    tally() %>% 
-    filter(search_cat=="returned_affil") %>% 
-    select(n)
-}
-
+scopus_id_followup<- scopus_id_search %>% 
+  filter(search_cat!="original_affil") |> 
+  summarize(n=n_distinct(affil_id))
 
 # note search_cat==original_affil is how many of the ones origianlly 
 # searched actually pinged a paper back socketAccept(it is less than number searched)
@@ -456,7 +461,10 @@ if (date=="20260101"){
 #   summarize(n=n_distinct(affil_id))
 # no_fed_affils
 
-no_fed_affils<-affils_df %>%
+no_fed_affils_searched<- scopus_id_search %>% 
+  summarize(n=n_distinct(affil_id))
+
+no_fed_affils_in_data<-affils_df %>%
   filter(federal==TRUE) %>% 
   summarize(n=n_distinct(affil_id))
 # Total number of publications in the final data set 
@@ -568,7 +576,7 @@ all_fed_authors <- all_fed_authors %>%
 
 summary_data<-data.frame(value=c("scopus_id_initial",
                                  "scopus_id_followup",
-                                 "no_fed_affils",
+                                 "no_fed_affils_in_data",
                                  "total_pubs",
                                  "total_authors",
                                  "total_unique_authors",
@@ -601,7 +609,7 @@ rm(summary_data,
    auth_per_pub_means,
    all_author_positions,
    # auth_per_pub,
-   no_fed_affils,
+   no_fed_affils_in_data,
    prop_papers_fed_1st,
    prop_papers_fed_last,
    total_pubs,
@@ -783,18 +791,21 @@ message("'total_pubs_per_agency_first' prepared")
 # most common affil_id ----------------------------------------------------
 
 # go back and change affils_to_search so that original reduc are as common as original
-affils_to_search<-read_csv("./data_clean/api_fed_affils_searched_2025-09-01.csv") %>% 
-  select(search,affil_id) %>% 
-  mutate(affil_id=as.character(affil_id))
-
+# affils_to_search<-read_csv("./data_clean/api_fed_affils_searched_2025-09-01.csv") %>% 
+#   select(search,affil_id) %>% 
+#   mutate(affil_id=as.character(affil_id))
+scopus_id_search_slim<-scopus_id_search |> mutate(affil_id=as.character(affil_id)) |> 
+  select(affil_id)
 pubs_by_affil<-first_authors %>% 
   group_by(affil_id,agency,agency_primary) %>% 
   tally() %>% 
   arrange(desc(n)) %>% 
   ungroup() %>% 
-  mutate(perc=n/sum(n)*100) %>% 
-  left_join(affils_to_search,by="affil_id") %>% 
-  replace_na(list(search = "final_cleanup"))
+  mutate(perc=n/sum(n)*100) 
+# %>% 
+#   left_join(scopus_id_search_slim,by="affil_id") 
+# %>% 
+#   replace_na(list(search = "final_cleanup"))
 
 pubs_by_affil_all<-
 all_authors_df %>% 
@@ -804,8 +815,9 @@ all_authors_df %>%
   arrange(desc(n)) %>% 
   ungroup() %>% 
   mutate(perc=n/sum(n)*100) %>% 
-  left_join(affils_to_search,by="affil_id") %>% 
-  replace_na(list(search = "final_cleanup"))
+  left_join(scopus_id_search_slim,by="affil_id") 
+
+  # replace_na(list(search = "final_cleanup"))
 
 # pubs_by_affil_all %>% 
 #   group_by(search) %>% 
@@ -822,10 +834,8 @@ message("saving prepped focal datasets")
 
 # SAVE FOCAL DATASETS -----------------------------------------------------
 
-
 write_csv(papers_with_fed_first,"./data_clean/for_pub/papers_df_fed_first.csv")
 write_csv(first_authors,"./data_clean/for_pub/authors_df_fed_first.csv")
-
 write_csv(papers_with_only_feds,"./data_clean/for_pub/papers_df_only_fed_authors.csv")
 
 }

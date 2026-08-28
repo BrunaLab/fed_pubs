@@ -131,7 +131,7 @@ uni_scopus_codes<-scopus_id %>%
   mutate(uni=tolower(uni)) %>% 
   mutate(uni=gsub("[,]","",uni)) %>% 
   mutate(affiliation=gsub("[,]","",affiliation)) %>% 
-  write_csv(here("data_archive","uni_scopus_codes.csv"))
+  write_csv(here("data_clean","for_pub","uni_scopus_codes.csv"))
   
 rm(uni_scopus_codes)
 

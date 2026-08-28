@@ -1,4 +1,4 @@
-csv_binder_across_years <- function(cat) {
+csv_binder_across_years_lag <- function(cat) {
 # intro -------------------------------------------------------------------
 
 # this takes the consolidated CSVs for each year and binds into one single CSV

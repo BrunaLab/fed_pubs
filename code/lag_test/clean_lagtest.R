@@ -5,7 +5,7 @@ library(tidyverse)
 library(progress)
 library(fs)
 
-  
+  date<-"20260101"
   cat<-"lag_test"  
 
   
@@ -17,19 +17,19 @@ library(fs)
   
   # setting up the sub directory
   sub_dir1 <- "summary_info"
-  
-  # check if sub directory exists 
-  if (file.exists(sub_dir1)){
-    
-    # specifying the working directory
-    setwd(file.path(main_dir1, sub_dir1))
-  } else {
-    
-    # create a new sub directory inside
-    # the main path
-    dir.create(file.path(main_dir1, sub_dir1))
-    
-  }
+  # 
+  # # check if sub directory exists 
+  # if (file.exists(sub_dir1)){
+  #   
+  #   # specifying the working directory
+  #   setwd(file.path(main_dir1, sub_dir1))
+  # } else {
+  #   
+  #   # create a new sub directory inside
+  #   # the main path
+  #   dir.create(file.path(main_dir1, sub_dir1))
+  #   
+  # }
   
   
   
@@ -326,11 +326,11 @@ affils_df_uni<-affils_df_trim %>%
     arrange(uni)
   
 
-  write_rds(papers_df_trim,paste("./data_clean/for_pub/papers_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(papers_df_trim,paste("./data_clean/lag_test/papers_df_clean","_",cat,"_",date,".rds",sep=""))
   
-  write_rds(authors_df_trim,paste("./data_clean/for_pub/authors_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(authors_df_trim,paste("./data_clean/lag_test/authors_df_clean","_",cat,"_",date,".rds",sep=""))
   
-  write_rds(affils_df_uni,paste("./data_clean/for_pub/affils_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(affils_df_uni,paste("./data_clean/lag_test/affils_df_clean","_",cat,"_",date,".rds",sep=""))
   
 
 }

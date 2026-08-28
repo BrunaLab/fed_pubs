@@ -10,9 +10,9 @@
 
 # process the usgs publication file downloaded from their website ---------
 
-# api_code<-""
-# usgs_mostrecent<-"usgs_20260624.csv"
-# # # Process with `process_usgs.R`
+# api_code<-"abc6828fe082f034bb608b168f0340e6"
+# usgs_mostrecent<-"usgs_20260812.csv"
+# # Process with `process_usgs.R`
 # source("./code/process_usgs.R")
 # process_usgs(usgs_mostrecent,api_code)
 
@@ -33,7 +33,7 @@ PY_min_analyses<-2020
 author_position<-"first"
 # PM_last_yr<-6
 # this is the month_id 
-cutoff<-77  
+cutoff<-80  
 # 84 = 12 2026
 # 83 = 11 2026
 # 82 = 10 2026
@@ -130,14 +130,17 @@ bootstrap_npubs_uni(date,PY_max,PM_last_yr,author_position)
 
 
 
-# lag test ----------------------------------------------------------------
-library(here)
-source(here("code","lag_test.R"))
-lag_test_output<-lag_test()
-lag_data<-as.data.frame(lag_test_output[1])
-lag_fig<-lag_test_output[2]
-# lag_fig<-lag_fig[[1]]
-sum(lag_data$n_lag)
+# # lag test ----------------------------------------------------------------
+
+# go to lag test folder, now a make_file
+
+# library(here)
+# source(here("code","lag_test","lag_test.R"))
+# lag_test_output<-lag_test()
+# lag_data<-as.data.frame(lag_test_output[1])
+# lag_fig<-lag_test_output[2]
+# # lag_fig<-lag_fig[[1]]
+# sum(lag_data$n_lag)
 # date1<-"20250901"
 # date2<-"20251010"
 # 

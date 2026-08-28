@@ -167,7 +167,27 @@ pubs_mo <-
   mutate(month=row_number()) %>% 
   left_join(month) %>% 
   mutate(month_name=reorder(month_name,PM)) |> 
-  arrange(desc(month_id))
+  # filter(PY!=PY_max| PM<=PM_max) %>% 
+  # filter(PY!=PY_max) %>% 
+  arrange(desc(PY),PM) %>%
+  group_by(PY) %>%
+  mutate(cumul_pubs=cumsum(n)) %>% 
+  arrange(desc(PY))
+
+pubs_mo<-pubs_mo %>%
+  # filter(PM==PM_max)%>%
+  arrange(PM,desc(PY)) %>% 
+  ungroup() %>% 
+  group_by(PM) %>% 
+  mutate(change_n = (cumul_pubs - lead(cumul_pubs))) %>%
+  mutate(perc_previous = ((change_n) / lead(cumul_pubs)) * 100) %>%
+  mutate(perc_previous=round(perc_previous,2)) |> 
+  ungroup()
+
+
+
+
+
 
 
 # cutoff<-pubs_mo %>% 
@@ -186,7 +206,7 @@ pubs_mo <-
 
 source("code/figs_uni/pubs_per_month.R")
 pubs_mo_fig<-pubs_per_month(pubs_mo,PY_max)
-
+pubs_mo_fig
 ggsave(paste(save_dir,"/","pubs_per_month_uni.png",sep=""),
        width = 6, height = 4, units = "in",
        device='png', dpi=700)  
@@ -237,7 +257,7 @@ pubs_mo_fig_cumulative_by_uni<-pubs_per_month_cumulative_by_uni(papers_dataset,a
 
 write_csv(as.data.frame(pubs_mo_fig_cumulative_by_uni[1]),paste(save_dir,"/","perc_change_uni_uni.csv",sep=""))
 pubs_mo_cum_uni_lines<-pubs_mo_fig_cumulative_by_uni[2]
-
+pubs_mo_cum_uni_lines
 ggsave(paste(save_dir,"/","pubs_mo_cum_uni_lines.png",sep=""),
        width = 12, height = 8, units = "in",
        device='png', dpi=700)  
