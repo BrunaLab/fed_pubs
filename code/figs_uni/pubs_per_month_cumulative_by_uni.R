@@ -307,13 +307,17 @@ pubs_per_month_cumulative_by_uni <- function(papers_dataset,authors_dataset,PY_m
     ggplot(aes(x=month_name, y=cumul_pubs,group=PY,color=PY,  linetype=PY))+
     labs(x = "Month", size=5)+
     labs(y = "No. of Publications", size=5)+
-    geom_line() + 
+    # geom_line() + 
+    # scale_linetype_manual(values = c(rep("solid", 6), "solid", "longdash"))+
     # geom_line(linewidth = if_else(plot_data$PY == "Avg. (all yrs)",1.5,0.75)) + 
     geom_point(size=1.0)+
     # scale_color_manual(values=c(rep("lightgray",6),"#8B0000","black"))+
-    scale_color_manual(values=c(rep("lightgray",4),"#8B0000","#8B0000"))+
+    scale_color_manual(values=c(rep("lightgray",4), rep("#A23232",1),rep("#610000",1)))+
     # scale_color_manual(values=c(rep("lightgray",5),"#36648B","#8B0000","black"))+
-    scale_linetype_manual(values = c(rep("solid", 6), "solid", "longdash"))+
+    geom_line(aes(linetype = PY == "2026")) +
+    scale_linetype_manual(values = c(`FALSE` = "solid", `TRUE` = "dashed"), guide = "none") +
+    
+    
     # expand_limits(y = 0)+
     expand_limits(x= c(0,PM_max + 1.25))+
     theme_classic()+

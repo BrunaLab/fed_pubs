@@ -1,33 +1,15 @@
-ID_univ_affiliations <- function(affils_df,date) {
+ID_univ_affiliations <- function(affils_df,file_path) {
 
   
   
   
   
   
-  
-  if(date=="20250901"){
-    uni_affils<-read_csv("./data_clean/api_uni_affils_searched_2025-09-01.csv")
-  }
-  
-  
-  if(date=="20251010"){
-    uni_affils<-read_csv("./data_clean/api_uni_affils_searched_2025-10-18.csv")
+    uni_affils<-read_csv(file_path) |> 
+      select(affil_id,uni,cat,affiliation_updated,city,country,parent_affil_id) |> 
+      mutate(cat="original_search")
     
-  }
   
-  
-  if(date=="20251210"){
-    uni_affils<-read_csv("./data_clean/api_uni_affils_searched_2025-10-18.csv")
-    
-  }
-  
-  
-  
-  if(date=="20260101"){
-    uni_affils<-read_csv("./data_clean/api_uni_affils_searched_2025-10-18.csv")
-    
-  }
   
   uni_affils<-uni_affils %>% 
   mutate_all(tolower) %>% 
@@ -46,17 +28,8 @@ ID_univ_affiliations <- function(affils_df,date) {
     select( affil_id,affiliation,city, country) %>% 
     distinct()
   
-  affils_df_clean<-affils_df_clean  %>% 
-  mutate(country = case_when(
-    country == "united states" ~ "usa",
-    country == "virgin islands (u.s.)" ~ "us virgin islands",
-    country == "virgin islands (british)" ~ "british virgin islands",
-    country == "viet nam" ~ "vietnam",
-    country == "united kingdom" ~ "uk",
-    country == "cote d'ivoire" ~ "ivory coast",
-    TRUE ~ country  # keep original value if no match
-  ))
-
+  
+  
   # standardize COUNTRIES -----------------------------------------------
   # levels(as.factor(affils_df$country))
 
@@ -74,23 +47,33 @@ ID_univ_affiliations <- function(affils_df,date) {
     ))
   
 # 
-  affils_df_clean <- left_join(affils_df_clean, uni_affils, by = c("affil_id")) %>%
-    relocate(c(affil_id), .before = 1) %>%
-    mutate(city=coalesce(city.x,city.y)) %>% 
-    mutate(affiliation=coalesce(affiliation.x,affiliation.y)) %>% 
-    mutate(country=coalesce(country.x,country.y)) %>% 
+  affils_df_clean <- affils_df_clean |> 
+    left_join(uni_affils, by = c("affil_id")) %>%
+    relocate(c(affil_id), .before = 1) |> 
+    # mutate(affiliation=coalesce(affiliation.x,affiliation.y),.after=1) |> 
+    mutate(city=coalesce(city.x,city.y),.after="affiliation_updated") |> 
+    mutate(country=coalesce(country.x,country.y),.after="affiliation_updated") |> 
+    select(-c(
+      # affiliation.x,affiliation.y,
+      city.y,country.x,country.y,city.x))
+  # |> 
+  
+  # %>%
+    # mutate(city=coalesce(city.x,city.y)) %>% 
+    # mutate(affiliation=coalesce(affiliation.x,affiliation.y)) %>% 
+    # mutate(country=coalesce(country.x,country.y)) %>% 
     # mutate(uni=coalesce(uni.x,uni.y)) %>% 
     # mutate(cat=coalesce(cat.x,cat.y)) %>% 
-    select(-c(city.y, 
-              city.x,
-              country.x,
-              country.y,
-              # uni.x,
-              # uni.y,
-              affiliation.x,
-              affiliation.y
-              )) 
-  
+    # select(-c(city.y, 
+    #           city.x,
+    #           country.x,
+    #           country.y,
+    #           # uni.x,
+    #           # uni.y,
+    #           affiliation.x,
+    #           affiliation.y
+    #           ) 
+  # )
   
   
   
@@ -129,10 +112,10 @@ ID_univ_affiliations <- function(affils_df,date) {
     # )
   
 
-  
-  missing_uni <- affils_df_clean %>%
+  # find any affiliations that came up later.
+  missing_uni<- affils_df_clean %>%
     filter(is.na(uni)) %>%
-    select(affil_id, affiliation, uni, city, country, cat) %>%
+    # select(affil_id, affiliation, uni, city, country, cat) %>%
     distinct() %>%
     mutate(
       uni = case_when(
@@ -154,32 +137,66 @@ ID_univ_affiliations <- function(affils_df,date) {
         str_detect(uni,"uscd")~"ucsd", 
         TRUE ~ uni
       )
-    )
-   
-   
+    ) |> 
+    mutate(cat="follow_up")
+
   
-  affils_df_clean<-affils_df_clean %>% 
-    left_join(missing_uni,by="affil_id") %>% 
-    mutate(uni=coalesce(uni.x,uni.y)) %>% 
-    mutate(cat=coalesce(cat.x,cat.y)) %>% 
-    mutate(city=coalesce(city.x,city.y)) %>% 
-    mutate(affiliation=coalesce(affiliation.x,affiliation.y)) %>% 
-    mutate(country=coalesce(country.x,country.y)) %>% 
-    select(-uni.x,
-           -uni.y,
-           -cat.x,
-           -cat.y,
-           -city.x,
-           -city.y,
-           -affiliation.x,
-           -affiliation.y,
-           -country.x,
-           -country.y)
+  affils_df_clean<-affils_df_clean |> anti_join(missing_uni,by="affil_id") 
   
   
   
+  affils_df_clean<-affils_df_clean %>%
+    bind_rows(missing_uni)
+    
   
   not_focal<-c(
+    60005745,  # university of minnesota system
+    60005745,  # university of minnesota system
+    60006602,  # UW Tacoma
+    60279025,  # UW Tacoma Milgard School of Business
+    60016643,  # UW Bothel
+    60031203,  # UC System
+    60006602,  # UW Tacoma
+    60279025,  # UW Tacoma Milgard School of Business
+    60016643,  # UW Bothel
+    60031203,  # UC System
+     60006602, #university of washington, tacoma                                                  
+     60016643, #university of washington-bothell                                                  
+     60006951, #the university of north carolina at charlotte                                     
+     60018474, #the university of north carolina at greensboro                                    
+     60093602, #the university of north carolina asheville                                        
+     60006371, #university of michigan-dearborn                                                   
+     60019187, #indiana university of pennsylvania                                                
+     60122465, #california university of pennsylvania                                             
+     60009875, #university of minnesota duluth                                                    
+     60029194, #university of north carolina wilmington                                           
+     60021492, #university of michigan-flint                                                      
+     60000149, #university of minnesota rochester                                                 
+     60029245, #harvard vanguard medical associates                                               
+     60016655, #harvard pilgrim health care                                                       
+     60028785, #the university of north carolina at pembroke                                      
+     60022682, #university of minnesota morris                                                    
+     60267571, #the regents of the university of michigan                                         
+    125262309, #university of minnesota morris (umn morris)                                       
+     60076959, #saint mary's university of minnesota                                              
+    107921429, #harvard vanguard medical association                                              
+    127268975, #massachusetts general os ital boston                                              
+    124936723, #defence medical rehabilitation centre stanford hall                               
+    126229901, #stanford hall                                                                     
+     60459951, #euclados bioinformatics solutions, llc                                            
+    100686306, #harvard-westlake school                                                           
+    135214273, #stanford orthopaedics                                                             
+    129575199, #university of minnesota independent consultant                                    
+     60373722, #university of pennsylvania press                                                  
+    123057351, #university of north carolina                                                      
+    106937167, #massachusetts general physicians organization                                     
+    123697382, #harvard pilgrim healthcare                                                        
+    131352402, #harvard pilgram                                                                   
+    113110961, #saint mary’s university of minnesota                                              
+    132389340, #m health fairview university of minnesota medical center                          
+    132494657, #harvard street neighborhood health center                                         
+    132113302, #stanford health care                                                              
+    132246908, #university of michigan-flin                                                       
     60021492,
     60006371,
     131352402,
@@ -250,6 +267,7 @@ ID_univ_affiliations <- function(affils_df,date) {
   )
   
   
+  # for some reason this not being caprtured as penn
   penn<-c(
     114817694 
   )
@@ -257,13 +275,14 @@ ID_univ_affiliations <- function(affils_df,date) {
   affils_df_clean <- affils_df_clean %>%
     mutate(uni = case_when(
       affil_id%in%penn ~ "penn",
-      affil_id%in%not_focal ~ NA,
+      affil_id%in%not_focal~ NA,
       TRUE ~ uni  # keep original value if no match
-    ))
+    )) |> 
+    mutate(focal=if_else(!is.na(uni),TRUE,FALSE)) |> 
+    mutate(cat=if_else(is.na(uni),NA,cat))
   
-  
-  # affils_df %>% filter(affil_id==114817694)
-  # affils_df %>% filter(affil_id==60097058)
+  # affils_df %>% filter(114817694)
+  # affils_df %>% filter(60097058)
   
   # 
   # affils_df<-affils_df %>% 
@@ -330,7 +349,7 @@ ID_univ_affiliations <- function(affils_df,date) {
         str_detect(affiliation, "university of california san diego") ~ "ucsd",
         str_detect(affiliation, "university of california san francisco") ~ "ucsf",
         str_detect(affiliation, "university of california san francusco") ~ "ucsf",
-        affil_id==60121668~"department of bioengineering",
+        affil_id== 60121668~"department of bioengineering",
         affil_id==60006369~"koç university",
         affil_id==60021351~"memorial hospital central",
         TRUE ~ affiliation
@@ -424,9 +443,23 @@ ID_univ_affiliations <- function(affils_df,date) {
   
   
   
-  affils_df<-affils_df %>% select(refID,affil_url,affil_id,affiliation,entry_no) %>% 
-    left_join(affils_df_clean,by="affil_id")
+  affils_df<-affils_df %>% 
+    select(refID,affil_url,affil_id,affiliation,entry_no) %>% 
+    left_join(affils_df_clean,by="affil_id") |> 
+    mutate(uni=if_else(is.na(uni),"other",uni)) |> 
+    mutate(uni=if_else(affil_id%in%treat_as_other,"other",uni)) 
+    
   
+  
+  affils_df_focal<-affils_df |> 
+    drop_na(uni) |> 
+    distinct(affil_id,.keep_all = TRUE) |> 
+    select(uni,cat,affil_id,affiliation,affil_url) |> 
+    arrange(uni) |> 
+    filter(uni!="other") |> 
+    write_csv(here("data_clean","affils_uni_clean_focal_only.csv"))
+  
+  affils_df_focal |> filter(str_detect(affiliation,"hospital")) |> select(uni) |> distinct()
   
   return(affils_df)
 }

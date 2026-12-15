@@ -17,7 +17,7 @@ library(future)
 # load packages -----------------------------------------------------------
 
 # 
-api<-"c782e7c10e697fa3c56280cd5a72cfcf"
+api<-"abc6828fe082f034bb608b168f0340e6"
 api_key<-api
 set_api_key(api)
 
@@ -359,4 +359,7 @@ if (nrow(failed) > 0) {
 }else{
   print("Done! No terms failed in the API call.")
 }
+
+
+
 

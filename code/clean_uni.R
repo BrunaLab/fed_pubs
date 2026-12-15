@@ -1,13 +1,8 @@
-clean_uni <- function(date) {
-
-library(janitor)
-library(tidyverse)
-library(progress)
-library(fs)
+clean_uni <- function(file_path,PY_min_dataset) {
 
   
   cat<-"uni"  
-
+  affils_searched_uni<-read_csv(file_path)
   
   # create folders for output -----------------------------------------------
   
@@ -38,7 +33,7 @@ library(fs)
   main_dir2 <- paste(main_dir1,"/",sub_dir1,sep="")
   
   # setting up the sub directory
-  sub_dir2 <- paste(cat,date,sep="_")
+  sub_dir2 <- cat
   
   # check if sub directory exists 
   if (file.exists(sub_dir2)){
@@ -63,11 +58,11 @@ library(fs)
 
 message("STEP 1/6: loading the files of papers, affiliations, and authors...")
   
-papers_df<-read_csv(paste("./data_raw/uni_",date,"/","all_papers_df_uni.csv",sep=""))
+papers_df<-read_csv("./data_raw/uni/all_papers_df_uni.csv")
 
-affils_df<-read_csv(paste("./data_raw/uni_",date,"/","all_affils_df_uni.csv",sep=""))
+affils_df<-read_csv("./data_raw/uni/all_affils_df_uni.csv")
 
-authors_df<-read_csv(paste("./data_raw/uni_",date,"/","all_authors_df_uni.csv",sep=""))
+authors_df<-read_csv("./data_raw/uni/all_authors_df_uni.csv")
 
 
 
@@ -77,14 +72,13 @@ authors_df<-read_csv(paste("./data_raw/uni_",date,"/","all_authors_df_uni.csv",s
 message("STEP 2/6: tagging focal university affiliations...")
 
 source("./code/ID_univ_affiliations.R")
-affils_df<-ID_univ_affiliations(affils_df, date)
+affils_df<-ID_univ_affiliations(affils_df,file_path)
 
 
 
 
 # # search scopus for any remaining -----------------------------------------
 # 
-#
 
   
 # STANDARDIZE AUTHOR NAMES & ADDRESSES ------------------------------------
@@ -100,8 +94,8 @@ affils_df<-ID_univ_affiliations(affils_df, date)
       # uni == "unc_ch"~"other",
       # uni == "ohio_state"~"other",
       uni == "mass_general"~"other",
-      uni == "uscd"~"ucsd",
-      uni == "minnesota"~"minn",
+      # uni == "uscd"~"ucsd",
+      # uni == "minnesota"~"minn",
       # uni=="beth israel deaconess medical center"~"harvard",
       # uni=="boston children’s hospital"~"harvard",
       # uni=="brigham and women’s hospital"~"harvard",
@@ -325,11 +319,11 @@ affils_df_uni<-affils_df_trim %>%
     arrange(uni)
   
 
-  write_rds(papers_df_trim,paste("./data_clean/papers_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(papers_df_trim,"./data_clean/papers_df_clean_uni.rds")
   
-  write_rds(authors_df_trim,paste("./data_clean/authors_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(authors_df_trim,"./data_clean/authors_df_clean_uni.rds")
   
-  write_rds(affils_df_uni,paste("./data_clean/affils_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(affils_df_uni,"./data_clean/affils_df_clean_uni.rds")
   
 
 }

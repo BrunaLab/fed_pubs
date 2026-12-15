@@ -140,13 +140,15 @@ pubs_per_month_cumulative <- function(pubs_mo, PY_max,cutoff) {
     ggplot(aes(x=month_name, y=cumul_pubs,group=PY,color=PY,  linetype=PY))+
     labs(x = "Month", size=5)+
     labs(y = "No. of Publications", size=5)+
-    geom_line(linewidth = if_else(plot_data$PY == "Avg. (all yrs)",0.75,0.75)) + 
+    # geom_line(linewidth = if_else(plot_data$PY == "Avg. (all yrs)",0.75,0.75)) + 
+    geom_line(aes(linetype = PY == "2026")) +
+    scale_linetype_manual(values = c(`FALSE` = "solid", `TRUE` = "dashed"), guide = "none") +
     geom_point(size=1.0)+
     # scale_color_manual(values=c(rep("darkgray",6),"#8B0000","black"))+
     # scale_color_manual(values=c(rep("darkgray",5),"#8B0000","black"))+
-    scale_color_manual(values=c(rep("lightgray",4),"#8B0000","#8B0000","gray"))+
+    scale_color_manual(values=c(rep("lightgray",5), rep("#A23232",1),rep("#610000",1)))+
     # scale_color_manual(values=c(rep("lightgray",5),"#36648B","#8B0000","black"))+
-    scale_linetype_manual(values = c(rep("solid", 6), "solid", "longdash"))+
+    # scale_linetype_manual(values = c(rep("solid", 6), "solid", "longdash"))+
     # expand_limits(y = 0)+
     # expand_limits(x= c(0,length(levels(plot_data$month_name)) + 1.25))+
     expand_limits(x= c(1,length(levels(plot_data %>% filter(month_id<=cutoff) %>% select(month_name))) + 13))+

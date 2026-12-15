@@ -23,7 +23,7 @@ library(cowplot)
 
 # process the usgs publication file downloaded from their website ---------
 
-# api_code<-"abc6828fe082f034bb608b168f0340e6"
+# api_code<-""
 # usgs_mostrecent<-"usgs_20260812.csv"
 # # Process with `process_usgs.R`
 # source("./code/process_usgs.R")

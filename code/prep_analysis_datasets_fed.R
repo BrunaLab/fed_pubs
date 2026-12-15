@@ -1,16 +1,8 @@
-prep_analysis_datasets_fed <- function(date,PM_max,PY_min,PY_max) {
+prep_analysis_datasets_fed <- function(PM_max,PY_min,PY_max,affils_searched_fed) {
   # PY_min<-PY_min_dataset
 # load libraries ----------------------------------------------------------
 
-library(tidyverse)
-library(janitor)
-library(gghighlight)
-library(kableExtra)
-library(ggrepel)
-library(progress)
-library(fs)
-library(data.table)
-library(forcats)
+
 
 
 
@@ -47,7 +39,7 @@ if (file.exists(sub_dir1)){
 main_dir2 <- paste(main_dir1,"/",sub_dir1,sep="")
 
 # setting up the sub directory
-sub_dir2 <- paste(cat,date,sep="_")
+sub_dir2 <- cat
 
 # check if sub directory exists 
 if (file.exists(sub_dir2)){
@@ -78,20 +70,20 @@ message("(sub)directories created")
 # load data  --------------------------------------------------------------
 
 # Affiliations
-affils_df  <- setDT(read_rds(paste("./data_clean/affils_df_clean_",cat,"_",date,".rds",sep="")))
+affils_df  <- setDT(read_rds(paste("./data_clean/affils_df_clean_fed.rds",sep="")))
 
 # unique(affils_df_complete$agency_primary)
 
 # Publications
 # papers_df  <- setDT(read_rds("./data_clean/papers_df_clean.rds")) 
-papers_df  <- setDT(read_rds(paste("./data_clean/papers_df_clean_",cat,"_",date,".rds",sep=""))) %>% 
+papers_df  <- setDT(read_rds(paste("./data_clean/papers_df_clean_fed.rds",sep=""))) %>% 
   filter(PY<=PY_max) %>% 
-  filter(PY>=PY_min) %>% 
+  filter(PY>=PY_min_analyses) %>% 
   filter(if_else(PY==PY_max, PM<=PM_max,PM<=12)) 
   
 # Authors
 # authors_df <- setDT(read_rds("./data_clean/authors_df_clean.rds")) 
-authors_df  <- setDT(read_rds(paste("./data_clean/authors_df_clean_",cat,"_",date,".rds",sep="")))
+authors_df  <- setDT(read_rds(paste("./data_clean/authors_df_clean_fed.rds",sep="")))
 
 
 message("data loaded")
@@ -158,6 +150,56 @@ affils_df<-affils_df %>%
   filter(affil_id%in%authors_df$affil_id)
 
 rm(papers_cat,papers_title)
+
+
+
+
+
+
+
+single_agency_counter <- authors_df %>%
+  count(refID, agency_primary) %>%
+  pivot_wider(names_from = agency_primary, values_from = n, values_fill = 0) %>%
+  mutate(sum = rowSums(select(., where(is.integer)))) %>%
+  relocate(sum, .after = refID)
+
+# can now count how many papers by agency (note - no fractional authorship)
+single_agency_publications<-single_agency_counter %>%
+  mutate(agency=case_when(
+    sum==hhs~"hhs",
+    sum==dod~"dod",
+    sum==commerce~"commerce",
+    sum==epa~"epa",
+    sum==other~"other",
+    sum==doe~"doe",
+    sum==labor~"labor",
+    sum==nsf~"nsf",
+    sum==va~"va",
+    sum==usda~"usda",
+    sum==interior~"interior",
+    sum==smithsonian~"smithsonian",
+    sum==nasa~"nasa",
+    sum==education~"education",
+    sum==doj~"doj",
+    sum==state~"state",
+    sum==dhs~"dhs",
+    sum==dot~"dot",
+    sum==`federal reserve system`~"federal reserve system",
+    sum==treasury~"treasury",
+    sum==hud~"hud",
+    .default = NA))%>%
+  relocate(agency,.after=1) %>%
+  filter(!is.na(agency)) %>%
+  select(refID,agency)
+# 
+
+counts<-single_agency_publications %>% 
+  group_by(agency) %>% 
+  tally() %>% 
+  arrange(desc(n))
+
+# write_csv(counts,"./docs/summary_info/total_papers_by_agency.csv")
+write_csv(counts,paste(save_dir,"/","single_agency_publications_by_agency.csv",sep=""))
 
 
 # all downloads together --------------------------------------------------
@@ -396,9 +438,8 @@ affils_df<-affils_df %>%
 
 
 
-
-
-scopus_id_search<-read_csv("./data_clean/api_fed_affils_searched.csv")
+scopus_id_search<-read_csv(affils_searched_fed)
+# scopus_id_search<-read_csv("./data_clean/api_fed_affils_searched.csv")
 # # total number of scopus IDs in the initial search
 # scopus_id_1<-read_csv("./data_raw/affiliations_to_search/fed_affils/agencies_redux_clean.csv")
 # scopus_id_2<-read_csv("./data_raw/affiliations_to_search/fed_affils/agencies_orig_clean.csv")
@@ -587,7 +628,7 @@ summary_data<-data.frame(value=c("scopus_id_initial",
                                  "prop_papers_fed_last"),
                          n=c(scopus_id_initial$n,
                              scopus_id_followup$n,
-                             no_fed_affils$n,
+                             no_fed_affils_in_data$n,
                              total_pubs$n,
                              total_authors$n,
                              total_unique_authors$n,

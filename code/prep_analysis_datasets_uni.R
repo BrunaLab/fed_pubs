@@ -1,8 +1,5 @@
-prep_analysis_datasets_uni <- function(date,PM_max,PY_min_dataset,PY_max) {
+prep_analysis_datasets_uni <- function(PM_max,PY_min_dataset,PY_max,affils_searched_uni) {
   # PY_min<-PY_min_dataset
-  library(tidyverse)
-library(janitor)
-library(data.table)
 
   
   cat<-"uni"
@@ -10,30 +7,11 @@ library(data.table)
 
   
   
-  if(date=="20250901"){
-    scopus_ids_searched<-read_csv("./data_clean/api_uni_affils_searched_2025-09-01.csv")
-  }
+  
+    scopus_ids_searched<-read_csv(affils_searched_uni)
   
   
-  if(date=="20251010"){
-    scopus_ids_searched<-read_csv("./data_clean/api_uni_affils_searched_2025-10-18.csv")
-  }
-  
-  
-  
-  if(date=="20251210"){
-    scopus_ids_searched<-read_csv("./data_clean/api_uni_affils_searched_2025-10-18.csv")
-  }
-
-  
-  
-  
-  if(date=="20260101"){
-    scopus_ids_searched<-read_csv("./data_clean/api_uni_affils_searched.csv")
-  }
-  
-# 
-
+  # 
 
 # create folders for output -----------------------------------------------
 
@@ -64,7 +42,7 @@ if (file.exists(sub_dir1)){
 main_dir2 <- paste(main_dir1,"/",sub_dir1,sep="")
 
 # setting up the sub directory
-sub_dir2 <- paste(cat,date,sep="_")
+sub_dir2 <- cat
 
 # check if sub directory exists 
 if (file.exists(sub_dir2)){
@@ -89,20 +67,20 @@ save_dir<-paste(main_dir2,sub_dir2,sep="/")
 # load data  --------------------------------------------------------------
 
 # Affiliations
-affils_df  <- setDT(read_rds(paste("./data_clean/affils_df_clean_",cat,"_",date,".rds",sep="")))
+affils_df  <- setDT(read_rds(paste("./data_clean/affils_df_clean_uni.rds")))
 
 # unique(affils_df_complete$agency_primary)
 
 # Publications
 
-papers_df  <- setDT(read_rds(paste("./data_clean/papers_df_clean_",cat,"_",date,".rds",sep=""))) %>% 
+papers_df  <- setDT(read_rds(paste("./data_clean/papers_df_clean_uni.rds",sep=""))) %>% 
   filter(PY<=PY_max) %>% 
   filter(PY>=PY_min_dataset) %>% 
   filter(if_else(PY==PY_max, PM<=PM_max,PM<=12)) 
 
 # Authors
 
-authors_df  <- setDT(read_rds(paste("./data_clean/authors_df_clean_",cat,"_",date,".rds",sep="")))
+authors_df  <- setDT(read_rds(paste("./data_clean/authors_df_clean_uni.rds",sep="")))
 
 
 message("data loaded")

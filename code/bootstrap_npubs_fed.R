@@ -1,14 +1,5 @@
-bootstrap_npubs_fed <- function(date,PY_max,PM_last_yr,author_position) {
-library(tidyverse)
-library(janitor)
-library(gghighlight)
-library(kableExtra)
-library(cowplot)
-library(ggrepel)
-# library(knitr)
-library(progress)
-library(fs)
-library(data.table)
+bootstrap_npubs_fed <- function(PY_max,PM_last_yr,author_position) {
+
 
 
  
@@ -44,7 +35,7 @@ if (file.exists(sub_dir1)){
 main_dir2 <- paste(main_dir1,"/",sub_dir1,sep="")
 
 # setting up the sub directory
-sub_dir2 <- paste(cat,date,sep="_")
+sub_dir2 <- cat
 
 # check if sub directory exists 
 if (file.exists(sub_dir2)){
@@ -141,16 +132,23 @@ if (author_position=="anywhere"){
   
   papers_dataset<-read_csv("./data_clean/for_pub/papers_df_fed_first.csv") 
   papers_dataset<-as.data.frame(papers_dataset)
+  refID_date<-papers_dataset |> select(refID,PY,PM) |> distinct()
   
   authors_dataset<-read_csv("./data_clean/for_pub/authors_df_fed_first.csv") 
-  authors_dataset<-as.data.frame(authors_dataset)
-
+  authors_dataset<-as.data.frame(authors_dataset) |> 
+  filter(refID %in% papers_dataset$refID) |> 
+    left_join(refID_date) |> 
+    filter(PY<=PY_max) %>% 
+    filter(PY>=PY_min_analyses)
+  
+  
 }else{
   print("you chose a dataset that doesn't exist")
 }
 
-
-
+# PY_max<-max(papers_dataset$PY)
+# PM_last_yr<-12
+# min(papers_dataset$PY)
 
 papers_dataset1<-papers_dataset %>% 
   filter(PY<PY_max)
@@ -162,8 +160,6 @@ papers_dataset<-bind_rows(papers_dataset2,papers_dataset1)
 rm(papers_dataset2,papers_dataset1)
 
 # publications per month --------------------------------------------------
-
-library(forcats)
 
 # month<-data.frame(month_name=month.name,PM=seq(1:12)) %>% 
 
@@ -277,7 +273,7 @@ bs_output<-bs_data %>%
   arrange(run,yr,PM) 
 
 # write_csv(bs_output, "./data_clean/bootstrap_output.csv")
-write_csv(bs_output,paste("./data_clean/bootstrap_output_fed_",date,".csv",sep=""))
+write_csv(bs_output,"./data_clean/bootstrap_output_fed.csv")
 
 
 # bs_output<-read_csv("./data_clean/bootstrap_output.csv")
@@ -324,7 +320,7 @@ avg_cum_obs<-mo_data %>%
   group_by(PY,PM) %>% 
   summarize(month_total=sum(n)) %>% 
   group_by(PM) %>% 
-  mutate(avg19_26=mean(month_total)) %>% 
+  mutate(avg_allyrs=mean(month_total)) %>% 
   select(-month_total)
 # 
 # avg_cum_obs<-mo_data %>% 
@@ -407,31 +403,36 @@ ggplot(aes(cumul_pubs)) +
                  fill="white",
                  bins=50)+
   theme_classic()+
-  labs(x = paste("Cumulative publications (N = ",runs," Bootstrap Runs)",sep=""), size=5)+
+  labs(x = paste("Publications per year (N = ",runs," Bootstrap Runs)",sep=""), size=5)+
   labs(y = "No. of Bootstrap runs", size=5)+
   geom_segment(x = as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)), 
                y= 0 , 
                xend = as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)), 
-               yend = 100, 
+               yend = 170, 
                colour = "darkred",
                linetype = 2,
                linewidth = 1)+
   annotate(geom="text", x=as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)),
-           y=120,
+           y=175,
            label=paste("No. Publications\n","Jan-",month[PM_last_yr,1], " 2026",sep=""),
            color="darkred",
            size=3)+
-  theme(axis.text.y = element_text(size = 6))+
+  
+  theme(axis.text.y = element_text(size = 8))+
   # theme(axis.text.x =element_text(size = 6))+
-  theme(axis.title.y = element_text(size = 8,face = "bold"))+
+  theme(axis.title.y = element_text(size = 10,face = "bold"))+
+  theme(axis.title.x = element_text(size = 10,face = "bold"))+
   # theme(axis.title.x =element_text(size = 8,face = "bold"))+
   theme(strip.text.x = element_text(face = "bold"))+
-  theme(axis.title.x = element_blank())+
-  theme(axis.text.x = element_blank())+
   expand_limits(x= c(x_min,x_max))+
+  scale_y_continuous(n.breaks = 20, 
+                     expand = c(0, 0),
+                     limits = c(0, 200) 
+                                # max(bs_output_run_cml %>% select(cumul_pubs))*1.1)
+                     )+
   scale_x_continuous(limits = c(x_min,
                                 x_max),
-                                breaks = seq(x_min, x_max,by = 2500))
+                                breaks = seq(x_min, x_max,by = 500))
   # expand_limits(y= c(0,150))+
 
 
@@ -524,7 +525,7 @@ bs_output_less_conservative<-bs_data %>%
   
 
 # write_csv(bs_output_less_conservative, "./data_clean/bootstrap_output_less_conservative.csv")
-write_csv(bs_output_less_conservative,paste("./data_clean/bs_output_less_conservative_fed_",date,".csv",sep=""))
+write_csv(bs_output_less_conservative,"./data_clean/bs_output_less_conservative_fed.csv")
 # bs_output_less_conservative<-read_csv("./data_clean/bootstrap_output_less_conservative.csv")
 
 
@@ -602,7 +603,7 @@ final_bs_n_less_conservative<-bs_output_run_cml_less_conservative %>%
   geom_segment(x = as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)), 
                y= 0 , 
                xend = as.numeric(c_pubs_26 %>% filter(PM==PM_last_yr) %>% select(n_c_26)), 
-               yend = 100, 
+               yend = 105, 
                colour = "darkred",
                linetype = 2,
                linewidth = 1)+
@@ -611,16 +612,21 @@ final_bs_n_less_conservative<-bs_output_run_cml_less_conservative %>%
            label=paste("No. Publications\n","Jan-",month[PM_last_yr,1], " 2026",sep=""),
            color="darkred",
            size=3)+
-  theme(axis.text.y = element_text(size = 6))+
-  theme(axis.text.x = element_text(size = 6))+
-  theme(axis.title.y = element_text(size = 8,face = "bold"))+
-  theme(axis.title.x = element_text(size = 8,face = "bold"))+
+  theme(axis.text.y = element_text(size = 8))+
+  # theme(axis.text.x =element_text(size = 6))+
+  theme(axis.title.y = element_text(size = 10,face = "bold"))+
+  theme(axis.title.x = element_text(size = 10,face = "bold"))+
+  # theme(axis.title.x =element_text(size = 8,face = "bold"))+
   theme(strip.text.x = element_text(face = "bold"))+
   expand_limits(x= c(x_min,x_max))+
-  expand_limits(y= c(0,150))+
+  scale_y_continuous(n.breaks = 20, 
+                     expand = c(0, 0),
+                     limits = c(0, 130) 
+                     # max(bs_output_run_cml %>% select(cumul_pubs))*1.1)
+  )+
   scale_x_continuous(limits = c(x_min,
                                 x_max),
-                                breaks = seq(x_min, x_max,by = 2500))
+                     breaks = seq(x_min, x_max,by = 1000))
 
 
 
@@ -683,7 +689,7 @@ write_csv(bs_stats_all,paste(save_dir,"/","bs_stats_all_fed.csv",sep=""))
 
 bs_composite_fig<-plot_grid(final_bs_n, final_bs_n_less_conservative, labels=c("A", "B"), ncol = 1, nrow = 2)
 
-
+bs_composite_fig
 # ggsave("./docs/images/bs_composite_fig.png", width = 4, height = 6, units = "in", device='png', dpi=700)
 
 ggsave(paste(save_dir,"/","bs_composite_fig.png",sep=""),

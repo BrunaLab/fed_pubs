@@ -1,4 +1,4 @@
-clean_fed <- function(date) {
+clean_fed <- function(affils_searched_fed,PY_min_dataset) {
   
   # into --------------------------------------------------------------------
   # 
@@ -6,12 +6,6 @@ clean_fed <- function(date) {
   # add the usgs articles, remove duplicates, and check / edit federal 
   # affiliations
   
-  
-  library(janitor)
-  library(tidyverse)
-  library(progress)
-  library(fs)
-  library(data.table)
   
   # this is to clean fed files
   
@@ -46,7 +40,7 @@ clean_fed <- function(date) {
   main_dir2 <- paste(main_dir1,"/",sub_dir1,sep="")
   
   # setting up the sub directory
-  sub_dir2 <- paste(cat,date,sep="_")
+  sub_dir2 <- cat
   
   # check if sub directory exists 
   if (file.exists(sub_dir2)){
@@ -63,50 +57,16 @@ clean_fed <- function(date) {
   
   save_dir<-paste(main_dir2,sub_dir2,sep="/")
   
-  # cat<-"fed"
-  # date<-"20250901"
-  # scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-09-01.csv")
-  
-  # cat<-"fed"
-  # date<-"20251010"
+  scopus_ids_searched<-read_csv(affils_searched_fed)
   
   
-  
-  if (date=="20250901"){
-    
-    scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-09-01.csv") 
-      
-      }
-  
-  if (date=="20251010"){
-    scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") 
-  }
-  
-  
-  if (date=="20251210"){
-    scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") 
-  }
-  
-  if (date=="20260101"){
-    # scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") 
-    scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched.csv") 
-    
-  }
-  
-  
-  scopus_ids_searched<-scopus_ids_searched %>% mutate(city=NA)
-  # unique(scopus_ids_searched$search)
-  # unique(scopus_ids_searched$search_cat)
-  # 
-  # scopus_ids_searched<-read_csv("./data_clean/api_fed_affils_searched_2025-11-04.csv") %>% 
-  # mutate(city=NA)
   
   message("STEP 1/7: loading the files of papers, affiliations, and authors...")
   
   # IDENTIFY FEDERAL AFFILIATIONS -------------------------------------------
   
   
-  affils_df<-read_csv(paste("./data_raw/fed_",date,"/","all_affils_df_fed.csv",sep=""))
+  affils_df<-read_csv(paste("./data_raw/fed/all_affils_df_fed.csv",sep=""))
   
   
   
@@ -117,10 +77,11 @@ clean_fed <- function(date) {
   affils_df<-ID_fed_affiliations(affils_df,scopus_ids_searched)
   
   
+  authors_df<-read_csv(paste("./data_raw/fed/all_authors_df_fed.csv",sep=""))
+  # authors_df<-read_csv(paste("./data_raw/fed/authors/authors_df_fed.csv",sep=""))
   
-  authors_df<-read_csv(paste("./data_raw/fed_",date,"/","all_authors_df_fed.csv",sep=""))
-  
-  papers_df<-read_csv(paste("./data_raw/fed_",date,"/","all_papers_df_fed.csv",sep=""))
+  papers_df<-read_csv(paste("./data_raw/fed/all_papers_df_fed.csv",sep=""))
+  # papers_df<-read_csv(paste("./data_raw/fed/papers/papers_df_fed.csv",sep=""))
   
   # ADD FEDERAL AFFILIATIONS TO AUTHORS_DF ----------------------------------
   
@@ -142,7 +103,7 @@ clean_fed <- function(date) {
   
   papers_df<-
     papers_df %>% 
-    filter(PY>2018) %>% 
+    filter(PY>=PY_min_dataset) %>% 
     # filter(!is.na(DI)) %>% 
     filter(!is.na(DT)) %>% 
     tibble()
@@ -414,62 +375,62 @@ clean_fed <- function(date) {
   #   mutate(flag = `NA` > 0 && all(c_across(-c(refID, `NA`)) == 0)) %>%
   #   ungroup() %>%
   #   filter(flag==TRUE)
-  
-  single_agency_counter <- authors_df %>%
-    count(refID, agency_primary) %>%
-    pivot_wider(names_from = agency_primary, values_from = n, values_fill = 0) %>%
-    mutate(sum = rowSums(select(., where(is.integer)))) %>%
-    relocate(sum, .after = refID)
-  
-  # can now count how many papers by agency (note - no fractional authorship)
-  single_agency_publications<-single_agency_counter %>%
-    mutate(agency=case_when(
-      sum==hhs~"hhs",
-      sum==dod~"dod",
-      sum==commerce~"commerce",
-      sum==epa~"epa",
-      sum==other~"other",
-      sum==doe~"doe",
-      sum==labor~"labor",
-      sum==nsf~"nsf",
-      sum==va~"va",
-      sum==usda~"usda",
-      sum==interior~"interior",
-      sum==smithsonian~"smithsonian",
-      sum==nasa~"nasa",
-      sum==education~"education",
-      sum==doj~"doj",
-      sum==state~"state",
-      sum==dhs~"dhs",
-      sum==dot~"dot",
-      # sum==`federal reserve system`~"federal reserve system",
-      sum==treasury~"treasury",
-      sum==hud~"hud",
-      .default = NA))%>%
-    relocate(agency,.after=1) %>%
-    filter(!is.na(agency)) %>%
-    select(refID,agency)
   # 
-  
-  counts<-single_agency_publications %>% 
-    group_by(agency) %>% 
-    tally() %>% 
-    arrange(desc(n))
-  
-  # write_csv(counts,"./docs/summary_info/total_papers_by_agency.csv")
-  write_csv(counts,paste(save_dir,"/","total_papers_by_agency.csv",sep=""))
-  
-  
+  # single_agency_counter <- authors_df %>%
+  #   count(refID, agency_primary) %>%
+  #   pivot_wider(names_from = agency_primary, values_from = n, values_fill = 0) %>%
+  #   mutate(sum = rowSums(select(., where(is.integer)))) %>%
+  #   relocate(sum, .after = refID)
+  # 
+  # # can now count how many papers by agency (note - no fractional authorship)
+  # single_agency_publications<-single_agency_counter %>%
+  #   mutate(agency=case_when(
+  #     sum==hhs~"hhs",
+  #     sum==dod~"dod",
+  #     sum==commerce~"commerce",
+  #     sum==epa~"epa",
+  #     sum==other~"other",
+  #     sum==doe~"doe",
+  #     sum==labor~"labor",
+  #     sum==nsf~"nsf",
+  #     sum==va~"va",
+  #     sum==usda~"usda",
+  #     sum==interior~"interior",
+  #     sum==smithsonian~"smithsonian",
+  #     sum==nasa~"nasa",
+  #     sum==education~"education",
+  #     sum==doj~"doj",
+  #     sum==state~"state",
+  #     sum==dhs~"dhs",
+  #     sum==dot~"dot",
+  #     sum==`federal reserve system`~"federal reserve system",
+  #     sum==treasury~"treasury",
+  #     sum==hud~"hud",
+  #     .default = NA))%>%
+  #   relocate(agency,.after=1) %>%
+  #   filter(!is.na(agency)) %>%
+  #   select(refID,agency)
+  # # 
+  # 
+  # counts<-single_agency_publications %>% 
+  #   group_by(agency) %>% 
+  #   tally() %>% 
+  #   arrange(desc(n))
+  # 
+  # # write_csv(counts,"./docs/summary_info/total_papers_by_agency.csv")
+  # write_csv(counts,paste(save_dir,"/","total_papers_by_agency.csv",sep=""))
+  # 
+  # 
   
   # SAVE CLEAN FILES --------------------------------------------------------
   
   message("STEP 7/7: saving cleaned-up files...")
   
   
-  write_rds(papers_df,paste("./data_clean/papers_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(papers_df,paste0("./data_clean/papers_df_clean_fed.rds",sep=""))
   
-  write_rds(authors_df,paste("./data_clean/authors_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(authors_df,paste0("./data_clean/authors_df_clean_fed.rds",sep=""))
   
-  write_rds(affils_df,paste("./data_clean/affils_df_clean","_",cat,"_",date,".rds",sep=""))
+  write_rds(affils_df,paste0("./data_clean/affils_df_clean_fed.rds",sep=""))
   
 }

@@ -1,13 +1,8 @@
-csv_binder_across_years <- function(cat, date) {
+csv_binder_across_years <- function(cat) {
 # intro -------------------------------------------------------------------
 
 # this takes the consolidated CSVs for each year and binds into one single CSV
 
-library(janitor)
-library(tidyverse)
-library(progress)
-library(fs)
-library(data.table)
 
 # 
 # cat<-"fed"
@@ -23,32 +18,32 @@ library(data.table)
 # date<-"20251010"
 
 
-data_dir<-paste("./data_raw/",cat,"_",date,sep="")
+file_dir<-paste0("./data_raw/",cat)
 
-# data<-paste(data_dir,"/",cat,"_",date,sep="")
+# data<-paste(file_dir,"/",cat,"_",date,sep="")
 
 # folder_count<-paste("year_files_",cat,sep="")
 
 # Define folder paths -----------------------------------------------------
 
-folder_path_papers  <- file.path(data_dir, "papers")
-folder_path_authors <- file.path(data_dir, "authors")
-folder_path_affils  <- file.path(data_dir, "affils")
+folder_path_papers  <- file.path(file_dir, "papers")
+folder_path_authors <- file.path(file_dir, "authors")
+folder_path_affils  <- file.path(file_dir, "affils")
 
 
 # bind the csv's together -------------------------------------------------
-# fs::dir_ls(data_dir)
+# fs::dir_ls(file_dir)
 # binder using fs package wrapper for purrr
 # https://www.gerkelab.com/blog/2018/09/import-directory-csv-purrr-readr/
 
 # affil binder -----------------------------------------------------------
 
-data_dir_affils<-folder_path_affils
-csv_files_affils_all <- fs::dir_ls(data_dir_affils, regexp = "\\.csv$")
+file_dir_affils<-folder_path_affils
+csv_files_affils_all <- fs::dir_ls(file_dir_affils, regexp = "\\.csv$")
 
 
 
-dataDir <- data_dir_affils  # Update this path
+dataDir <- file_dir_affils  # Update this path
 dataFls <- dir(dataDir, pattern = "csv$", full.names = TRUE)
 
 # Read and tag each file
@@ -66,11 +61,11 @@ rm(dt_list)
 # author binder -----------------------------------------------------------
 
 
-data_dir_authors<-folder_path_authors
-csv_files_authors_all <- fs::dir_ls(data_dir_authors, regexp = "\\.csv$")
+file_dir_authors<-folder_path_authors
+csv_files_authors_all <- fs::dir_ls(file_dir_authors, regexp = "\\.csv$")
 
 
-dataDir <- data_dir_authors  # Update this path
+dataDir <- file_dir_authors  # Update this path
 dataFls <- dir(dataDir, pattern = "csv$", full.names = TRUE)
 
 # Read and tag each file
@@ -89,11 +84,11 @@ rm(dt_list)
 
 
   
-  data_dir_papers<-folder_path_papers
-  csv_files_papers_all <- fs::dir_ls(data_dir_papers, regexp = "\\.csv$")
+  file_dir_papers<-folder_path_papers
+  csv_files_papers_all <- fs::dir_ls(file_dir_papers, regexp = "\\.csv$")
   
   
-  dataDir <- data_dir_papers  # Update this path
+  dataDir <- file_dir_papers  # Update this path
   dataFls <- dir(dataDir, pattern = "csv$", full.names = TRUE)
   
   # Read and tag each file
@@ -202,13 +197,16 @@ rm(dt_list)
   # FOR CROSS YEAR BINDING
   
   # write_csv(affils_df,paste("./data_raw/affils/all_affils_df_",cat,".csv",sep=""))
-  write_csv(affils_df,paste(data_dir,"/all_affils_df_",cat,".csv",sep=""))
+  write_csv(affils_df,paste(file_dir,"/all_affils_df_",cat,".csv",sep=""))
   
   # write_csv(authors_df,paste("./data_raw/authors/all_authors_df_",cat,".csv",sep=""))
-  write_csv(authors_df,paste(data_dir,"/all_authors_df_",cat,".csv",sep=""))
+  write_csv(authors_df,paste(file_dir,"/all_authors_df_",cat,".csv",sep=""))
   
   # write_csv(papers_df,paste("./data_raw/papers/all_papers_df_",cat,".csv",sep=""))
-  write_csv(papers_df,paste(data_dir,"/all_papers_df_",cat,".csv",sep=""))
+  write_csv(papers_df,paste(file_dir,"/all_papers_df_",cat,".csv",sep=""))
   
+  
+  rm(list = ls(all.names = TRUE))
+  gc(reset = TRUE)
   
 }

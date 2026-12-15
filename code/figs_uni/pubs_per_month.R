@@ -34,10 +34,12 @@ pubs_per_month <- function(pubs_mo, PY_max) {
       segment.linetype = if_else(fig_data$label=="2026"|fig_data$label=="2025",0,2)) + #,arrow = arrow(length = unit(0.015, "npc"
     # ggplot(aes(x=month_name, y=n,group=PY,color=PY)) +
     # scale_color_manual(values=c(rep("lightgray",5),"#36648B","#8B0000"))+
-    scale_color_manual(values=c(rep("lightgray",5),rep("#8B0000",2)))+
+    scale_color_manual(values=c(rep("lightgray",5), rep("#A23232",1),rep("#610000",1)))+
     labs(x = "Month", size=5)+
     labs(y = "No. of Publications", size=5)+
-    geom_line() + 
+    geom_line(aes(linetype = PY == "2026")) +
+    scale_linetype_manual(values = c(`FALSE` = "solid", `TRUE` = "dashed"), guide = "none") +
+    # scale_linetype_manual(values=c(0,1,1,1,1,1,2)) + 
     geom_point()+
     expand_limits(y = 0)+
     theme_classic()+

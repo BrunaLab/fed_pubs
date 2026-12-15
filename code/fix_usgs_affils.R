@@ -4,7 +4,7 @@ fix_usgs_affils <- function(authors_to_fix, papers_to_fix) {
   #
   # authors_to_fix<-authors_df
   # papers_to_fix<-papers_df
-library(janitor)
+
   usgs_papers <- read_rds("data_clean/usgs_papers_clean.rds")
 
   usgs_authors <- read_rds("data_clean/usgs_authors_clean.rds")

@@ -1,4 +1,4 @@
-csv_binder_within_year <- function(cat, date) {
+csv_binder_within_year <- function(cat) {
 
 # intro -------------------------------------------------------------------
 # 
@@ -6,13 +6,6 @@ csv_binder_within_year <- function(cat, date) {
 # csv file. They are then bound together with `csv_binder_cross_years.R` 
 # The fed affiliations are NOT corrected here - they are added and corrected 
 # in `merge_usgs_and_final_cleaner.R`
-
-library(janitor)
-library(tidyverse)
-library(progress)
-library(fs)
-library(data.table)
-library(here)
 
 
 
@@ -36,12 +29,17 @@ library(here)
 
 
   # Configuration ----
-  data_path <- paste0("scopus_downloads/", cat, "_", date)
+  cat_path <- paste0("scopus_downloads/", cat)
   
   folder <- if (cat == "fed") {
-    c("usgs", "2020", "2021", "2022", "2023", "2024", "2025", "2026")
+    
+    # c("usgs", "2020", "2021", "2022", "2023", "2024", "2025", "2026")
+    c("usgs", "fed")
+    
   } else if (cat == "uni") {
-    c("2020", "2021", "2022", "2023", "2024", "2025", "2026")
+     c("2020", "2021", "2022", "2023", "2024", "2025", "2026")
+    
+    
   } else if (cat == "lag_test") {
     c(
       # "2019","2020", "2021", "2022", 
@@ -54,10 +52,7 @@ library(here)
     stop("ERROR: Please enter 'fed' or 'uni' for the variable 'cat'")
   }
   
-  # data_path <- paste0("scopus_downloads/", cat)
-  # data_dir <- paste0("./data_raw/scopus_downloads/", cat)
-  # Setup directory structure ----
-  base_dir <- file.path("data_raw", paste0(cat, "_", date))
+  base_dir <- file.path(paste0("data_raw/", cat))
   dir.create(base_dir, showWarnings = FALSE, recursive = TRUE)
   
   subdirs <- c("papers", "authors", "affils", "incomplete_records_removed")
@@ -84,7 +79,7 @@ folder_id <- seq_along(folder)
 # Define folder paths
       
       # setting up the main directory
-  data_dir <- paste0("./data_raw/","scopus_downloads/",cat,"_",date)
+  data_dir <- paste0("./data_raw/","scopus_downloads/",cat)
       
       
 folder_path_papers  <- file.path(data_dir, "papers",folder[k])
@@ -411,10 +406,13 @@ authors_df<-authors_df %>%
   write_csv(papers_df,paste(base_dir,"/","papers/papers_df_",folder[k],".csv",sep=""))
   write_csv(authors_df,paste(base_dir,"/","authors/authors_df_",folder[k],".csv",sep=""))
   write_csv(affils_df,paste(base_dir,"/","affils/affils_df_",folder[k],".csv",sep=""))
+  write_csv(incompletes_to_remove,paste0(base_dir,"/","incomplete_records_removed/","incompletes_removed_",folder[k],".csv"))
+  
   
 
-  write_csv(incompletes_to_remove,paste0(base_dir,"/","incomplete_records_removed/","incompletes_removed_",folder[k],".csv"))
-
     }
+  
+  rm(list = ls(all.names = TRUE))
+  gc(reset = TRUE)
 }
 

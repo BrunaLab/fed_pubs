@@ -1,16 +1,7 @@
-bootstrap_npubs_uni <- function(date,PY_max,PM_last_yr,author_position) {
+bootstrap_npubs_uni <- function(PY_max,PM_last_yr,author_position) {
   
   
-library(tidyverse)
-library(janitor)
-library(gghighlight)
-library(kableExtra)
-library(cowplot)
-library(ggrepel)
-# library(knitr)
-library(progress)
-library(fs)
-library(data.table)
+
 
 cat<-"uni"
 
@@ -44,7 +35,7 @@ if (file.exists(sub_dir1)){
 main_dir2 <- paste(main_dir1,"/",sub_dir1,sep="")
 
 # setting up the sub directory
-sub_dir2 <- paste(cat,date,sep="_")
+sub_dir2 <- cat
 
 # check if sub directory exists 
 if (file.exists(sub_dir2)){
@@ -348,7 +339,7 @@ bs_output<-bs_data %>%
 
 # write_csv(bs_output, "./data_clean/bootstrap_output_uni.csv")
 
-write_csv(bs_output,paste("./data_clean/bootstrap_output_uni_",date,".csv",sep=""))
+write_csv(bs_output,"./data_clean/bootstrap_output_uni.csv")
 # bs_output<-read_csv("./data_clean/bootstrap_output.csv")
 # bs_stats<-bs_output %>% 
 #   arrange(run,yr) %>% 
@@ -595,7 +586,7 @@ bs_output_less_conservative<-bs_data %>%
 
 
 # write_csv(bs_output_less_conservative, "./data_clean/bootstrap_output_less_conservative_uni.csv")
-write_csv(bs_output_less_conservative,paste("./data_clean/bs_output_less_conservative_uni_",date,".csv",sep=""))
+write_csv(bs_output_less_conservative,"./data_clean/bs_output_less_conservative_uni.csv")
 # bs_output_less_conservative<-read_csv("./data_clean/bootstrap_output_less_conservative.csv")
 
 

@@ -25,51 +25,6 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
 
     fed_affils <- scopus_ids_searched %>%
     rename(agency_short = agency) %>%
-    # filter(!(affil_id == 113727207)) %>%
-    # filter(!(affil_id == 126243689)) %>%
-    # filter(!(affil_id == 105428030)) %>%
-    # filter(!(affil_id == 60004328 & agency_short == "commerce")) %>%
-    # filter(!(affil_id == 100413214 & agency_short == "hhs")) %>%
-    # filter(!(affil_id == 60093272 & agency_short == "dhs")) %>%
-    # filter(!(affil_id == 100413073 & (agency_short == "judiciary" | agency_short == "va"))) %>%
-    # filter(!(affil_id == 121770345 & agency_short == "judiciary")) %>%
-    # filter(!(affil_id == 114750014 & (agency_short == "hhs" | agency_short == "interior"))) %>%
-    # filter(!(affil_id == 122535121 & affiliation == "office of the assistant secretary for planning and evaluation")) %>%
-    # filter(!(affil_id == 100345200 & agency_short == "doe")) %>%
-    # # filter(!(affil_id == 112456278 & agency_short == "dod")) %>%
-    # filter(!(affil_id == 122605840 & agency_short == "dod")) %>%
-    # filter(!(affil_id == 60012320 & agency_short == "dod")) %>%
-    # mutate(
-    #   affiliation =
-    #     case_when(affil_id == 100413214 ~ "office of the assistant secretary of defense",
-    #       affil_id == 60093272 ~ "office of the assistant secretary of defense (health affairs)",
-    #       affil_id == 100444200 ~ "office of the deputy undersecretary of the army",
-    #       affil_id == 122559931 ~ "office of the national coordinator for health information technology",
-    #       affil_id == 100727841 ~ "office of the assistant secretary of defense (health affairs)",
-    #       affil_id == 100594372 ~ "office of the assistant secretary for planning and evaluation",
-    #       affil_id == 122535121 ~ "office of the assistant secretary for planning and evaluation",
-    #       affil_id == 60000459 ~ "office of management and budget",
-    #       affil_id == 60033081 ~ "office of policy analysis",
-    #       affil_id == 112888033 ~ "veterans affairs puget sound",
-    #       affil_id == 121955104 ~ "atlanta va healthcare system",
-    #       affil_id == 60012320 ~ "us secret service",
-    #       .default = as.character(affiliation)
-    #     )
-    # ) %>%
-    # mutate(
-    #   agency_short =
-    #     case_when(affil_id == 60028217 ~ "epa",
-    #       affil_id == 60093272 ~ "dod",
-    #       affil_id == 100727841 ~ "dod",
-    #       affil_id == 122535121 ~ "hhs",
-    #       affil_id == 60000459 ~ "hhs",
-    #       affil_id == 60033081 ~ "interior",
-    #       affil_id == 113727207 ~ NA,
-    #       affil_id == 126243689 ~ NA,
-    #       affil_id == 105428030 ~ NA,
-    #       .default = as.character(agency_short)
-    #     )
-    # ) %>%
     arrange(affil_id, affiliation, agency_short, agency_primary, city) %>%
     distinct(affil_id, agency_short, .keep_all = TRUE)
 
@@ -174,6 +129,45 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     132056602, # imsg (noaa nesdis)
     132392674, # providence boston cfar-ccerc community engaged research council and vice chair n3c-cfar national cab coalition
     132488945, # christiana care nci community oncology research program,
+    117925278,
+    125721012,60102747,
+    134613187 ,
+    133947938,
+    125236058,
+    101036896,
+    112602262,
+    129241265,
+    117389771,
+    125536757,
+    60027815 ,
+    129281759,
+    60281360,
+    134209222,
+    100550335,
+    124514435,
+    128575888,
+    101837221,
+    123699720,
+    114292733,
+    107035170,
+    101662440,
+    109896939,
+    113044510,# portland va research foundation                                                                 
+    121848755,# navy seal foundation                                                                            
+    121261920,# navy seal foundation                                                                            
+    124749683,# ars sabcl fuedei foundation for the study of invasive species                                   
+    105605863,# south florida va foundation for research and education                                          
+    112813607,# tampa va research and education foundation                                                      
+    117410704,# tampa va research and education foundation                                                      
+    106077252,# portland va research foundation                                                                 
+    
+    122040486,# cleveland va medical research & education foundation the                                        
+    121153711,# tampa va research and education foundation                                                      
+    117881752,# climate research foundation fic                                                                 
+    128064856,# navy marine coast guard residence foundation                                                    
+    125968843,# national foundation for the cdc                                                                 
+    115858329,# midwest veterans biomedical research foundation                                                 
+    131793716,# midwest veterans biomedical research foundation     
     100320615, 100597450, 105428030, 110075293, 113216252,60077294,
     112377346, 113727207, 115973022, 117887308, 118462400, 60009225, 60162091,
     119020150, 120290071, 122485294, 124235648, 125377399, 117318312, 128783545,
@@ -200,11 +194,31 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     124147905, 130621205, 131146576, 129771404,
     101568411, 129027339, 125868899, 132236003, 121850386, 127059382,
     125366315, 123102696, 126342874, 126457955, 129214899, 124218979, 129787947,
-    127423673, 132506320, 131522426, 116167349,125152278
+    127423673, 132506320, 131522426, 116167349,125152278,
+    127687531,116167349,126376746,60279567, 60096341, 129446119,125152278,112784759,
+    133296790,116261440 ,101869475,123794871,134317745,127677508
   )
 
   # fed_affils <- fed_affils %>% filter(!affil_id %in% nonfed_affils$affil_id)
 
+  
+  nonfed_exclude <- function(df) {
+    agency_col <- intersect(c("agency", "agency_short"), names(df))
+    
+    df <- df |>
+      mutate(federal = if_else(affil_id %in% nonfed_affils, FALSE, federal),
+             agency_primary = if_else(affil_id %in% nonfed_affils, NA, agency_primary))
+    
+    if (length(agency_col) > 0) {
+      df <- df |>
+        mutate(across(all_of(agency_col), ~ if_else(affil_id %in% nonfed_affils, NA, .)))
+    }
+    
+    return(df)
+  }
+  
+  
+  
   fed_affils <- fed_affils %>% filter(!affil_id %in% nonfed_affils)
 
   
@@ -227,14 +241,6 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     mutate(city=coalesce(city.x,city.y)) |> 
              select(-c(city.x,city.y))
     
-   
-  # affils_df$affil_check <- affils_df$city.x == affils_df$city.y
-   
-  # affils_df <- affils_df %>%
-  #   mutate(city.y = if_else((affil_check == FALSE | is.na(affil_check)), city.y, NA)) %>%
-  #   mutate(city.x = if_else(is.na(city.x), city.y, city.x)) %>%
-  #   select(-city.y)
-
 
   affils_df <- affils_df %>%
     drop_na(affil_id)
@@ -254,78 +260,6 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
   affils_df <- affils_df %>%
     mutate(affiliation = str_replace_all(affiliation, replacements))
 
-
-  # 
-  # affils_df <- affils_df %>%
-  #   rename(
-  #     # affiliation = affiliation.x,
-  #     # country = country.x,
-  #     city = city.x
-  #   )
-  # 
-  # affils_df <- affils_df %>%
-  #   select(-affil_check)
-
-  # Correct country
-  # 
-  # affils_df <- affils_df %>%
-  #   mutate(country = case_when(
-  #     affil_id %in% c(
-  #       116412197,
-  #       117758211,
-  #       130163250,
-  #       120790199,
-  #       117717065,
-  #       126483911,
-  #       127857555,
-  #       126868980,
-  #      123149707,
-  #      128478576,
-  #      127864124,
-  #      129846776,
-  #      111505024,
-  #      122903836,
-  #      128478576,
-  #      118812066,
-  #      129282179,
-  #      130647354,
-  #      125701945,
-  #      129946937,
-  #      128101244,
-  #       128418759
-  #     ) ~ "usa",
-  #     TRUE ~ as.character(country)
-  #   ))
-
-  #
-
-  # Some are not coded as federal that should be
-  # 
-  # affils_df <- affils_df %>%
-  #   mutate(federal = case_when(
-  #     affil_id %in% c(
-  #       112838889,
-  #       60006762,
-  #       128561286,
-  #       128464417,
-  #       100641183,
-  #       112591249,
-  #       124526765,
-  #       # 113727207,
-  #       # 126243689,
-  #       129587280
-  #     ) ~ TRUE,
-  #     TRUE ~ federal
-  #   ))
-
-  
-  
-  
-  
-         
-  
-  
-  
 
   # correct agency_short
 
@@ -375,7 +309,9 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
       122667711, # us congress   
       100355382, #us government 
        117180380, #us government publishing office
-      131742840 #us government entity
+      100360125, # freddie mac
+      131742840, #us government entity
+      116499400
       ) ~ "other", # us inst of peace
      
     affil_id %in% c(
@@ -501,7 +437,12 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
       "124526765",
       "100641183"
     ) ~ "dot",
-    .default = as.character(agency_primary))) |> 
+    .default = as.character(agency_primary)
+    )
+    )
+  
+    
+    affils_df <- affils_df %>%
     mutate(agency_short = case_when(
       affil_id %in% c(
         "100773517","114126333","100317858","100617587","101444011","114126333",
@@ -509,6 +450,10 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
         "101578321","60110851",
         "100535921"
       ) ~ "usgs",
+        affil_id %in% c(
+      116634601, 
+      132258089
+        ) ~ "ars",
       # affil_id %in% c(
       #   "123432690",
       #   "109937768",
@@ -744,7 +689,9 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
         127132576 # us virgin islands department of health charlotte amalie            
       ) ~ "va",
       TRUE ~ agency_short
-    ))
+    )
+    )
+    
 
 
 
@@ -770,16 +717,19 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     "[(]" = "",
     "[)]" = "",
     "[.]" = "",
-    "[’]" = "'",
+    "[’]" = "",
+    "[;]" = "",
     "/" = " ",
-    "," = "",
-    "−" = " ",
-    "-" = " ",
-    "- " = " ",
-    " -" = " ",
-    "‘" = "",
+    "[,]" = "",
+    "[−]" = " ",
+    "[-]" = " ",
+    "[–]" = " ",
+    "[-] " = " ",
+    " [-]" = " ",
+    "[‘]" = "",
     "[ʻ]" = "",
-    
+    "[`]" = "",
+    "[']" = "",
     "    " = " ",
     "   " = " ",
     "  " = " ",
@@ -840,6 +790,9 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     "us forest serviceforest" = "us forest service forest",
     "us forest servicepacific" = "us forest service pacific",
     "us forest services norther" = "us forest service northern",
+    "fish and wildlife conservation office" = "fish and wildlife conservation office fws",
+    "cooperative fish and wildlife research unit" = "cooperative fish and wildlife research unit usgs", 
+    " scmirecc" = "sc mirecc",
     " servhice" = " service",
     "informationcenter" = "information center",
     "usarmy" = "us army",
@@ -860,7 +813,7 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     # systematizing agency names
     
     ## VA
-    
+    "geriatric research education and clinical center"= "grecc",
     "veterans administration" = "va",
     "veterans affairs" = "va",
     "veteran affairs" = "va",
@@ -976,21 +929,7 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
     # "department of the navy" = "navy"
   ) 
     
-    
-    
-    # "usda-agricultural research services" = "usda ars",
-    # "agricultural research services" = "ars",
-    # "usda-agricultural research service" = "usda ars",
-    # "us forest service" = "usfs",
-    
-    # "\\(retired\\)" = "retired",
-    # " (nist)" = "nist",
-    # " (nisit)" = "nist",
-    
-    
-
   
-
 # naval and usa
 # army and us to us army but then need to remove us us army
 # us marine exaxtly
@@ -1272,116 +1211,518 @@ ID_fed_affiliations <- function(affils_df, scopus_ids_searched) {
 affils_df<-affils_df |> 
   mutate(agency_short=if_else(agency_primary=="other" & is.na(agency_short),"other",agency_short))
 
-#TODO: 100360125 federal home loan mortgage corporation
+
+
+
+affils_df<-affils_df |> 
+  mutate(
+    agency_short =case_when(
+      
+      is.na(agency_short) & str_starts(affiliation, "us army ") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "grecc ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "mirecc ") ~ "va",
+      
+      is.na(agency_short) & str_starts(affiliation, "us navy ") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "us naval ") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "ccdc ") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "usaf  ") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "va healthcare ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "memorial va ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "vism ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "veterans rural health resource center ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "veterans healthcare system ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "veterans healthcare administration ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "vha ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "veterans health administration ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "veteran affairs ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "ussouthcom ")~"dod",
+      is.na(agency_short) & str_starts(affiliation, "veteran affairs ") & country == "puerto rico" ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "veterans affairs ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "veterans affairs ") & country == "puerto rico" ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "national center for ptsd ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "visn ") ~ "va",
+      
+      is.na(agency_short) & str_starts(affiliation, "nci")~"nih", # "national cancer institute" = 
+      is.na(agency_short) & str_starts(affiliation, "nei ")~"nih",# "national eye institute" = 
+      is.na(agency_short) & str_starts(affiliation, "nhlbi")~"nih",# "national heart lung and blood institute" = 
+      is.na(agency_short) & str_starts(affiliation, "nhgri")~"nih", # "national human genome research institute" = "nhgri",
+      is.na(agency_short) & str_starts(affiliation, "nia ")~"nih",# "national institute on aging" = 
+      is.na(agency_short) & str_starts(affiliation, "niaaa")~"nih",# "national institute on alcohol abuse and alcoholism" = 
+      is.na(agency_short) & str_starts(affiliation, "niaid")~"nih",# "national institute of allergy and infectious diseases" = 
+      is.na(agency_short) & str_starts(affiliation, "niams")~"nih",# "national institute of arthritis and musculoskeletal and skin diseases" = 
+      is.na(agency_short) & str_starts(affiliation, "nibib")~"nih",# "national institute of biomedical imaging and bioengineering" = 
+      is.na(agency_short) & str_starts(affiliation, "nichd")~"nih",# "eunice kennedy shriver national institute of child health and human development" = 
+      is.na(agency_short) & str_starts(affiliation, "nidcd")~"nih",# "national institute on deafness and other communication disorders" = 
+      is.na(agency_short) & str_starts(affiliation, "nidcr")~"nih",# "national institute of dental and craniofacial research" = 
+      is.na(agency_short) & str_starts(affiliation, "niddk")~"nih",# "national institute of diabetes and digestive and kidney diseases" = 
+      is.na(agency_short) & str_starts(affiliation, "nida")~"nih", # national institute on drug abuse = 
+      is.na(agency_short) & str_starts(affiliation, "niehs")~"nih",# "national institute of environmental health sciences" = 
+      is.na(agency_short) & str_starts(affiliation, "nigms")~"nih",# "national institute of general medical sciences" = 
+      is.na(agency_short) & str_starts(affiliation, "nimh")~"nih",# "national institute of mental health" = 
+      is.na(agency_short) & str_starts(affiliation, "nimhd")~"nih",# "national institute on minority health and health disparities" = 
+      is.na(agency_short) & str_starts(affiliation, "ninds")~"nih",# "national institute of neurological disorders and stroke" = 
+      is.na(agency_short) & str_starts(affiliation, "ninr")~"nih",# "national institute of nursing research" = 
+      is.na(agency_short) & str_starts(affiliation, "nlm")~"nih",# "national library of medicine" = 
+      is.na(agency_short) & str_starts(affiliation, "ncats")~"nih",# "national center for advancing translational sciences" = 
+      is.na(agency_short) & str_starts(affiliation, "nccih")~"nih",# "national center for complementary and integrative health" = 
+      is.na(agency_short) & str_starts(affiliation, "fic ")~"nih",# "john e. fogarty international center" = 
+      is.na(agency_short) & str_starts(affiliation, "csr")~"nih",# "center for scientific review" = 
+      is.na(agency_short) & str_starts(affiliation, "cit ")~"nih",# "center for information technology" = 
+      is.na(agency_short) & str_starts(affiliation, "cc")~"nih", #  "nih clinical center" = 
+      is.na(agency_short) & str_starts(affiliation, "nsf")~"nsf", #  "nih clinical center" = 
+      is.na(agency_short) & str_starts(affiliation, "dha")~"dod", #  defense health agency
+      is.na(agency_short) & str_starts(affiliation, "afrl")~"dod", #  afrl space vehicles directorate 
+      is.na(agency_short) & str_starts(affiliation, "nps")~"nps", #  afrl space vehicles directorate 
+      is.na(agency_short) & str_starts(affiliation, "usaid")~"usaid",
+      is.na(agency_short) & str_starts(affiliation, "blm") ~ "blm",
+      is.na(agency_short) & str_starts(affiliation, "usgs") ~ "usgs",
+      is.na(agency_short) & str_starts(affiliation, "fws") ~ "fws",
+      is.na(agency_short) & str_starts(affiliation, "usfs") ~ "usfs",
+      is.na(agency_short) & str_starts(affiliation, "aphis") ~ "aphis",
+      is.na(agency_short) & str_starts(affiliation, "ars ") ~ "ars",
+      is.na(agency_short) & str_starts(affiliation, "nasem") ~ "nasem",
+      is.na(agency_short) & str_starts(affiliation, "usphs") ~ "usphs",
+      is.na(agency_short) & str_starts(affiliation, "nih") ~ "nih",
+      is.na(agency_short) & str_starts(affiliation, "cdc") ~ "cdc",
+      is.na(agency_short) & str_starts(affiliation, "fda") ~ "fda",
+      is.na(agency_short) & str_starts(affiliation, "ahrq") ~ "ahrq",
+      is.na(agency_short) & str_starts(affiliation, "nist") ~ "nist",
+      is.na(agency_short) & str_starts(affiliation, "noaa") ~ "noaa",
+      is.na(agency_short) & str_starts(affiliation, "faa") ~ "faa",
+      is.na(agency_short) & str_starts(affiliation, "dea ") ~ "dea",
+      is.na(agency_short) & str_starts(affiliation, "nifa") ~ "nifa",
+      
+      is.na(agency_short) & str_starts(affiliation, "fema") ~ "dhs",
+      
+      # is.na(agency_short) & # str_starts(affiliation, "doj ") ~ "doj",
+      #is.na(agency_short) & # str_starts(affiliation, "state ") ~ "state",
+      #is.na(agency_short) & # str_starts(affiliation, "labor ") ~ "labor",
+      is.na(agency_short) & str_starts(affiliation, "hud ") ~ "hud",
+      is.na(agency_short) & str_starts(affiliation, "education ") ~ "education",
+      is.na(agency_short) & str_starts(affiliation, "doe ") ~ "doe",
+      is.na(agency_short) & str_starts(affiliation, "hhs") ~ "hhs",
+      is.na(agency_short) & str_starts(affiliation, "va ") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "vha") ~ "va",
+      is.na(agency_short) & str_starts(affiliation, "dod ") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "navy") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "army") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "usaf") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "usmc") ~ "dod",
+      is.na(agency_short) & str_starts(affiliation, "usda") ~ "usda",
+      is.na(agency_short) & str_starts(affiliation, "nasa") ~ "nasa",
+      is.na(agency_short) & str_starts(affiliation, "interior ") ~ "interior",
+      is.na(agency_short) & str_starts(affiliation, "smithsonian") ~ "smithsonian",
+      is.na(agency_short) & str_starts(affiliation, "nsf") ~ "nsf",
+      is.na(agency_short) & str_starts(affiliation, "epa")~ "epa",
+      is.na(agency_short) & str_starts(affiliation,"jpl")~"nasa",
+      is.na(agency_short) & country == "usa" & str_starts(affiliation,"nws")~"nws",
+      is.na(agency_short) & str_starts(affiliation,"nih")~"nih",
+      country == "usa" & str_starts(affiliation,"nps")~"nps",
+      
+      # DIRECTORATE      LIKELY PARENT AGENCY
+      # Directorate of Public Works       Army (DoD)
+      # Environmental Management Directorate       Army (DoD)
+      # National Protection and Programs Directorate       DHS (now CISA)
+      # Forensic Exploitation Directorate       DoD/DIA
+      # PHCoE Research and Engineering Directorate       Defense Health Agency (DoD)
+      # Medical Capability Development Integration Directorate       Army Medical (DoD)
+      # Toxicology Directorate       Army Public Health Center (DoD)
+      # Clinical Public Health and Epidemiology Directorate       Army Public Health Center (DoD)
+      # Research and Engineering Directorate       generic — varies by parent org
+      # AFRRI Directorate       Armed Forces Radiobiology Research Institute (DoD)
+      # Systems Analysis and Concepts Directorate       Air Force Research Lab (DoD)
+      # Operational Readiness and Health Directorate       Army/DoD
+      # Space Vehicles Directorate       Air Force Research Lab (DoD)
+      # Directed Energy Directorate       Air Force Research Lab (DoD)
+      # Information Directorate       Air Force Research Lab (DoD)
+      # Directorate for Health Sciences       DoD-affiliated
+      # Directorate for Public Health       Army Public Health Center (DoD)
+      # Science Mission Directorate       NASA
+      # Weapons and Materials Research Directorate      Army Research Lab (DoD)
+      # Irregular Warfare Technical Support Directorate       DoD
+      # Clinical Research Directorate       Military medical research (DoD) / possibly NIH-affiliated
+      # National Capital Region Medical Directorate      Defense Health Agency (DoD)
+      # Computing and Data Sciences Directorate       Army Research Lab (DoD)
+      # Health Promotion and Wellness Directorate      Army (DoD)
+      # Directorate of Public Works Environmental Division      Army (DoD)
+      # Fort Hood Directorate of Public Works      Army (DoD)
+      # Directorate Fellow      (title, not an org — no agency)
+      # Development Directorate      generic
+      # Environmental Health Effects Directorate      Army Public Health Center (DoD)
+      # Holistic Health and Fitness Directorate      Army (DoD)
+      # AFLCMC Directorate      Air Force Life Cycle Management Center (DoD)
+      # Airman Systems Directorate      Air Force Research Lab (DoD)
+      # Missile Defeat Directorate      Missile Defense Agency (DoD)
+      # Physical and Computational Sciences Directorate      DOE national lab (likely PNNL)
+      # Energy and Environment Directorate      DOE national lab (likely PNNL)
+      # Energy Science and Technology Directorate      DOE national lab (likely PNNL/ORNL)
+      # Toxicology Directorate MCHB PH TEV      Army Public Health Center (DoD)
+      # Global Security Directorate      DOE national lab
+      # Human Research and Engineering Directorate      Army Research Lab (DoD)
+        affiliation == "directorate of public works" ~ "dod",
+        affiliation == "environmental management directorate" ~ "dod",
+        affiliation == "national protection and programs directorate" ~ "dhs",
+        affiliation == "forensic exploitation directorate" ~ "dod",
+        affiliation == "psychological health center of excellence phcoe research and engineering directorate" ~ "dod",
+        affiliation == "medical capability development integration directorate" ~ "dod",
+        affiliation == "toxicology directorate" ~ "dod",
+        affiliation == "clinical public health and epidemiology directorate" ~ "dod",
+        # affiliation == "research and engineering directorate" ~ "dod",
+        affiliation == "afrri directorate" ~ "dod",
+        affiliation == "systems analysis and concepts directorate" ~ "dod",
+        affiliation == "operational readiness and health directorate" ~ "dod",
+        affiliation == "space vehicles directorate" ~ "dod",
+        affiliation == "directed energy directorate" ~ "dod",
+        affiliation == "information directorate" ~ "dod",
+        affiliation == "directorate for health sciences" ~ "dod",
+        affiliation == "directorate for public health" ~ "dod",
+        affiliation == "science mission directorate" ~ "nasa",
+        affiliation == "weapons and materials research directorate" ~ "dod",
+        affiliation == "irregular warfare technical support directorate" ~ "dod",
+        # affiliation == "clinical research directorate" ~ "dod",
+        affiliation == "national capital region medical directorate" ~ "dod",
+        affiliation == "computing and data sciences directorate" ~ "dod",
+        affiliation == "health promotion and wellness directorate" ~ "dod",
+        affiliation == "directorate of public works environmental division" ~ "dod",
+        affiliation == "fort hood directorate of public works" ~ "dod",
+        affiliation == "development directorate" ~ "dod",
+        affiliation == "environmental health effects directorate" ~ "dod",
+        affiliation == "holistic health and fitness directorate" ~ "dod",
+        affiliation == "aflcmc directorate" ~ "dod",
+        affiliation == "airman systems directorate" ~ "dod",
+        affiliation == "missile defeat directorate" ~ "dod",
+        affiliation == "physical and computational sciences directorate" ~ "doe",
+        affiliation == "energy and environment directorate" ~ "doe",
+        affiliation == "energy science and technology directorate" ~ "doe",
+        affiliation == "toxicology directorate mchb ph tev" ~ "dod",
+        affiliation == "global security directorate" ~ "doe",
+        affiliation == "human research and engineering directorate" ~ "dod",
+      TRUE ~ agency_short
+    ))
+
+
+
+
+
+affils_df<-affils_df |> 
+  mutate(
+    agency_short =case_when(
+      is.na(agency_short) & str_ends(affiliation, " grecc") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " mirecc") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " us army") ~ "dod",
+      is.na(agency_short) & str_ends(affiliation, " us navy") ~ "dod",
+      is.na(agency_short) & str_ends(affiliation, " us naval") ~ "dod",
+      is.na(agency_short) & str_ends(affiliation, " ccdc") ~ "dod",
+      is.na(agency_short) & str_ends(affiliation, " usaf ") ~ "dod",
+      is.na(agency_short) & str_ends(affiliation, " va healthcare") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " memorial va") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " vism") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " veterans rural health resource center") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " veterans healthcare system") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " veterans healthcare administration") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " vha ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " veterans health administration") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " veteran affairs ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " ussouthcom ")~"dod",
+      is.na(agency_short) & str_ends(affiliation, " veteran affairs ") & country == "puerto rico" ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " veterans affairs ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " veterans affairs ") & country == "puerto rico" ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " national center for ptsd") ~ "va",
+      is.na(agency_short) & str_ends(affiliation, " visn") ~ "va",
+      
+      is.na(agency_short) & str_ends(affiliation, " nci")~"nih", # "national cancer institute" = 
+      is.na(agency_short) & str_ends(affiliation, " nei")~"nih",# "national eye institute" = 
+      is.na(agency_short) & str_ends(affiliation, " nhlbi")~"nih",# "national heart lung and blood institute" = 
+      is.na(agency_short) & str_ends(affiliation, " nhgri")~"nih", # "national human genome research institute" = "nhgri",
+      is.na(agency_short) & str_ends(affiliation, " nia")~"nih",# "national institute on aging" = 
+      is.na(agency_short) & str_ends(affiliation, " niaaa")~"nih",# "national institute on alcohol abuse and alcoholism" = 
+      is.na(agency_short) & str_ends(affiliation, " niaid")~"nih",# "national institute of allergy and infectious diseases" = 
+      is.na(agency_short) & str_ends(affiliation, " niams")~"nih",# "national institute of arthritis and musculoskeletal and skin diseases" = 
+      is.na(agency_short) & str_ends(affiliation, " nibib")~"nih",# "national institute of biomedical imaging and bioengineering" = 
+      is.na(agency_short) & str_ends(affiliation, " nichd")~"nih",# "eunice kennedy shriver national institute of child health and human development" = 
+      is.na(agency_short) & str_ends(affiliation, " nidcd")~"nih",# "national institute on deafness and other communication disorders" = 
+      is.na(agency_short) & str_ends(affiliation, " nidcr")~"nih",# "national institute of dental and craniofacial research" = 
+      is.na(agency_short) & str_ends(affiliation, " niddk")~"nih",# "national institute of diabetes and digestive and kidney diseases" = 
+      is.na(agency_short) & str_ends(affiliation, " nida")~"nih", # national institute on drug abuse = 
+      is.na(agency_short) & str_ends(affiliation, " niehs")~"nih",# "national institute of environmental health sciences" = 
+      is.na(agency_short) & str_ends(affiliation, " nigms")~"nih",# "national institute of general medical sciences" = 
+      is.na(agency_short) & str_ends(affiliation, " nimh")~"nih",# "national institute of mental health" = 
+      is.na(agency_short) & str_ends(affiliation, " nimhd")~"nih",# "national institute on minority health and health disparities" = 
+      is.na(agency_short) & str_ends(affiliation, " ninds")~"nih",# "national institute of neurological disorders and stroke" = 
+      is.na(agency_short) & str_ends(affiliation, " ninr")~"nih",# "national institute of nursing research" = 
+      is.na(agency_short) & str_ends(affiliation, " nlm")~"nih",# "national library of medicine" = 
+      is.na(agency_short) & str_ends(affiliation, " ncats")~"nih",# "national center for advancing translational sciences" = 
+      is.na(agency_short) & str_ends(affiliation, " nccih")~"nih",# "national center for complementary and integrative health" = 
+      is.na(agency_short) & str_ends(affiliation, " fic")~"nih",# "john e. fogarty international center" = 
+      is.na(agency_short) & str_ends(affiliation, " csr")~"nih",# "center for scientific review" = 
+      is.na(agency_short) & str_ends(affiliation, " cit")~"nih",# "center for information technology" = 
+      is.na(agency_short) & str_ends(affiliation, " cc")~"nih", #  "nih clinical center" = 
+      is.na(agency_short) & str_ends(affiliation, " nsf")~"nsf", #  "nih clinical center" = 
+      is.na(agency_short) & str_ends(affiliation, " nsf")~"nsf", #  "nih clinical center" = 
+      is.na(agency_short) & str_ends(affiliation, " dha")~"dod", #  defense health agency
+      is.na(agency_short) & str_ends(affiliation, " afrl")~"dod", #  afrl space vehicles directorate
+      is.na(agency_short) & str_ends(affiliation, " usaid ")~"usaid",
+      is.na(agency_short) & str_ends(affiliation, " blm") ~ "blm",
+      is.na(agency_short) & str_ends(affiliation, " usgs") ~ "usgs",
+      is.na(agency_short) & str_ends(affiliation, " fws") ~ "fws",
+      is.na(agency_short) & str_ends(affiliation, " usfs") ~ "usfs",
+      is.na(agency_short) & str_ends(affiliation, " aphis") ~ "aphis",
+      is.na(agency_short) & str_ends(affiliation, " ars")~"ars",
+      is.na(agency_short) & str_ends(affiliation, " nasem")~"nasem",
+      is.na(agency_short) & str_ends(affiliation, " usphs")~"usphs",
+      is.na(agency_short) & str_ends(affiliation, " nih")~"nih",
+      is.na(agency_short) & str_ends(affiliation, " cdc")~"cdc",
+      is.na(agency_short) & str_ends(affiliation, " fda")~"fda",
+      is.na(agency_short) & str_ends(affiliation, " ahrq")~"ahrq",
+      is.na(agency_short) & str_ends(affiliation, " nist")~"nist",
+      is.na(agency_short) & str_ends(affiliation, " noaa")~"noaa",
+      is.na(agency_short) & str_ends(affiliation, " faa")~"faa",
+      is.na(agency_short) & str_ends(affiliation, " dea")~"dea",
+      is.na(agency_short) & str_ends(affiliation, " nifa")~"nifa",
+      is.na(agency_short) & str_ends(affiliation, " dha")~"dha",
+      is.na(agency_short) & str_ends(affiliation, " fema")~"dhs",
+      is.na(agency_short) & str_ends(affiliation, " usphs")~"usphs",
+      # is.na(agency_short) & str_ends(affiliation, " doj")~"doj",
+      # is.na(agency_short) & str_ends(affiliation, " state")~"state",
+      # is.na(agency_short) & str_ends(affiliation, " labor")~"labor",
+      is.na(agency_short) & str_ends(affiliation, " hud")~"hud",
+      is.na(agency_short) & str_ends(affiliation, " education")~"education",
+      is.na(agency_short) & str_ends(affiliation, " doe")~"doe",
+      is.na(agency_short) & str_ends(affiliation, " hhs")~"hhs",
+      is.na(agency_short) & str_ends(affiliation, " va")~"va",
+      is.na(agency_short) & str_ends(affiliation, " vha")~"va",
+      is.na(agency_short) & str_ends(affiliation, " dod")~"dod",
+      is.na(agency_short) & str_ends(affiliation, " navy")~"dod",
+      is.na(agency_short) & str_ends(affiliation, " army")~"dod",
+      is.na(agency_short) & str_ends(affiliation, " usaf")~"dod",
+      is.na(agency_short) & str_ends(affiliation, " usmc")~"dod",
+      is.na(agency_short) & str_ends(affiliation, " usda")~"usda",
+      is.na(agency_short) & str_ends(affiliation, " nasa")~"nasa",
+      is.na(agency_short) & str_ends(affiliation, " smithsonian")~"smithsonian",
+      is.na(agency_short) & str_ends(affiliation, " nsf")~"nsf",
+      is.na(agency_short) & str_ends(affiliation, " epa ")~ "epa",
+      is.na(agency_short) & str_ends(affiliation," jpl")~"nasa",
+      is.na(agency_short) & country == "usa" & str_ends(affiliation," nws")~"nws",
+      is.na(agency_short) & str_ends(affiliation," nih")~"nih",
+      is.na(agency_short) & country == "usa" & str_ends(affiliation," nps")~"nps",
+      TRUE ~ agency_short
+    ))
+
+
+affils_df<-affils_df |> 
+  mutate(
+    agency_short =case_when(
+      is.na(agency_short) & str_detect(affiliation, " grecc ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " mirecc ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " us army ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " us navy ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " us naval ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " ccdc ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " usaf  ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " va healthcare ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " memorial va ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " vism ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " veterans rural health resource center ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " veterans healthcare system ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " veterans healthcare administration ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " vha ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " veterans health administration ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " veteran affairs ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " ussouthcom ")~"dod",
+      is.na(agency_short) & str_detect(affiliation, " veteran affairs ") & country == "puerto rico" ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " veterans affairs ") & country == "usa" ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " veterans affairs ") & country == "puerto rico" ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " national center for ptsd ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " visn") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " nci ")~"nih", # "national cancer institute" = 
+      is.na(agency_short) & str_detect(affiliation, " nei ")~"nih",# "national eye institute" = 
+      is.na(agency_short) & str_detect(affiliation, " nhlbi ")~"nih",# "national heart lung and blood institute" = 
+      is.na(agency_short) & str_detect(affiliation, " nhgri ")~"nih", # "national human genome research institute" = "nhgri",
+      is.na(agency_short) & str_detect(affiliation, " nia ")~"nih",# "national institute on aging" = 
+      is.na(agency_short) & str_detect(affiliation, " niaaa ")~"nih",# "national institute on alcohol abuse and alcoholism" = 
+      is.na(agency_short) & str_detect(affiliation, " niaid ")~"nih",# "national institute of allergy and infectious diseases" = 
+      is.na(agency_short) & str_detect(affiliation, " niams ")~"nih",# "national institute of arthritis and musculoskeletal and skin diseases" = 
+      is.na(agency_short) & str_detect(affiliation, " nibib ")~"nih",# "national institute of biomedical imaging and bioengineering" = 
+      is.na(agency_short) & str_detect(affiliation, " nichd ")~"nih",# "eunice kennedy shriver national institute of child health and human development" = 
+      is.na(agency_short) & str_detect(affiliation, " nidcd ")~"nih",# "national institute on deafness and other communication disorders" = 
+      is.na(agency_short) & str_detect(affiliation, " nidcr ")~"nih",# "national institute of dental and craniofacial research" = 
+      is.na(agency_short) & str_detect(affiliation, " niddk ")~"nih",# "national institute of diabetes and digestive and kidney diseases" = 
+      is.na(agency_short) & str_detect(affiliation, " nida ")~"nih", # national institute on drug abuse = 
+      is.na(agency_short) & str_detect(affiliation, " niehs ")~"nih",# "national institute of environmental health sciences" = 
+      is.na(agency_short) & str_detect(affiliation, " nigms ")~"nih",# "national institute of general medical sciences" = 
+      is.na(agency_short) & str_detect(affiliation, " nimh ")~"nih",# "national institute of mental health" = 
+      is.na(agency_short) & str_detect(affiliation, " nimhd ")~"nih",# "national institute on minority health and health disparities" = 
+      is.na(agency_short) & str_detect(affiliation, " ninds ")~"nih",# "national institute of neurological disorders and stroke" = 
+      is.na(agency_short) & str_detect(affiliation, " ninr ")~"nih",# "national institute of nursing research" = 
+      is.na(agency_short) & str_detect(affiliation, " nlm ")~"nih",# "national library of medicine" = 
+      is.na(agency_short) & str_detect(affiliation, " ncats ")~"nih",# "national center for advancing translational sciences" = 
+      is.na(agency_short) & str_detect(affiliation, " nccih ")~"nih",# "national center for complementary and integrative health" = 
+      is.na(agency_short) & str_detect(affiliation, " fic ")~"nih",# "john e. fogarty international center" = 
+      is.na(agency_short) & str_detect(affiliation, " csr ")~"nih",# "center for scientific review" = 
+      is.na(agency_short) & str_detect(affiliation, " cit ")~"nih",# "center for information technology" = 
+      is.na(agency_short) & str_detect(affiliation, " cc ")~"nih", #  "nih clinical center" = 
+      is.na(agency_short) & str_detect(affiliation, " nsf ")~"nsf", #  "nih clinical center" = 
+      is.na(agency_short) & str_detect(affiliation, " nifa ")~"nifa", #  "nih clinical center" = 
+      is.na(agency_short) & str_detect(affiliation, " nsf ")~"nsf", #  "nih clinical center" = 
+      is.na(agency_short) & str_detect(affiliation, " dha ")~"dod", #  defense health agency
+      is.na(agency_short) & str_detect(affiliation, " afrl ")~"dod", #  afrl space vehicles directorate 
+      is.na(agency_short) & str_detect(affiliation, " usaid ")~"usaid",
+      is.na(agency_short) & str_detect(affiliation, " blm ") ~ "blm",
+      is.na(agency_short) & str_detect(affiliation, " usgs ") ~ "usgs",
+      is.na(agency_short) & str_detect(affiliation, " fws ") ~ "fws",
+      is.na(agency_short) & str_detect(affiliation, " nps ") ~ "nps",
+      is.na(agency_short) & str_detect(affiliation, " usfs ") ~ "usfs",
+      is.na(agency_short) & str_detect(affiliation, " aphis ") ~ "aphis",
+      is.na(agency_short) & str_detect(affiliation, " ars ") ~ "ars",
+      is.na(agency_short) & str_detect(affiliation, " nasem ") ~ "nasem",
+      is.na(agency_short) & str_detect(affiliation, " usphs ") ~ "usphs",
+      is.na(agency_short) & str_detect(affiliation, " nih ") ~ "nih",
+      is.na(agency_short) & str_detect(affiliation, " cdc ") ~ "cdc",
+      is.na(agency_short) & str_detect(affiliation, " fda ") ~ "fda",
+      is.na(agency_short) & str_detect(affiliation, " ahrq ") ~ "ahrq",
+      is.na(agency_short) & str_detect(affiliation, " nist ") ~ "nist",
+      is.na(agency_short) & str_detect(affiliation, " noaa ") ~ "noaa",
+      is.na(agency_short) & str_detect(affiliation, " faa ") ~ "faa",
+      is.na(agency_short) & str_detect(affiliation, " dea ") ~ "dea",
+      is.na(agency_short) & str_detect(affiliation, " dha ") ~ "dha",
+      is.na(agency_short) & str_detect(affiliation, " fema ") ~ "dhs",
+      is.na(agency_short) & str_detect(affiliation, " usphs ") ~ "usphs",
+      # is.na(agency_short) & stdetectts(affiliation, "doj ") ~ "doj",
+      # is.na(agency_short) & stdetectts(affiliation, "state ") ~ "state",
+      # is.na(agency_short) & stdetectts(affiliation, "labor ") ~ "labor",
+      is.na(agency_short) & str_detect(affiliation, " hud ") ~ "hud",
+      is.na(agency_short) & str_detect(affiliation, " education ") ~ "education",
+      is.na(agency_short) & str_detect(affiliation, " doe ") ~ "doe",
+      is.na(agency_short) & str_detect(affiliation, " hhs ") ~ "hhs",
+      is.na(agency_short) & str_detect(affiliation, " va ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " vha ") ~ "va",
+      is.na(agency_short) & str_detect(affiliation, " dod ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " navy ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " army ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " usaf ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " usmc ") ~ "dod",
+      is.na(agency_short) & str_detect(affiliation, " usda ") ~ "usda",
+      is.na(agency_short) & str_detect(affiliation, " nasa ") ~ "nasa",
+      is.na(agency_short) & str_detect(affiliation, " interior ") ~ "interior",
+      is.na(agency_short) & str_detect(affiliation, " smithsonian ") ~ "smithsonian",
+      is.na(agency_short) & str_detect(affiliation, " nsf ") ~ "nsf",
+      is.na(agency_short) & str_detect(affiliation, " epa ")~ "epa",
+      is.na(agency_short) & str_detect(affiliation, "physical and life sciences directorate")~"doe", #  doe
+      is.na(agency_short) & str_detect(affiliation," jpl ")~"nasa",
+      is.na(agency_short) & country == "usa" & str_detect(affiliation," nws ")~"nws",
+      is.na(agency_short) & str_detect(affiliation," nih ")~"nih",
+      is.na(agency_short) & country == "usa" & str_detect(affiliation," nps ")~"nps",
+      TRUE ~ agency_short
+    ))
+
+
+
 
 affils_df <- affils_df %>%
-  # mutate(
-  #   country =
-  #     case_when(
-  #       affil_id == "123149707" ~ "usa",
-  #       affil_id == "128478576" ~ "usa",
-  #       affil_id == "127864124" ~ "usa",
-  #       affil_id == "129846776" ~ "usa",
-  #       affil_id == "111505024" ~ "usa",
-  #       affil_id == "122903836" ~ "usa",
-  #       affil_id == "128478576" ~ "usa",
-  #       affil_id == "118812066" ~ "usa",
-  #       affil_id == "129282179" ~ "usa",
-  #       affil_id == "130647354" ~ "usa",
-  #       affil_id == "125701945" ~ "usa",
-  #       affil_id == "129946937" ~ "usa",
-  #       affil_id == "128101244" ~ "usa",
-  #       .default = as.character(country)
-  #     )
-  # ) %>%
-  mutate(
-    agency_primary =
-      case_when(
-        str_detect(affiliation, "epa ") & country == "usa" ~ "epa",
-        str_detect(affiliation, "us mexico border health commission") ~ "hhs",
-        str_detect(affiliation, "^fws") ~ "interior",
-        str_detect(affiliation, "usda") & country == "usa" ~ "usda",
-        str_detect(affiliation, "usda ars") ~ "usda",
-        str_detect(affiliation, "usda aphis") ~ "usda",
-        str_detect(affiliation, "usda nrcs") ~ "usda",
-        str_detect(affiliation, "usda nifa") ~ "usda",
-        str_detect(affiliation, "us forest service") ~ "usda",
-        str_detect(affiliation, "usgs") ~ "interior",
-        str_detect(affiliation, "noaa") ~ "noaa",
-        str_detect(affiliation, "us army") ~ "dod",
-        str_detect(affiliation, "us navy") ~ "dod",
-        str_detect(affiliation, "us naval") ~ "dod",
-        str_detect(affiliation, "ccdc") ~ "dod",
-        str_detect(affiliation, "usaf ") ~ "dod",
-        str_detect(affiliation, " va healthcare") ~ "va",
-        str_detect(affiliation, "memorial va") ~ "va",
-        str_detect(affiliation, "vism") ~ "va",
-        str_detect(affiliation, "veterans rural health resource center") ~ "va",
-        str_detect(affiliation, "veterans healthcare system") ~ "va",
-        str_detect(affiliation, "veterans healthcare administration") ~ "va",
-        str_detect(affiliation, "vha") & country == "usa" ~ "va",
-        str_detect(affiliation, "veterans health administration") ~ "va",
-        str_detect(affiliation, "veteran affairs") & country == "usa" ~ "va",
-        str_detect(affiliation, "ussouthcom")~"dod",
-        str_detect(affiliation, "veteran affairs") & country == "puerto rico" ~ "va",
-        str_detect(affiliation, "veterans affairs") & country == "usa" ~ "va",
-        str_detect(affiliation, "veterans affairs") & country == "puerto rico" ~ "va",
-        str_detect(affiliation, "national center for ptsd") ~ "va",
-        str_detect(affiliation, "visn") ~ "va",
-        str_detect(affiliation, "^va ") ~ "va",
-        str_detect(affiliation, " nih ") ~ "hhs",
-        str_detect(affiliation, "^nih ") ~ "hhs",
-        str_detect(affiliation, "smithsonian") ~ "smithsonian",
-        str_detect(affiliation, "ucla joint institute for regional earth system science") ~ "other",
-        str_detect(affiliation,"173rd ")~"dod",
-        str_detect(affiliation,"82nd")~"dod",
-        str_detect(affiliation,"212th ")~"dod",
-        str_detect(affiliation,"3rd medical")~"dod",
-        str_detect(affiliation,"23rd dental")~"dod",
-        str_detect(affiliation,"3rd fleet")~"dod",
-        str_detect(affiliation,"3rd battalion")~"dod",
-        str_detect(affiliation,"us army 3rd")~"dod",
-        str_detect(affiliation,"3rd mcds")~"dod",
-        str_detect(affiliation,"3rd marine")~"dod",
-        str_detect(affiliation,"3rd security force")~"dod",
-        str_detect(affiliation,"103rd rescue squadron")~"dod",
-        str_detect(affiliation,"3rd military intelligence battalion")~"dod",
-        str_detect(affiliation,"2nd marine logistics")~"dod",
-        str_detect(affiliation,"673nd medical group")~"dod",
-        str_detect(affiliation,"82nd medical group ")~"dod",
-        str_detect(affiliation,"31st fighter wing")~"dod",
-        country == "usa" & str_detect(affiliation, "us dot university transportation center for") ~ "dot",
-        country == "usa" & str_detect(affiliation, "national defense university") ~ "dod",
-        str_detect(affiliation, "uniformed services university ") ~ "dod",
-        str_detect(affiliation, "uniformed services university of the health sciences") ~ "dod",
-        .default = as.character(agency_primary)
-      )
-  ) %>%
-  mutate(
-    federal =
-      case_when(
-        agency_primary == "va" ~ TRUE,
-        agency_primary == "tva" ~ TRUE
-        
-        # .default = as.character(federal)
-      )
-  )
-
-
-  affils_df<-affils_df |> 
   mutate(
     agency_short =
       case_when(
-        str_detect(affiliation, "marine corps university") ~ "usmc",
-        str_detect(affiliation, "army university press") ~ "army",
-        country == "usa" & str_detect(affiliation, "usaf air university culture") ~ "usaf",
-        country == "usa" & str_detect(affiliation, "air force engineering university") ~ "usaf",
-        TRUE ~ agency_short
+        # str_detect(affiliation, "epa ") & country == "usa" ~ "epa",
+        is.na(agency_short) & str_detect(affiliation, "us mexico border health commission") ~ "hhs",
+        # str_detect(affiliation, "^fws") ~ "interior",
+        # str_detect(affiliation, "usda") & country == "usa" ~ "usda",
+        # str_detect(affiliation, "usda ars") ~ "usda",
+        # str_detect(affiliation, "usda aphis") ~ "usda",
+        # str_detect(affiliation, "usda nrcs") ~ "usda",
+        # str_detect(affiliation, "usda nifa") ~ "usda",
+        # str_detect(affiliation, "us forest service") ~ "usda",
+        # str_detect(affiliation, "usgs") ~ "interior",
+        # str_detect(affiliation, "noaa") ~ "noaa",
+        # str_detect(affiliation, "us army") ~ "dod",
+        # str_detect(affiliation, "us navy") ~ "dod",
+        # str_detect(affiliation, "us naval") ~ "dod",
+        # str_detect(affiliation, "ccdc") ~ "dod",
+        # str_detect(affiliation, "usaf ") ~ "dod",
+        # str_detect(affiliation, " va healthcare") ~ "va",
+        # str_detect(affiliation, "memorial va") ~ "va",
+        # str_detect(affiliation, "vism") ~ "va",
+        # str_detect(affiliation, "veterans rural health resource center") ~ "va",
+        # str_detect(affiliation, "veterans healthcare system") ~ "va",
+        # str_detect(affiliation, "veterans healthcare administration") ~ "va",
+        # str_detect(affiliation, "vha") & country == "usa" ~ "va",
+        # str_detect(affiliation, "veterans health administration") ~ "va",
+        # str_detect(affiliation, "veteran affairs") & country == "usa" ~ "va",
+        # str_detect(affiliation, "ussouthcom")~"dod",
+        # str_detect(affiliation, "veteran affairs") & country == "puerto rico" ~ "va",
+        # str_detect(affiliation, "veterans affairs") & country == "usa" ~ "va",
+        # str_detect(affiliation, "veterans affairs") & country == "puerto rico" ~ "va",
+        # str_detect(affiliation, "national center for ptsd") ~ "va",
+        # str_detect(affiliation, "visn") ~ "va",
+        # str_detect(affiliation, "^va ") ~ "va",
+        # str_detect(affiliation, " nih ") ~ "hhs",
+        # str_detect(affiliation, "^nih ") ~ "hhs",
+        # str_detect(affiliation, "smithsonian") ~ "smithsonian",
+        is.na(agency_short) & str_detect(affiliation, "ucla joint institute for regional earth system science") ~ "other",
+        is.na(agency_short) & str_detect(affiliation,"173rd ")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"82nd")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"212th ")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"3rd medical")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"23rd dental")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"3rd fleet")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"3rd battalion")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"us army 3rd")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"3rd mcds")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"3rd marine")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"3rd security force")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"103rd rescue squadron")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"3rd military intelligence battalion")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"2nd marine logistics")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"673nd medical group")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"82nd medical group ")~"dod",
+        is.na(agency_short) & str_detect(affiliation,"31st fighter wing")~"dod",
+        is.na(agency_short) & country == "usa" & str_detect(affiliation, "us dot university transportation center for") ~ "dot",
+        is.na(agency_short) & country == "usa" & str_detect(affiliation, "national defense university") ~ "dod",
+        is.na(agency_short) & str_detect(affiliation, "uniformed services university ") ~ "dod",
+        is.na(agency_short) & str_detect(affiliation, "uniformed services university of the health sciences") ~ "dod",
+        is.na(agency_short) & str_detect(affiliation, "marine corps university") ~ "dod",
+        is.na(agency_short) & str_detect(affiliation, "army university press") ~ "dod",
+        is.na(agency_short) & country == "usa" & str_detect(affiliation, "usaf air university culture") ~ "dod",
+        is.na(agency_short) & country == "usa" & str_detect(affiliation, "air force engineering university") ~ "dod",
+        .default = as.character(agency_short)
       )
-  ) %>%
+  ) 
+
+
+##########################################################################################
+# check
+affils_df |> 
+  filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> 
+  select(affiliation,agency_primary,agency_short,federal) |>
+  distinct()
+
+affils_df |> 
+  filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> 
+  filter(str_detect(affiliation, "university")) |> 
+  select(affiliation,agency_primary,agency_short,federal) |>
+  distinct()
+
+affils_df |> 
+  filter((!is.na(agency_primary)|!is.na(agency_short))&is.na(federal))|> 
+  select(affiliation,agency_primary,agency_short,federal) |>
+  distinct()
+
+affils_df |> 
+  filter(federal==FALSE)|> 
+  select(affiliation,agency_primary,agency_short,federal) |>
+  distinct()
+
+
+
+##########################################################################################
+
+
+
+affils_df<-affils_df |> 
   mutate(
     federal =
       case_when(
+        !is.na(agency_short)~ TRUE,
+        !is.na(agency_primary)~ TRUE,
         affil_id == 126969834 ~ TRUE,
         affil_id == 128075102 ~ TRUE,
         affil_id == 122529790 ~ TRUE,
@@ -1398,88 +1739,253 @@ affils_df <- affils_df %>%
         country == "usa" & str_detect(affiliation, "national defense university") ~ TRUE,
         str_detect(affiliation, "uniformed services university ") ~ TRUE,
         str_detect(affiliation, "uniformed services university of the health sciences") ~ TRUE,
+        .default = federal
+      ))
         
-        
-        str_detect(affiliation, "nci")~TRUE, # "national cancer institute" = 
-        str_detect(affiliation, "nei")~TRUE,# "national eye institute" = 
-        str_detect(affiliation, "nhlbi")~TRUE,# "national heart lung and blood institute" = 
-        str_detect(affiliation, "nhgri")~TRUE, # "national human genome research institute" = "nhgri",
-        str_detect(affiliation, "nia")~TRUE,# "national institute on aging" = 
-        str_detect(affiliation, "niaaa")~TRUE,# "national institute on alcohol abuse and alcoholism" = 
-        str_detect(affiliation, "niaid")~TRUE,# "national institute of allergy and infectious diseases" = 
-        str_detect(affiliation, "niams")~TRUE,# "national institute of arthritis and musculoskeletal and skin diseases" = 
-        str_detect(affiliation, "nibib")~TRUE,# "national institute of biomedical imaging and bioengineering" = 
-        str_detect(affiliation, "nichd")~TRUE,# "eunice kennedy shriver national institute of child health and human development" = 
-        str_detect(affiliation, "nidcd")~TRUE,# "national institute on deafness and other communication disorders" = 
-        str_detect(affiliation, "nidcr")~TRUE,# "national institute of dental and craniofacial research" = 
-        str_detect(affiliation, "niddk")~TRUE,# "national institute of diabetes and digestive and kidney diseases" = 
-        str_detect(affiliation, "nida ")~TRUE, # national institute on drug abuse = 
-        str_detect(affiliation, "niehs")~TRUE,# "national institute of environmental health sciences" = 
-        str_detect(affiliation, "nigms")~TRUE,# "national institute of general medical sciences" = 
-        str_detect(affiliation, "nimh")~TRUE,# "national institute of mental health" = 
-        str_detect(affiliation, "nimhd")~TRUE,# "national institute on minority health and health disparities" = 
-        str_detect(affiliation, "ninds")~TRUE,# "national institute of neurological disorders and stroke" = 
-        str_detect(affiliation, "ninr")~TRUE,# "national institute of nursing research" = 
-        str_detect(affiliation, "nlm")~TRUE,# "national library of medicine" = 
-        str_detect(affiliation, "ncats")~TRUE,# "national center for advancing translational sciences" = 
-        str_detect(affiliation, "nccih")~TRUE,# "national center for complementary and integrative health" = 
-        str_detect(affiliation, "fic")~TRUE,# "john e. fogarty international center" = 
-        str_detect(affiliation, "csr")~TRUE,# "center for scientific review" = 
-        str_detect(affiliation, "cit")~TRUE,# "center for information technology" = 
-        str_detect(affiliation, "cc")~TRUE, #  "nih clinical center" = 
-        str_detect(affiliation, "^nsf")~TRUE, #  "nih clinical center" = 
-        str_detect(affiliation, "nsf ")~TRUE, #  "nih clinical center" = 
-        str_detect(affiliation, "^dha ")~TRUE, #  defense health agency
-        str_detect(affiliation, "^afrl ")~TRUE, #  afrl space vehicles directorate 
-        str_detect(affiliation, "physical and life sciences directorate")~TRUE, #  doe
-        
-        
-        str_detect(affiliation, "usaid")~TRUE,
-        TRUE ~ federal
-      )
-  ) %>%
+
+# correct primary agency
+
+affils_df <- affils_df |> 
+  mutate(agency_short=if_else(
+    is.na(agency_short),
+    agency_primary,
+    agency_short)
+    ) |> 
+  #     mutate(
+  #       agency_short =case_when(
+  #   agency_primary == "irs" ~ "irs",
+  #   agency_primary == "usfs" ~ "usda",
+  #   agency_primary == "aphis" ~ "usda",
+  #   agency_primary == "ars" ~ "usda",
+  #   agency_primary == "eop" ~ "other",
+  #   agency_primary == "nasem" ~ "other",
+  #   agency_primary == "usphs" ~ "hhs",
+  #   agency_primary == "nih" ~ "hhs",
+  #   agency_primary == "cdc" ~ "hhs",
+  #   agency_primary == "fda" ~ "hhs",
+  #   agency_primary == "ahrq" ~ "hhs",
+  #   agency_primary == "nist" ~ "commerce",
+  #   agency_primary == "noaa" ~ "commerce",
+  #   agency_primary == "usaid" ~ "state",
+  #   agency_primary == "usaid funded" ~ "state",
+  #   agency_primary == "faa" ~ "dot",
+  #   agency_primary == "dea" ~ "doj",
+  #   agency_primary == "dha" ~ "dod",
+  #   agency_primary == "fema" ~ "dhs",
+  #   agency_primary == "usphs" ~ "hha",
+  #   agency_primary == "doj" ~ "doj",
+  #   agency_primary == "state" ~ "state",
+  #   agency_primary == "labor" ~ "labor",
+  #   agency_primary == "hud" ~ "hud",
+  #   agency_primary == "education" ~ "education",
+  #   agency_primary == "doe" ~ "doe",
+  #   agency_primary == "hhs" ~ "hhs",
+  #   agency_primary == "va" ~ "va",
+  #   agency_primary == "dod" ~ "dod",
+  #   agency_primary == "navy" ~ "dod",
+  #   agency_primary == "army" ~ "dod",
+  #   agency_primary == "usaf" ~ "dod",
+  #   agency_primary == "usmc" ~ "dod",
+  #   agency_primary == "usda" ~ "usda",
+  #   agency_primary == "nasa" ~ "nasa",
+  #   agency_primary == "commerce" ~ "commerce",
+  #   agency_primary == "interior" ~ "interior",
+  #   agency_primary == "smithsonian" ~ "smithsonian",
+  #   agency_primary == "nsf" ~ "nsf",
+  #   agency_primary == "epa" ~ "epa",
+  #   default=as.character(agency_short)
+  # ) |> 
+  mutate(agency_short=if_else(
+    agency_short=="education"&agency_primary=="nasa",
+    "nasa",
+    agency_short)
+  )
+
+
+affils_df <- affils_df |> 
+mutate(agency_primary = case_when(
+  agency_short == "blm" ~ "interior",
+  agency_short == "usgs" ~ "interior",
+  agency_short == "fws" ~ "interior",
+  agency_short == "nps" ~ "interior",
+  agency_short == "congress" ~ "other",
+  agency_short == "nci" ~ "hhs",
+  agency_short == "irs" ~ "treasury",
+  agency_short == "usfs" ~ "usda",
+  agency_short == "aphis" ~ "usda",
+  agency_short == "ars" ~ "usda",
+  agency_short == "eop" ~ "other",
+  agency_short == "nasem" ~ "other",
+  agency_short == "usphs" ~ "hhs",
+  agency_short == "nih" ~ "hhs",
+  agency_short == "cdc" ~ "hhs",
+  agency_short == "fda" ~ "hhs",
+  agency_short == "ahrq" ~ "hhs",
+  agency_short == "nist" ~ "commerce",
+  agency_short == "noaa" ~ "commerce",
+  agency_short == "usaid" ~ "state",
+  agency_short == "usaid funded" ~ "state",
+  agency_short == "faa" ~ "dot",
+  agency_short == "dea" ~ "doj",
+  agency_short == "dha" ~ "dod",
+  agency_short == "fema" ~ "dhs",
+  agency_short == "usphs" ~ "hha",
+  agency_short == "doj" ~ "doj",
+  agency_short == "state" ~ "state",
+  agency_short == "labor" ~ "labor",
+  agency_short == "hud" ~ "hud",
+  agency_short == "education" ~ "education",
+  agency_short == "doe" ~ "doe",
+  agency_short == "hhs" ~ "hhs",
+  agency_short == "va" ~ "va",
+  agency_short == "dod" ~ "dod",
+  agency_short == "navy" ~ "dod",
+  agency_short == "army" ~ "dod",
+  agency_short == "usaf" ~ "dod",
+  agency_short == "usmc" ~ "dod",
+  agency_short == "usda" ~ "usda",
+  agency_short == "nasa" ~ "nasa",
+  agency_short == "commerce" ~ "commerce",
+  agency_short == "interior" ~ "interior",
+  agency_short == "smithsonian" ~ "smithsonian",
+  agency_short == "nsf" ~ "nsf",
+  agency_short == "epa" ~ "epa",
+  agency_short == "dhs"~"dhs",
+  agency_short == "nws"~"noaa",
+  agency_short == "other"~"other",
+  agency_short == "treasury"~"treasury",
+  .default = as.character(agency_primary)
+))
+
+# 
+
+# there may be some that are fed in here that get set to false, 
+# but false positives are bigger problem and can fix any strays later
+
+
+# foo <-affils_df |> 
+#   filter(federal==TRUE) |> 
+#   filter(is.na(agency_primary)) |> 
+#   filter(country=="usa") |> 
+#   select(affiliation) |> 
+#   distinct() |> 
+#   print(n=100)
+#   group_by(agency_short,agency_primary,federal) |> 
+#   tally()
+# 
+# 
+# affils_df |> 
+#   # filter(federal==TRUE) |> 
+#   group_by(agency_primary,federal) |> 
+#   tally() |> 
+#   print(n=100)
+
+
+
+
+affils_df |> filter(federal==TRUE) |> 
+  group_by(agency_short) |> 
+  tally()
+
+affils_df |> filter(federal==TRUE) |> 
+  filter(agency_primary=="nasa") |> 
+  filter(agency_short=="education") |> 
+  group_by(agency_primary,agency_short) |> 
+  tally() |> 
+  print(n=30)
+
+
+
+
+affils_df<-affils_df |> 
   mutate(
     agency_short =
       case_when(
         # foundation is hard - NSF is gov, but  park and cdc foundations are not.
         # leave to end of run
-        affiliation == "cdc foundation" ~ NA,
+        str_detect(affiliation,"cdc foundation") ~ NA,
         TRUE ~ agency_short
+      )
+  ) |> 
+  mutate(
+    agency_primary =
+      case_when(
+        # foundation is hard - NSF is gov, but  park and cdc foundations are not.
+        # leave to end of run
+        str_detect(affiliation,"cdc foundation") ~ NA,
+        TRUE ~ agency_primary
+      )
+  ) |> 
+  mutate(
+    federal =
+      case_when(
+        is.na(agency_primary)&is.na(agency_short)~FALSE,
+        .default = federal
       )
   ) 
   
-affils_df<-affils_df |> 
-  mutate(federal=if_else(is.na(federal)& !is.na(agency_primary),TRUE,federal)) |> 
-mutate(federal=if_else(is.na(federal)& !is.na(agency_short),TRUE,federal))
 
-affils_df |> filter(is.na(federal)) |> filter(!is.na(agency_primary))
-affils_df |> filter(is.na(federal)) |> filter(!is.na(agency_short))
+  ##########################################################################################
+  # check
+  affils_df |> 
+    filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> 
+    select(affiliation,agency_primary,agency_short,federal) |>
+    distinct()
+
+affils_df |> 
+  group_by(agency_primary,federal) |>
+  tally() |> 
+  print(n=100)
+
+
+  ##########################################################################################
+# affils_df<-affils_df |> 
+#   mutate(federal=if_else(is.na(federal)& !is.na(agency_primary),TRUE,federal)) |> 
+# mutate(federal=if_else(is.na(federal)& !is.na(agency_short),TRUE,federal))
+# 
+# affils_df |> filter(is.na(federal)) |> filter(!is.na(agency_primary))
+# affils_df |> filter(is.na(federal)) |> filter(!is.na(agency_short))
 # still some here that need an agency primary or short
 
 
-affils_fed_check |> filter(str_detect(affiliation, "university")) |> select(affiliation,federal)|> distinct() |> print(n=500) 
+
+# 
+# 
+# affils_df |> 
+#   filter(!is.na(agency_primary)) |> 
+#   # filter(str_detect(affiliation, "university")) |> 
+#   select(affiliation,federal,agency_primary)|> 
+#   distinct() |> print(n=500) 
 
 
-affils_df |> 
-  filter(!is.na(agency_primary)) |> 
-  # filter(str_detect(affiliation, "university")) |> 
-  select(affiliation,federal,agency_primary)|> 
-  
-  distinct() |> print(n=500) 
 
+# split out the fed affils that are ok. -----------------------------------
+
+# last check through the nonfeds
+affils_df <- nonfed_exclude(affils_df)
 
 
 affils_fed_ok <- affils_df %>% filter(federal == TRUE)
 
-affils_fed_check <- anti_join(affils_df,affils_fed_ok)
 
+
+# affils_fed_ok |> filter(str_detect(affiliation,"foundation")) |> select(affil_id,affiliation) |> distinct()
+
+# try to correct the remaineder, find any last fed affiliations -----------
+
+
+affils_fed_check <- anti_join(affils_df,affils_fed_ok)
+# 
+# affils_fed_check  |> filter(country=="usa")|>filter(str_detect(affiliation,"directorate")& country=="usa") |> select(affiliation)
+# affils_fed_check |> filter(str_detect(affiliation, "university")) |> select(federal)|> distinct() |> print(n=500) 
 
 affils_fed_check |> filter(str_detect(affiliation, "[[0-9]]st "))  |>
   # filter(str_detect(affiliation, "war"))  |> 
   # filter(country=="usa")|>  
   distinct() |> 
   select(affiliation) |> print(n=500) 
-affils_fed_check  |> filter(country=="usa")|> filter(is.na(federal))|> select(affiliation) |>  distinct() |>  print(n=500) 
+affils_fed_check  |>  filter(federal==TRUE)
+affils_fed_check  |> filter(country=="usa")|> filter(federal==FALSE)|> select(affiliation) |>  distinct() |>  print(n=500) 
 affils_fed_check |> filter(str_detect(affiliation,"[[0-9]]st ")) |>  select(affiliation,country,federal)|> distinct() |> print(n=500) 
 
 affils_fed_check <- affils_fed_check %>%
@@ -1535,24 +2041,33 @@ affils_fed_check <- affils_fed_check %>%
     )
   )
 
-affils_fed_check |> group_by(federal) |> tally()
 
-foo<-affils_fed_check %>%
-  filter(country=="usa") |> 
-  filter(is.na(federal)) |> 
-  select(affiliation) |> 
+
+##########################################################################################
+# check
+affils_fed_check |> 
+  filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> 
+  select(affiliation,agency_primary,agency_short,federal) |>
   distinct()
-foo
-
-library(tidytext)
-
-top_words <- foo %>%
-  unnest_tokens(word, affiliation) %>%
-  anti_join(stop_words, by = "word") %>% # optional: drops words like "the", "and"
-  count(word, sort = TRUE)
-
-top_words |> print(n=300)
+##########################################################################################
+affils_fed_check |> group_by(federal) |> tally()
 # 
+# foo<-affils_fed_check %>%
+#   filter(country=="usa") |> 
+#   filter(is.na(federal)) |> 
+#   select(affiliation) |> 
+#   distinct()
+# foo
+# 
+# library(tidytext)
+# 
+# top_words <- foo %>%
+#   unnest_tokens(word, affiliation) %>%
+#   anti_join(stop_words, by = "word") %>% # optional: drops words like "the", "and"
+#   count(word, sort = TRUE)
+# 
+# top_words |> print(n=300)
+# # 
 # "nhlbi", "nih", "niaid", "niehs", "nlm",
 # "aphis",  "nia", "nadp", "nidcd",  "ncep",
 # "nichd", "national zoo", "nida", "hsrd",
@@ -1566,176 +2081,76 @@ top_words |> print(n=300)
 affils_fed_check |> group_by(federal) |> tally()
 
 
-affils_fed_check  |> filter(country=="usa")|> filter(is.na(federal))|> filter(str_detect(affiliation,"directorate")) |>  select(affiliation) |> distinct() |>  print(n=500) 
+affils_fed_check  |> filter(country=="usa")|>filter(str_detect(affiliation,"directorate")& country=="usa") |>  select(affiliation) |> distinct() |>  print(n=500) 
 affils_fed_check  |> filter(country=="usa")|> filter(federal==TRUE)|> filter(str_detect(affiliation,"nidcd")) |>  distinct() |>  print(n=500) 
 
-
-
-  search_affil_ids <- scopus_ids_searched %>%
-    distinct(affil_id, .keep_all = TRUE) %>%
-    select(affil_id)
-  
-  affils_df <- affils_df %>%
-    mutate(agency_primary = if_else(is.na(agency_primary) & (!is.na(agency_short)), agency_short, agency_primary))
-  affils_df <- affils_df %>%
-    mutate(federal = if_else(affil_id %in% search_affil_ids$affil_id, TRUE, federal)) %>%
-    mutate(federal = if_else((is.na(federal) & !is.na(agency_primary)), TRUE, federal)) %>%
-    mutate(federal = if_else(!is.na(agency_primary), TRUE, federal)) %>%
-    mutate(federal = if_else(affil_id %in% nonfed_affils, FALSE, federal)) 
-  
-    
-  
-
-  # rm(not_feds)
-  
-  
-  affils_df |> filter(federal==TRUE)
-  affils_df |> filter(federal==FALSE)
-  affils_df |> filter(is.na(federal))
-  
-
+  # 
+  # 
+  # search_affil_ids <- scopus_ids_searched %>%
+  #   distinct(affil_id, .keep_all = TRUE) %>%
+  #   select(affil_id)
   # 
   # affils_df <- affils_df %>%
-  #   mutate_all(trimws) %>%
-  #   mutate(affiliation = gsub("  ", "", affiliation))
-
-
-
-
-
-
-  # brought from doc end ----------------------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-  affils_df <- affils_df %>%
-    mutate(federal = if_else(((is.na(federal)) & (!is.na(agency_short))), "TRUE", federal)) |> 
-    mutate(federal = if_else(federal==FALSE & !is.na(agency_short), "TRUE", federal)) |>
-    mutate(federal = if_else(is.na(federal) & !is.na(agency_primary), "TRUE", federal)) |>
-    mutate(federal = if_else(federal==FALSE & !is.na(agency_primary), "TRUE", federal)) 
-  
-  affils_df %>%
-    filter(!is.na(federal)) %>%
-    filter(is.na(agency_short))
-  affils_df %>%
-    filter(federal=="FALSE") %>%
-    filter(!is.na(agency_short))
-  affils_df %>%
-    filter(is.na(federal)) %>%
-    filter(!is.na(agency_short))
-  affils_df %>%
-    filter(federal=="FALSE") %>%
-    filter(!is.na(agency_primary))
-
-  affils_fed_ok <- affils_df %>% filter(federal == TRUE)
+  #   mutate(agency_primary = if_else(is.na(agency_primary) & (!is.na(agency_short)), agency_short, agency_primary))
   # 
   # 
-  # affils_fed_check <- affils_df %>%
-  #   filter(federal == FALSE | is.na(federal)) %>%
-  #   mutate(agency_short = NA) %>%
-  #   mutate(federal = as.logical(federal))
-  
+  # affils_df <- affils_df %>%
+  #   mutate(federal = if_else(affil_id %in% search_affil_ids$affil_id, TRUE, federal)) %>%
+  #   mutate(federal = if_else((is.na(federal) & !is.na(agency_primary)), TRUE, federal)) %>%
+  #   mutate(federal = if_else(!is.na(agency_primary), TRUE, federal)) %>%
+  #   mutate(federal = if_else(affil_id %in% nonfed_affils, FALSE, federal)) 
+  # 
 
   # 
-  # affils_fed_check <- affils_fed_check %>%
-  #   mutate(
-  #     federal = case_when(
-  #       str_detect(affiliation, " llc") ~ FALSE,
-  #       str_ends(affiliation, " inc") ~ FALSE,
-  #       str_ends(affiliation, " ltd") ~ FALSE,
-  #       str_ends(affiliation, " , usa| , uk| , austria| , australia| , france| , germany| , mexico| , mexico city") ~ FALSE,
-  #       str_detect(affiliation, ", inc") ~ FALSE,
-  #       str_detect(affiliation, " corporation") ~ FALSE,
-  #       str_detect(affiliation, "california department") ~ FALSE,
-  #       str_detect(affiliation, "corteva agriscience") ~ FALSE,
-  #       str_detect(affiliation, "inova ") ~ FALSE,
-  #       TRUE ~ federal
-  #     )
-  #   )
+  # ##########################################################################################
+  # # check
+  # affils_df |> 
+  #   filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> 
+  #   select(affiliation,agency_primary,agency_short,federal) |>
+  #   distinct() |> 
+  #   print(n=100)
+  # ##########################################################################################
   # 
   # 
-  # # this removes abbreviations in parentheses from the affiliation
-  # terms_to_remove <- c(
-  #   "nhlbi", "nih", "airborne", "wrrc", "niaid", "niehs", "nlm",
-  #   "aphis", "grecc", "nia", "nadp", "nidcd", "nci", "ncep",
-  #   "nichd", "national zoo", "erdc", "nida", "cindrr", "hsr and d",
-  #   "nimhd", "usda ars", "noaa", "ctp", "nmfs", "socom", "sesync",
-  #   "niddk", "ncats", "mu ncorp", "aid", "c stars", "visn", "ncorp",
-  #   "star", "nswc", "cc", "onr science and technology 101unit",
-  #   "mcsp", "west point", "ret", "retired", "hpw",
-  #   "formerly the institute for transfusion medicine",
-  #   "nmaahc", "ussouthcom", "fmc", "netl", "usphs", "nzp", "nifs",
-  #   "apf", "sonny", "nei", "ncbi", "nidcr", "rrc", "cnpp", "ntp",
-  #   "niams", "nibib", "ninr", "cit", "nigms", "nccih", "warun",
-  #   "od", "csr", "coeci", "afosi", "niimbl", "ussocom", "hs&rd",
-  #   "ideas", "quirc", "va", "visn 6", "installations and logistics",
-  #   "namru 2", "ma mirecc", "atlanta", "nam", "adapt", "perc", "roc",
-  #   "usaid", "niceatm", "ncei", "afmoa", "vha", "ccdc sc", "niwc",
-  #   "ibfm cnr", "mirecc", "rdrl hrs", "contractor", "posthumous",
-  #   "nserl ars usda", "mtaps", "badc", "usuhs", "usu", "pmi", "oes",
-  #   "oabi", "pris m", "deployment support", "nf", "nsrdec",
-  #   "navfac syscom midlant", "renuwit", "bill", "nia nih", "usfs",
-  #   "vrhrc slc", "vrhrc ic", "as 40", "devcom", "arl", "hab", "ncp",
-  #   "queri",
-  #   "the center for environmental sustainability through insect farming nsf i ucrc",
-  #   "boem", "cmat", "dcmt", "dmea", "irac", "orwh", "tasc",
-  #   "cg oes 3", "visn 1", "neptune", "cesamh", "nih cc",
-  #   "pacific cancer research consortium national cancer institute community oncology research program",
-  #   "visn 19", "cabbi", "afmra", "dac", "gecdac", "nwr", "afrl rwwi",
-  #   "idds", "us army retired", "ncis", "kelly services", "nihs",
-  #   "aifs", "cms", "va echo", "climb", "pacdet", "tradoc",
-  #   "troop support", "116b 3", "eros", "usamrd g", "t ah 19",
-  #   "nmrtc", "vrhrc gnv", "ssc", "cimt", "doe", "apac", "wwetac",
-  #   "afsec", "usamrd a", "dod", "11spec", "jgcri pnnl", "usvl",
-  #   "wabiled", "supporting noaa  nesdis star", "nrel", "bha",
-  #   "reserve", "r6", "ncrr", "dchv", "hsr&d", "osires", "cares",
-  #   "nccam", "nichq", "cna", "eric", "11g",
-  #   "veterans integrated service network 16", "vaqs", "nccos",
-  #   "thrive coin", "gao", "usawc", "opm", "usda", "gdit", "wrair dod",
-  #   "founding", "2300 1810d", "jal jangal", "erc", "wpo", "frfs",
-  #   "afsoc", "wrair", "pact karamoja", "doe's", "sfm",
-  #   "integrated resilience directorate", "gdvs", "cber", "discovvr",
-  #   "finvet", "quail", "dha", "atp bio", "sea", "skai",
-  #   "drs trikhacheva and dengler", "noaa glerl", "eoard", "jrs",
-  #   "doi", "ccld", "lcluc", "edward p boland", "vetwise lhs", "cmk",
-  #   "aetc psse"
-  # )
+  # # rm(not_feds)
   # 
-  # # Escape regex characters in terms, then match the surrounding parentheses.
-  # escaped_terms <- str_replace_all(
-  #   terms_to_remove,
-  #   "([\\\\.^$|?*+()\\[\\]{}])",
-  #   "\\\\\\1"
-  # )
   # 
-  # remove_pattern <- paste0(
-  #   "\\((?:", paste(escaped_terms, collapse = "|"), ")\\)"
-  # )
+  # affils_df |> filter(federal==TRUE)
+  # affils_df |> filter(federal==FALSE)
+  # affils_df |> filter(is.na(federal))
+  # 
+  # # brought from doc end ----------------------------------------------------
+  # affils_df |> filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> select(affiliation,agency_primary,agency_short,federal) |> distinct()
+  # 
+  # 
+  # 
+  # affils_df <- affils_df %>%
+  #   mutate(federal = if_else(((is.na(federal)) & (!is.na(agency_short))), TRUE, federal)) |> 
+  #   mutate(federal = if_else(federal==FALSE & !is.na(agency_short), TRUE, federal)) |>
+  #   mutate(federal = if_else(is.na(federal) & !is.na(agency_primary), TRUE, federal)) |>
+  #   mutate(federal = if_else(federal==FALSE & !is.na(agency_primary), TRUE, federal)) |> 
+  #   mutate(federal= if_else(is.na(agency_primary)&is.na(agency_short)&federal==TRUE,FALSE,federal))
   # # 
-  # affils_df <- affils_df %>%
-  #   mutate(
-  #     affiliation = affiliation %>%
-  #       str_replace_all(remove_pattern, "")
-  #   )
+  # affils_df %>%
+  #   filter(!is.na(federal)) %>%
+  #   filter(is.na(agency_short)) |> 
+  #   print(n=100)
+  # affils_df %>%
+  #   filter(federal=="FALSE") %>%
+  #   filter(!is.na(agency_short)) |> 
+  #   print(n=100)
+  # affils_df %>%
+  #   filter(is.na(federal)) %>%
+  #   filter(!is.na(agency_short)) |> 
+  #   print(n=100)
+  # affils_df %>%
+  #   filter(federal=="FALSE") %>%
+  #   filter(!is.na(agency_primary)) |> 
+  #   print(n=100)
   # 
-
+  # affils_fed_ok <- affils_df %>% filter(federal == TRUE)
+  # 
+  
   affils_fed_check <- affils_fed_check %>%
     mutate(
       agency_short =
@@ -2145,126 +2560,83 @@ affils_fed_check  |> filter(country=="usa")|> filter(federal==TRUE)|> filter(str
           str_detect(affiliation, "us general accounting office") ~ "gao",
           str_detect(affiliation, "cybersecurity and infrastructure security agency") ~ "dhs",
           
-          # country == "usa" & str_detect(affiliation, "food and drug administration") ~ "fda",
-          # str_detect(affiliation, "lawrence berkeley national laboratory") ~ "doe",
-          # str_detect(affiliation, "us army") ~ "dod",
-          # str_detect(affiliation, "us department of energy") ~ "doe",
-          # str_detect(affiliation, "us epa") ~ "epa",
-          # str_detect(affiliation, "usepa") ~ "epa",
-          
-          # str_detect(affiliation, "department of the army") ~ "dod",
-          # str_detect(affiliation, "usda") ~ "usda",
-          # str_detect(affiliation, "us department of labor") ~ "labor",
-          
-          
-          # str_detect(affiliation, "va caribbean health care system") ~ "va",
-          
-          # country == "usa" & str_detect(affiliation, "veteran ") ~ "va",
-          # country == "puerto rico" & str_detect(affiliation, "veteran") ~ "va",
-          # country == "usa" & str_detect(affiliation, "veterans ") ~ "va",
-          
-          # str_detect(affiliation, "us department of commerce") ~ "commerce",
-          # str_detect(affiliation, "us department of defense") ~ "dod",
-          # str_detect(affiliation, "us department of housing and urban development") ~ "hud",
-          # str_detect(affiliation, "us department of veteran") ~ "va",
-          # str_detect(affiliation,"us department of veterans affairs") ~ "va",
-          # str_detect(affiliation, "veterans affairs medical center") ~ "va",
-          # str_detect(affiliation,"us department of veteran affairs") ~ "va",
-          # str_detect(affiliation, "us environmental protection agency") ~ "epa",
-          # str_detect(affiliation, "us department of transportation") ~ "dot",
-          # str_detect(affiliation, "us attorney general") ~ "doj",
-          
-
-          # country == "usa" & str_detect(affiliation, "veterans") ~ "va",
-          
-          # affiliation == "va national surgery office" ~ "va",
-          # affiliation == "national center for rehabilitative auditory research" ~ "va",
-          # affiliation == "va national center for patient safety" ~ "va",
-          # affiliation == "va national teleoncology" ~ "va",
-          # affiliation == "va national expert consultation and specialized services" ~ "va",
-          # affiliation == "va national pharmacogenomics program" ~ "va",
-          
-          
-          # country == "usa" & str_detect(affiliation, "th medical group") ~ "dod",
-          
-          
-          
           TRUE ~ agency_short # default case
         )
     )
 
+
+
+
+affils_fed_check <- nonfed_exclude(affils_fed_check)
+
+
+affils_fed_check <- affils_fed_check %>%
+  mutate(
+    federal = case_when(
+      str_ends(affiliation, " llc") ~ FALSE,
+      str_ends(affiliation, " corp") ~ FALSE,
+      str_ends(affiliation, "corporation") ~ FALSE,
+      str_ends(affiliation, "incorporated") ~ FALSE,
+      str_detect(affiliation, "^llc ") ~ FALSE,
+      str_ends(affiliation, " inc") ~ FALSE,
+      str_detect(affiliation, "hospital") ~ FALSE,
+      str_detect(affiliation, "cancer center") ~ FALSE,
+      str_detect(affiliation, "cancer institute") ~ FALSE,
+      str_detect(affiliation, " ltd") ~ FALSE,
+      str_detect(affiliation, " limited") ~ FALSE,
+      str_detect(affiliation, "state of ") ~ FALSE,
+      str_detect(affiliation, "department of ") ~ FALSE,
+      str_detect(affiliation, "college") ~ FALSE,
+      str_detect(affiliation, "department") ~ FALSE,
+      str_detect(affiliation, "university of ") ~ FALSE,
+      str_detect(affiliation, "school of ") ~ FALSE,
+      str_detect(affiliation, "college of ") ~ FALSE,
+      str_detect(affiliation, "university") ~ FALSE,
+      str_detect(affiliation, " usa") ~ FALSE,
+      str_detect(affiliation, " uk") ~ FALSE,
+      str_detect(affiliation, "austria") ~ FALSE,
+      str_detect(affiliation, "australia") ~ FALSE,
+      str_detect(affiliation, "france") ~ FALSE,
+      str_detect(affiliation, "brasil") ~ FALSE,
+      str_detect(affiliation, "brazil") ~ FALSE,
+      str_detect(affiliation, "germany") ~ FALSE,
+      str_detect(affiliation, "german ") ~ FALSE,
+      str_detect(affiliation, "mexico city") ~ FALSE,
+      str_detect(affiliation, " mexico") ~ FALSE,
+      str_detect(affiliation, "consulting") ~ FALSE,
+      str_detect(affiliation, " corporation") ~ FALSE,
+      str_detect(affiliation, "medical school") ~ FALSE,
+      str_detect(affiliation, " company") ~ FALSE,
+      str_detect(affiliation, "california department") ~ FALSE,
+      str_detect(affiliation, "corteva") ~ FALSE,
+      str_detect(affiliation, "^inova") ~ FALSE,
+      str_detect(affiliation, "therapeutics") ~ FALSE,
+      str_detect(affiliation, "solutions") ~ FALSE,
+      str_detect(affiliation, "association") ~ FALSE,
+      str_detect(affiliation, "associates") ~ FALSE,
+      str_detect(affiliation, "inova") ~ FALSE,
+      str_detect(affiliation, "^partners") ~ FALSE,
+      str_detect(affiliation, " partners ") ~ FALSE,
+      str_detect(affiliation, "partnership") ~ FALSE,
+      str_detect(affiliation, "consultant") ~ FALSE,
+      TRUE ~ federal
+    )
+  )
+
+
   # summary(is.na(affils_fed_check$agency_short))
+affils_fed_check |> filter(!is.na(agency_short)) |> select(affil_id,affiliation,agency_short,agency_primary,federal) |> print(n=200)
+affils_fed_check |> filter(str_detect(affiliation,"jpl")) |> select(affil_id,affiliation,agency_short,agency_primary,federal) |> print(n=200)
+
+
   # Mode   FALSE    TRUE
   # logical    7069 115885
 
-
-
-  #
-  #
-  # affils_fed_check <- bind_rows(affils_fed_check, fed_status_ok)
-
-
-  # UNIVERSITY IS KIND OF A PAIN BECAUSE THERE ARE SEVERAL "FEDERAL" UNIVERSITIES
-  # so did seperately
-  # affils_fed_check <- affils_fed_check %>%
-  #   mutate(
-  #     federal =
-  #       case_when(str_detect(affiliation, "university") ~ FALSE,
-  #         .default = as.logical(federal)
-  #       )
-  #   ) %>%
-  #   mutate(
-  #     agency_short =
-  #       case_when(
-  #         str_detect(affiliation, "marine corps university") ~ "usmc",
-  #         str_detect(affiliation, "army university press") ~ "army",
-  #         country == "usa" & str_detect(affiliation, "us dot university transportation center for") ~ "dot",
-  #         country == "usa" & str_detect(affiliation, "national defense university") ~ "dod",
-  #         country == "usa" & str_detect(affiliation, "usaf air university culture") ~ "usaf",
-  #         country == "usa" & str_detect(affiliation, "air force engineering university") ~ "usaf",
-  #         country == "usa" & str_detect(affiliation, "national defense university") ~ "dod",
-  #         str_detect(affiliation, "uniformed services university ") ~ "dod",
-  #         str_detect(affiliation, "uniformed services university of the health sciences") ~ "dod",
-  #         TRUE ~ agency_short
-  #       )
-  #   ) %>%
-  #   mutate(
-  #     federal =
-  #       case_when(
-  #         affil_id == 126969834 ~ TRUE,
-  #         affil_id == 128075102 ~ TRUE,
-  #         affil_id == 122529790 ~ TRUE,
-  #         affil_id == 125585876 ~ TRUE,
-  #         affil_id == 129517741 ~ TRUE,
-  #         affil_id == 120305441 ~ TRUE,
-  #         str_detect(affiliation, "marine corps university") ~ TRUE,
-  #         str_detect(affiliation, "army university press") ~ TRUE,
-  #         country == "usa" & str_detect(affiliation, "us dot university transportation center for") ~ TRUE,
-  #         country == "usa" & str_detect(affiliation, "national defense university") ~ TRUE,
-  #         country == "usa" & str_detect(affiliation, "usaf air university culture") ~ TRUE,
-  #         country == "usa" & str_detect(affiliation, "air force engineering university") ~ TRUE,
-  #         country == "usa" & str_detect(affiliation, "army university") ~ TRUE,
-  #         country == "usa" & str_detect(affiliation, "national defense university") ~ TRUE,
-  #         str_detect(affiliation, "uniformed services university ") ~ TRUE,
-  #         str_detect(affiliation, "uniformed services university of the health sciences") ~ TRUE,
-  #         TRUE ~ federal
-  #       )
-  #   ) %>%
-  #   mutate(
-  #     agency_short =
-  #       case_when(
-  #         # foundation is hard - NSF is gov, but  park and cdc foundations are not.
-  #         # leave to end of run
-  #         affiliation == "cdc foundation" ~ NA,
-  #         TRUE ~ agency_short
-  #       )
-  #   )
-
-
+  unique(affils_fed_check$agency_short)
   # do a last check against these
   # nonfed_affils
-  affils_fed_check <- affils_fed_check %>%
-    mutate(federal = if_else((affil_id %in% nonfed_affils), FALSE, federal))
+  # affils_fed_check <- affils_fed_check %>%
+  #   mutate(federal = if_else((affil_id %in% nonfed_affils), FALSE, federal))
 
 
   affils_fed_check <- affils_fed_check %>%
@@ -2273,75 +2645,65 @@ affils_fed_check  |> filter(country=="usa")|> filter(federal==TRUE)|> filter(str
 
   # affils_fed_check %>% filter(!is.na(agency_short)) %>% filter(federal==FALSE)
   # affils_fed_check %>% filter(is.na(agency_short)) %>% filter(federal!=FALSE)
-  
-  affils_fed_check <- affils_fed_check %>%
-    mutate(agency_short = if_else(federal == FALSE, NA, agency_short))
+  # 
+  # affils_fed_check <- affils_fed_check %>%
+  #   mutate(agency_short = if_else(federal == FALSE, NA, agency_short))
+  # 
+  # affils_fed_ok <- affils_fed_ok %>%
+  #   mutate(federal = as.logical(federal))
 
-  affils_fed_ok <- affils_fed_ok %>%
-    mutate(federal = as.logical(federal))
-
   
+  # TODO: do we need this???
   
-  
-  
-  affils_fed_check<-affils_fed_check |> 
-    mutate(federal=case_when(
-      str_detect(affiliation,
-                 "us information agency|
-                 us environmental protections agency|
-                 interagency collaborative for program improvement| #state,
-                 interagency cooperation branch|#other,
-                 us agency for internationl development|
-                 national genomics center for wildlife and fish conservation|  #usfs,
-                 national cancer institute|
-                 usda|
-                 usaf|
-                 nih |
-                 cdc|
-                 nps center|
-                 goddard|
-                 jpl |
-                 nws |
-                 surgeon general of the united states|
-                 congress of the united states|
-                 defense health agency")~ TRUE,
-      .default = as.logical(federal)
-    )
-    ) |> 
-    mutate(federal=case_when(
-      country == "usa" & affiliation=="nps"~TRUE,
-      .default = as.logical(federal)
-    )
-    )
-      
-  
-  affils_fed_check<-affils_fed_check |>
-    mutate(agency_short=case_when(
-      str_detect(affiliation,"us information agency")~"other",
-      str_detect(affiliation,"us environmental protections agency")~"epa",
-      str_detect(affiliation,"interagency collaborative for program improvement")~"state", #state,
-      str_detect(affiliation,"interagency cooperation branch")~"other",#other,
-      str_detect(affiliation,"us agency for internationl development")~"usaid",
-      str_detect(affiliation,"national genomics center for wildlife and fish conservation")~"fws",  #
-      str_detect(affiliation,"national cancer institute")~"nci",
-      str_detect(affiliation,"usda")~"usda",
-      str_detect(affiliation,"usaf")~"usaf",
-      country == "usa" & affiliation=="nws "~"nws",
-      str_detect(affiliation,"nih ")~"nih",
-      str_detect(affiliation,"cdc")~"cdc",
-      country == "usa" & affiliation=="nps"~"nps",
-      str_detect(affiliation,"nps center")~"navy",
-      str_detect(affiliation,"goddard")~"nasa",
-      str_detect(affiliation,"radiological and nuclear enabling technologies")~"dod",
-      str_detect(affiliation,"jpl ")~"nasa",
-      str_detect(affiliation,"surgeon general of the united states")~"hhs",
-      str_detect(affiliation,"congress of the united states")~"congress",
-      str_detect(affiliation,"defense health agency")~"dod",
-      .default = as.character(agency_short)
-    )
-    )
-  
-  
+  # 
+  # affils_fed_check<-affils_fed_check |> 
+  #   mutate(federal=case_when(
+  #     str_detect(affiliation,
+  #                "us information agency|
+  #                us environmental protections agency|
+  #                interagency collaborative for program improvement| #state,
+  #                interagency cooperation branch|#other,
+  #                us agency for internationl development|
+  #                national genomics center for wildlife and fish conservation|  #usfs,
+  #                national cancer institute|
+  #                usda|
+  #                usaf|
+  #                nih |
+  #                cdc|
+  #                nps center|
+  #                goddard|
+  #                jpl |
+  #                nws |
+  #                surgeon general of the united states|
+  #                congress of the united states|
+  #                defense health agency")~ TRUE,
+  #     .default = as.logical(federal)
+  #   )
+  #   ) |> 
+  #   mutate(federal=case_when(
+  #     country == "usa" & affiliation=="nps"~TRUE,
+  #     .default = as.logical(federal)
+  #   )
+  #   ) |> 
+    # mutate(agency_short=case_when(
+    #   str_detect(affiliation,"us information agency")~"other",
+    #   str_detect(affiliation,"us environmental protections agency")~"epa",
+    #   str_detect(affiliation,"interagency collaborative for program improvement")~"state", #state,
+    #   str_detect(affiliation,"interagency cooperation branch")~"other",#other,
+    #   str_detect(affiliation,"us agency for internationl development")~"usaid",
+    #   str_detect(affiliation,"national genomics center for wildlife and fish conservation")~"fws",  #
+    #   country == "usa" & str_detect(affiliation,"national cancer institute")~"nci",
+    #   # str_detect(affiliation,"usda")~"usda",
+    #   str_detect(affiliation,"nps center")~"navy",
+    #   str_detect(affiliation,"goddard")~"nasa",
+    #   str_detect(affiliation,"radiological and nuclear enabling technologies")~"dod",
+    #   str_detect(affiliation,"surgeon general of the united states")~"hhs",
+    #   str_detect(affiliation,"congress of the united states")~"congress",
+    #   str_detect(affiliation,"defense health agency")~"dod",
+    #   .default = as.character(agency_short)
+    # )
+    # )
+    # 
   affils_fed_check <- affils_fed_check %>%
     # mutate(agency=case_when(
     #   agency=="nphs" & federal==TRUE~"usphs",
@@ -2349,558 +2711,141 @@ affils_fed_check  |> filter(country=="usa")|> filter(federal==TRUE)|> filter(str
     #   .default = as.character(agency)
     # )
     # ) %>%
-    mutate(agency_primary = if_else(is.na(agency_primary),agency_short,agency_primary)) %>%
+    # mutate(agency_primary = if_else(is.na(agency_primary),agency_short,agency_primary)) %>%
     mutate(agency_primary = case_when(
+      
       agency_short == "blm" ~ "interior",
       agency_short == "usgs" ~ "interior",
       agency_short == "fws" ~ "interior",
       agency_short == "nps" ~ "interior",
       agency_short == "congress" ~ "other",
       agency_short == "nci" ~ "hhs",
-      agency_primary == "irs" ~ "treasury",
-      agency_primary == "usfs" ~ "usda",
-      agency_primary == "aphis" ~ "usda",
-      agency_primary == "ars" ~ "usda",
-      agency_primary == "eop" ~ "other",
-      agency_primary == "nasem" ~ "other",
-      agency_primary == "usphs" ~ "hhs",
-      agency_primary == "nih" ~ "hhs",
-      agency_primary == "cdc" ~ "hhs",
-      agency_primary == "fda" ~ "hhs",
-      agency_primary == "ahrq" ~ "hhs",
-      agency_primary == "nist" ~ "commerce",
-      agency_primary == "noaa" ~ "commerce",
-      agency_primary == "usaid" ~ "state",
-      agency_primary == "usaid funded" ~ "state",
-      agency_primary == "faa" ~ "dot",
-      agency_primary == "dea" ~ "doj",
-      agency_primary == "dha" ~ "dod",
-      agency_primary == "fema" ~ "dhs",
-      agency_primary == "usphs" ~ "hha",
-      agency_primary == "doj" ~ "doj",
-      agency_primary == "state" ~ "state",
-      agency_primary == "labor" ~ "labor",
-      agency_primary == "hud" ~ "hud",
-      agency_primary == "education" ~ "education",
-      agency_primary == "doe" ~ "doe",
-      agency_primary == "hhs" ~ "hhs",
-      agency_primary == "va" ~ "va",
-      agency_primary == "dod" ~ "dod",
-      agency_primary == "navy" ~ "dod",
-      agency_primary == "army" ~ "dod",
-      agency_primary == "usaf" ~ "dod",
-      agency_primary == "usmc" ~ "dod",
-      
-      agency_primary == "usda" ~ "usda",
-      agency_primary == "nasa" ~ "nasa",
-      agency_primary == "commerce" ~ "commerce",
-      agency_primary == "interior" ~ "interior",
-      agency_primary == "smithsonian" ~ "smithsonian",
-      agency_primary == "nsf" ~ "nsf",
-      agency_primary == "epa" ~ "epa",
-      .default = as.character(agency_primary)
+      agency_short == "irs" ~ "treasury",
+      agency_short == "usfs" ~ "usda",
+      agency_short == "aphis" ~ "usda",
+      agency_short == "ars" ~ "usda",
+      agency_short == "eop" ~ "other",
+      agency_short == "nasem" ~ "other",
+      agency_short == "usphs" ~ "hhs",
+      agency_short == "nih" ~ "hhs",
+      agency_short == "cdc" ~ "hhs",
+      agency_short == "fda" ~ "hhs",
+      agency_short == "ahrq" ~ "hhs",
+      agency_short == "nist" ~ "commerce",
+      agency_short == "noaa" ~ "commerce",
+      agency_short == "usaid" ~ "state",
+      agency_short == "usaid funded" ~ "state",
+      agency_short == "faa" ~ "dot",
+      agency_short == "dea" ~ "doj",
+      agency_short == "dha" ~ "dod",
+      agency_short == "fema" ~ "dhs",
+      agency_short == "usphs" ~ "hha",
+      agency_short == "doj" ~ "doj",
+      agency_short == "state" ~ "state",
+      agency_short == "labor" ~ "labor",
+      agency_short == "hud" ~ "hud",
+      agency_short == "education" ~ "education",
+      agency_short == "doe" ~ "doe",
+      agency_short == "hhs" ~ "hhs",
+      agency_short == "va" ~ "va",
+      agency_short == "dod" ~ "dod",
+      agency_short == "navy" ~ "dod",
+      agency_short == "army" ~ "dod",
+      agency_short == "usaf" ~ "dod",
+      agency_short == "usmc" ~ "dod",
+      agency_short == "usda" ~ "usda",
+      agency_short == "nasa" ~ "nasa",
+      agency_short == "commerce" ~ "commerce",
+      agency_short == "interior" ~ "interior",
+      agency_short == "smithsonian" ~ "smithsonian",
+      agency_short == "nsf" ~ "nsf",
+      agency_short == "epa" ~ "epa",
+      .default = as.character(agency_short)
     ))
-  
-  
+  affils_fed_check |> select(agency_short) |> distinct()
   affils_fed_check |> select(agency_primary) |> distinct()
   
   affils_fed_check |> filter(str_detect(affiliation,"nps")) |> select(affil_id)
-  affils_fed_check <- affils_fed_check %>% filter(!affil_id %in% nonfed_affils)
+  affils_fed_check |> filter(str_detect(affiliation,"nps")) |> select(affil_id,affiliation)
   
-  # affils_fed_check <- affils_fed_check %>%
-  #   mutate(
-  #     federal = case_when(
-  #       str_detect(affiliation, " llc") ~ FALSE,
-  #       str_ends(affiliation, " inc") ~ FALSE,
-  #       str_ends(affiliation, " ltd") ~ FALSE,
-  #       str_ends(affiliation, " , usa| , uk| , austria| , australia| , france| , germany| , mexico| , mexico city") ~ FALSE,
-  #       str_detect(affiliation, ", inc") ~ FALSE,
-  #       str_detect(affiliation, " corporation") ~ FALSE,
-  #       str_detect(affiliation, "california department") ~ FALSE,
-  #       str_detect(affiliation, "corteva agriscience") ~ FALSE,
-  #       str_detect(affiliation, "inova ") ~ FALSE,
-  #       TRUE ~ federal
-  #     )
-  #   )
-  # 
-  # 
+  affils_fed_check |> filter(str_detect(affiliation,"fws")) |> select(affil_id)
+  affils_fed_check |> filter(str_detect(affiliation,"fws")) |> select(affil_id,affiliation)
+  affils_fed_check <- affils_fed_check %>% filter(!affil_id %in% nonfed_affils)
   
   unique(affils_fed_check$agency_primary)
   affils_fed_check |> filter(is.na(agency_primary) & !is.na(agency_short))|> select(agency_primary,agency_short) |> distinct()
   affils_fed_ok|> filter(is.na(agency_primary) & !is.na(agency_short))|> select(affil_id,agency_primary,agency_short,affiliation) |> distinct()
   affils_fed_ok|> filter(is.na(agency_primary) )|> select(agency_primary,agency_short) |> distinct()
   
-  affils_df_corrected <- bind_rows(affils_fed_check, affils_fed_ok)
-  # 
-  # 
-  # # Final text changes
-  # affils_df_corrected <- affils_df_corrected %>%
-  # mutate(affiliation = gsub("vhagla", "vha greater los angeles", affiliation)) %>%  
-  #   mutate(affiliation = gsub("vha department of veteran affairs", "vha", affiliation)) %>%  
-  # mutate(affiliation = gsub("national oceanic and amp; atmospheric administration", "noaa", affiliation)) %>%
-  #   mutate(affiliation = gsub("national oceanic and atmospheric administration", "noaa", affiliation)) %>%
-  # mutate(affiliation = gsub("national atmospheric and oceanic administration", "noaa", affiliation)) %>%
-  #   mutate(affiliation = gsub("natural resources conservation service", "nrcs", affiliation)) %>%
-  #   mutate(affiliation = gsub("animal and plant health inspection service", "aphis", affiliation)) %>%
-  #   mutate(affiliation = gsub("usda agricultural research service", "ars", affiliation)) %>%
-  #   mutate(affiliation = gsub("national oceanic and atmospheric association", "noaa", affiliation)) %>%
-  #   mutate(affiliation = gsub("national oceanic atmospheric administration", "noaa", affiliation)) %>%
-  #   mutate(affiliation = gsub("national oceanic atmospheric admin", "noaa", affiliation)) %>%
-  #   mutate(affiliation = gsub("noaa's ", "noaa ", affiliation)) %>%
-  #   mutate(affiliation = gsub("us nws ", "noaa nws ", affiliation)) %>%
-  #   mutate(affiliation = gsub("center's", "centers", affiliation)) %>%
-  #   mutate(affiliation = gsub(" (cwc)", "", affiliation)) %>%
-  #   mutate(affiliation = gsub("noaanws", "noaa nws", affiliation)) %>%
-  #   mutate(affiliation = gsub("patant &", "patent and", affiliation)) %>%
-  #   mutate(affiliation = gsub("us bureau of the census", "us census bureau", affiliation)) %>%
-  #   mutate(affiliation = gsub("servicegeneva", "service geneva", affiliation)) %>%
-  #   mutate(affiliation = gsub("usda fs ", "us forest service ", affiliation)) %>%
-  #   mutate(affiliation = gsub("usfs", "us forest service", affiliation)) %>%
-  #   mutate(affiliation = gsub("usda forut service", "us forest service", affiliation)) %>%
-  #   mutate(affiliation = gsub("u s ", "us ", affiliation)) %>%
-  #   mutate(affiliation = gsub("united state ", "us ", affiliation)) %>%
-  #   mutate(affiliation = gsub("us epa", "epa", affiliation)) %>%
-  #   mutate(affiliation = gsub("us department of agriculture", "usda", affiliation)) %>%
-  #   mutate(affiliation = gsub("usaf", "air force", affiliation)) %>%
-  #   mutate(affiliation = gsub("afc(army futures command) ", "afc ", affiliation)) %>%
-  #   mutate(affiliation = gsub("us naval", "naval", affiliation)) %>%
-  #   mutate(affiliation = gsub("us navy", "navy", affiliation)) %>%
-  #   mutate(affiliation = gsub("us army's", "army", affiliation)) %>%
-  #   mutate(affiliation = gsub("us army", "army", affiliation)) %>%
-  #   mutate(affiliation = gsub("us military", "military", affiliation)) %>%
-  #   mutate(affiliation = gsub("us marine corps", "marine corps", affiliation)) %>%
-  #   mutate(affiliation = gsub("usmc ", "marine corps ", affiliation)) %>%
-  #   mutate(affiliation = gsub("department of energy's", "doe", affiliation)) %>%
-  #   mutate(affiliation = gsub("department of energy", "doe", affiliation)) %>%
-  #   mutate(affiliation = gsub("doewind", "doe wind", affiliation)) %>%
-  #   mutate(affiliation = gsub("veterans administration", "va", affiliation)) %>%
-  #   mutate(affiliation = gsub("veterans healthcare administration", "vha", affiliation)) %>%
-  #   mutate(affiliation = gsub("us veterans health administration", "vha", affiliation)) %>%
-  #   mutate(affiliation = gsub("veterans health administration", "vha", affiliation)) %>%
-  #   mutate(affiliation = gsub("usdi bureau of land management", "blm", affiliation)) %>%
-  #   mutate(affiliation = gsub("usdi fish and wildlife service", "us fish and wildlife service", affiliation)) %>%
-  #   mutate(affiliation = gsub("usdi fish and wildlife service", "us fish and wildlife service", affiliation)) %>%
-  #   mutate(affiliation = gsub("bureau of land management", "blm", affiliation)) %>%
-  #   mutate(affiliation = gsub("us bureau of land management", "blm", affiliation)) %>%
-  #   mutate(affiliation = gsub("us blm", "blm", affiliation)) %>%
-  #   mutate(affiliation = gsub("usdi blm", "blm", affiliation)) %>%
-  #   mutate(affiliation = gsub(" & ", " and ", affiliation)) %>%
-  #   mutate(affiliation = gsub("&", "and", affiliation)) %>%
-  #   mutate(affiliation = gsub("&", "and", affiliation)) %>%
-  #   mutate(affiliation = gsub("& amp; ", "and ", affiliation)) %>%
-  #   mutate(affiliation = gsub("agency for healthcare research and quality", "ahrq", affiliation)) %>%
-  #   mutate(affiliation = gsub("us air force", "air force", affiliation)) %>%
-  #   mutate(affiliation = gsub("doe's", "doe", affiliation)) %>%
-  #   mutate(affiliation = gsub("doe's ", "doe ", affiliation)) %>%
-  #   mutate(affiliation = gsub("nnss - ", "", affiliation)) %>%
-  #   mutate(affiliation = gsub("laboratory's", "laboratory", affiliation)) %>%
-  #   mutate(affiliation = gsub("ornl ", "oak ridge national laboratory ", affiliation)) %>%
-  #   mutate(affiliation = gsub("1242centers", "centers", affiliation)) %>%
-  #   mutate(affiliation = gsub("centers for disease control and prevention ", "cdc ", affiliation)) %>%
-  #   mutate(affiliation = gsub(" (rmrmc)", "", affiliation)) %>%
-  #   mutate(affiliation = gsub("usda-", "", affiliation)) %>%
-  #   mutate(affiliation = gsub("usda ", "", affiliation)) %>%
-  #   # mutate(affiliation = gsub("us forest service ", "usfs ", affiliation)) %>%
-  #   mutate(affiliation = gsub("us forest services", "usfs", affiliation)) %>%
-  #   mutate(affiliation = gsub("us forest service", "usfs", affiliation)) %>%
-  #   mutate(affiliation = gsub("agricultural research service", "ars", affiliation)) %>%
-  #   mutate(affiliation = gsub("national marine fisheries service", "nmfs", affiliation)) %>%
-  #   mutate(affiliation = gsub("centers for disease control (cdc)", "cdc", affiliation)) %>%
-  #   mutate(affiliation = gsub("centers for disease control and prevention-", "cdc", affiliation)) %>%
-  #   mutate(affiliation = gsub("centers for disease con trol and prevention", "cdc", affiliation)) %>%
-  #   mutate(affiliation = gsub("centers for disease control and prevention", "cdc", affiliation)) %>%
-  #   mutate(affiliation = gsub("food and drug administration", "fda", affiliation)) %>%
-  #   mutate(affiliation = gsub("national cancer institute", "nci", affiliation)) %>%
-  #   mutate(affiliation = gsub("national institutes of health", "nih", affiliation)) %>%
-  #   mutate(affiliation = gsub("veterans integrated service network", "visn", affiliation)) %>%
-  #   mutate(affiliation = gsub("veterans integrated services network", "visn", affiliation)) %>%
-  #   mutate(affiliation = gsub("va wisn", "visn", affiliation)) %>%
-  #   mutate(affiliation = gsub("veterans health affairs", "vha", affiliation)) %>%
-  #   mutate(affiliation = gsub("veterans affairs", "va", affiliation)) %>%
-  #   mutate(affiliation = gsub("army cdcc", "army ccdc", affiliation)) %>%
-  #   mutate(affiliation = gsub("cdcc army ", "army ccdc ", affiliation)) %>%
-  #   mutate(affiliation = gsub("cdcc", "ccdc", affiliation)) %>%
-  #   
-  #   
-  #   # mutate(affiliation = gsub("veterans health affairs", "vha", affiliation)) %>%
-  #   mutate(affiliation = gsub("us fish and wildlife service", "usfws", affiliation)) %>%
-  #   mutate(affiliation = gsub("us fish and wildlife ", "usfws", affiliation)) %>%
-  #   mutate(affiliation = gsub("national aeronautics and space administration", "nasa", affiliation)) %>%
-  #   mutate(affiliation = gsub("smithsonian institution ", "", affiliation)) %>%
-  #   mutate(affiliation = gsub("usda fs ", "usfs ", affiliation)) %>%
-  #   mutate(affiliation = gsub("centers for disease control (cdc) ", "cdc ", affiliation)) %>%
-  #   mutate(affiliation = gsub("aphis ws ", "aphis wildlife services ", affiliation)) %>%
-  #   
-  #   mutate(affiliation = gsub("veterans affair ","va ", affiliation)) %>%
-  #   mutate(affiliation = gsub("heath care","healthcare", affiliation)) %>%
-  #   mutate(affiliation = gsub("veterans affairs","va", affiliation)) %>%
-  #   mutate(affiliation = gsub("veteran affairs","va", affiliation)) %>%
-  #   mutate(affiliation = gsub("va affairs","va", affiliation)) %>%
-  #   mutate(affiliation = gsub("healthcare systems","healthcare system", affiliation)) %>%
-  #   # mutate(affiliation = gsub("usda aphis", "aphis", affiliation)) %>%
-  #   # mutate(affiliation = gsub("usda ars", "ars", affiliation)) %>%
-  #   mutate(affiliation = gsub("–"," ", affiliation)) %>%
-  #   mutate(affiliation = gsub("   "," ", affiliation)) %>%
-  #   mutate(affiliation = gsub("sfva","sf va", affiliation)) %>%
-  #   mutate(affiliation = gsub("serviceswashington","services washington", affiliation)) %>%
-  #   mutate(affiliation = gsub("surveillanceproject","surveillance project", affiliation)) %>% 
-  #   mutate(affiliation = gsub("researchlaboratory","research laboratory", affiliation)) %>% 
-  #   mutate(affiliation = gsub("usfs pnw ","usfs pacific northwest ", affiliation)) %>% 
-  #   mutate(affiliation = gsub("usfs psw ","usfs pacific southwest ", affiliation)) 
-  # 
-    
-#     
-#     affils_df_corrected <- affils_df_corrected %>%
-#     mutate(affiliation = case_when(
-#       affiliation=='usdoi blm' ~'blm',
-#       agency_primary=='commerce' & str_detect(affiliation,'national center for environmental prediction') ~'national centers for environmental prediction',
-#       agency_primary=='commerce' & str_detect(affiliation,'noaa alaska fisheries science center') ~'noaa nmfs alaska fisheries science center',
-#       agency_primary=='commerce' & str_detect(affiliation,'noaa atmospheric turbulence and diffusion division') ~'noaa arl atmospheric turbulence and diffusion division',
-#       agency_primary=='commerce' & str_detect(affiliation,'noaa hawaiian island humpback whale national marine sanctuary') ~'noaa hawaiian islands humpback whale national marine sanctuary',
-#       agency_primary=='commerce' & str_detect(affiliation,'noaa office of marine and aviation operations (omao)') ~'noaa office of marine and aviation operations',
-#       agency_primary=='commerce' & str_detect(affiliation,'noaa pacific islands fisheries center') ~'noaa pacific islands fisheries science center',
-#       agency_primary=='commerce' & affiliation=='national institute of standards' ~'national institute of standards and technology',
-#       agency_primary=='dod' & affiliation=='naval air warfare cent' ~'naval air warfare center',
-#       agency_primary=='dod' & str_detect(affiliation,'2d battalion') ~'2nd battalion',
-#       agency_primary=='dod' & str_detect(affiliation,'2d medical battalion') ~'2nd medical battalion',
-#       agency_primary=='dod' & str_detect(affiliation,'59 medical wing') ~'59th medical wing',
-#       agency_primary=='dod' & str_detect(affiliation,'air force center for sustainment of trauma and readiness skills') ~'air force center for sustainment of trauma and readiness skills',
-#       agency_primary=='dod' & str_detect(affiliation,'air force medical corp') ~'air force medical corps',
-#       agency_primary=='dod' & str_detect(affiliation,'air force research laboratory rw') ~'air force research laboratory',
-#       agency_primary=='dod' & str_detect(affiliation,'air force research laboratory') ~'air force research laboratory rqrs',
-#       agency_primary=='dod' & str_detect(affiliation,'air force reserve') ~'air force reserves',
-#       agency_primary=='dod' & str_detect(affiliation,'air forcer') ~'air force',
-#       agency_primary=='dod' & str_detect(affiliation,'army combat capabilities development com') ~'army combat capabilities development command',
-#       agency_primary=='dod' & str_detect(affiliation,'army combat capabilities development command armament center') ~'army combat capabilities development command armaments center',
-#       agency_primary=='dod' & str_detect(affiliation,'army combat capabilities development command aviation and missle center') ~'army combat capabilities development command aviation and missile center',
-#       agency_primary=='dod' & str_detect(affiliation,'army combat capabilities development command soldier center sttc') ~'army combat capabilities development command soldier center',
-#       agency_primary=='dod' & str_detect(affiliation,'army corps of engrs') ~'army corps of engineers',
-#       agency_primary=='dod' & str_detect(affiliation,'army institute of surgical reseach') ~'army institute of surgical research',
-#       agency_primary=='dod' & str_detect(affiliation,'army medical research directorate africa') ~'army medical research directorate africa kenya',
-#       agency_primary=='dod' & str_detect(affiliation,'army medical research institute for chemical defense') ~'army medical research institute of chemical defense',
-#       agency_primary=='dod' & str_detect(affiliation,'army medical research institute for infectious disease') ~'army medical research institute of infectious diseases',
-#       agency_primary=='dod' & str_detect(affiliation,'army research institute for environmental medicine') ~'army research institute of environmental medicine',
-#       agency_primary=='dod' & str_detect(affiliation,'brooke army medical centre') ~'brooke army medical center',
-#       agency_primary=='dod' & str_detect(affiliation,'ccdc army research laboratory') ~'army cdcc research laboratory',
-#       agency_primary=='dod' & str_detect(affiliation,'col (r) army') ~'colonel (r) army',
-#       agency_primary=='dod' & str_detect(affiliation,'department of army') ~'department of the army',
-#       agency_primary=='dod' & str_detect(affiliation,'department of defense hpc modernization program gdit') ~'department of defense hpc modernization program',
-#       agency_primary=='dod' & str_detect(affiliation,'devcom army research laboratory') ~'army devcom research laboratory',
-#       agency_primary=='dod' & str_detect(affiliation,'elgin air force base') ~'eglin air force base',
-#       agency_primary=='dod' & str_detect(affiliation,'evan army community hospital') ~'evans army community hospital',
-#       agency_primary=='dod' & str_detect(affiliation,'evan army community hospital') ~'evans army community hospital',
-#       agency_primary=='dod' & str_detect(affiliation,"evan's army community hospital") ~'evans army community hospital',
-#       agency_primary=='dod' & str_detect(affiliation,"evan's army community hospital") ~'evans army community hospital',
-#       agency_primary=='dod' & str_detect(affiliation,'marine forces special operations command') ~'marine corps special operations command',
-#       agency_primary=='dod' & str_detect(affiliation,'naval hospital in okinawa') ~'naval hospital okinawa',
-#       agency_primary=='dod' & str_detect(affiliation,'naval medical research unit no 2') ~'naval medical research unit 2',
-#       agency_primary=='dod' & str_detect(affiliation,'naval medical research unit two') ~'naval medical research unit 2',
-#       agency_primary=='dod' & str_detect(affiliation,'naval reearch laboratory') ~'naval research laboratory',
-#       agency_primary=='dod' & str_detect(affiliation,'naval reearch laboratory') ~'naval research laboratory',
-#       agency_primary=='dod' & str_detect(affiliation,'naval researchlaboratory') ~'naval  research laboratory',
-#       agency_primary=='dod' & str_detect(affiliation,'naval researchlaboratory') ~'naval research laboratory',
-#       agency_primary=='dod' & str_detect(affiliation,'naval special warfare') ~'naval special warfare center',
-#       agency_primary=='dod' & str_detect(affiliation,'office of the air force surgeon general') ~'air force office of the surgeon general',
-#       agency_primary=='dod' & str_detect(affiliation,'office of the army surgeon general') ~'army office of the surgeon general',
-#       agency_primary=='dod' & str_detect(affiliation,'office of the assistant secretary of defense health affairs') ~'office of the assistant secretary of defense for health affairs',
-#       agency_primary=='dod' & str_detect(affiliation,'walter reed army institute of research') ~'walter reed army institute of research west',
-#       agency_primary=='dod' & str_detect(affiliation,'walter reed national military medical centre') ~'walter reed national military medical center',
-#       agency_primary=='doe' & str_detect(affiliation,'pacific northwes national laboratory') ~'pacific northwest national laboratory',
-#       agency_primary=='epa' & str_detect(affiliation,'epa region i') ~'epa region 1',
-#       
-#       agency_primary=='federal reserve system' & affiliation=='federal reserve bank of st' ~'federal reserve bank of st louis',
-#       agency_primary=='hhs' & affiliation=='cdc covid 19 response' ~'cdc covid 19 response team',
-#       agency_primary=='hhs' & affiliation=='national institute for allergy and infectious disease' ~'national institute of allergy and infectious diseases',
-#       agency_primary=='hhs' & affiliation=='national institute of neurological disorders and stroke nih' ~'national institute of neurological disorders and stroke',
-#       agency_primary=='hhs' & affiliation=='national institute of neurological disorders' ~'national institute of neurological disorders and stroke',
-#       agency_primary=='hhs' & affiliation=='national toxicology program' ~'national toxicology program laboratory',
-#       
-#       
-#       agency_primary=='hhs' & str_detect(affiliation,'center for medicare and medicaid services') ~'centers for medicare and medicaid services',
-#       agency_primary=='hhs' & str_detect(affiliation,'international institute of professional education and research iiper') ~'international institute of professional education and research',
-#       agency_primary=='hhs' & str_detect(affiliation,'national center for advancing translational science') ~'national center for advancing translational sciences',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute for allergy and infectious diseases') ~'national institute of allergy and infectious diseases',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute for allergy and infectious diseases') ~'national institutes of allergy and infectious diseases',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute for diabetes digestive and kidney diseases') ~'national institute of diabetes and digestive and kidney diseases',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of aging') ~'national institute on aging',
-#       
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of allergy and infectious disease') ~'national institute of allergy and infectious diseases',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of allergy and infectious disease') ~'national institutes of allergy and infectious diseases',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of child health') ~'national institute for childrens health quality',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of environmental health science') ~'national institute of environmental health sciences',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of environmental health science') ~'national institute of environmental health sciences',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of environmental health sciences research triangle park') ~'national institute of environmental health sciences research triangle',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of environmental health sciences research triangle') ~'national institute of environmental health sciences',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of environmental health sciences') ~'national institute of mental health and neurosciences',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of heath') ~'nih',
-#       
-#       
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of mental health and neurosciences') ~'national institute of mental health',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of minority health and health disparities') ~'national institute on minority health and health disparities',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of neurolgogical disorders and stroke') ~'national institute of neurological disorders and stroke',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of neurological disorders and stroke nih') ~'national institute of neurolgogical disorders and stroke',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of neurological disorders and stroke nih') ~'national institute of neurological disorders and stroke',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute of nursing research') ~'national institutes of nursing research',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute on deafness and other communication disorders') ~'national institute on deafness and other communications disorders',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institute on drug abuse irp') ~'national institute on drug abuse',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institutes of allergy and infectious diseases') ~'national institute of allergy and infectious diseases',
-#       agency_primary=='hhs' & str_detect(affiliation,'national institutes of general medical sciences') ~'national institute of general medical sciences',
-#       agency_primary=='hhs' & str_detect(affiliation,'nci community oncology program') ~'nci community oncology research program',
-#       agency_primary=='hhs' & str_detect(affiliation,'nih clinical center us') ~'nih clinical center',
-#       agency_primary=='hhs' & str_detect(affiliation,'nih ipr') ~'nih irp',
-#       
-#       
-#       agency_primary=='interior' & str_detect(affiliation,'national park services') ~'national park service',
-#       agency_primary=='interior' & str_detect(affiliation,'national park services') ~'national park service',
-#       agency_primary=='interior' & str_detect(affiliation,'usgs western geographic science') ~'usgs western geographic science center',
-#       agency_primary=='nasa' & str_detect(affiliation,'nasa antes research center') ~'nasa ames research center',
-#       agency_primary=='nasa' & str_detect(affiliation,'nasa goddard space flight center') ~'nasa goddard spaceflight center',
-#       agency_primary=='nsf' & str_detect(affiliation,'nsf oir lab') ~'nsf noir lab',
-#       agency_primary=='smithsonian' & str_detect(affiliation,'smithsonian institute') ~'smithsonian institution',
-#       agency_primary=='smithsonian' & str_detect(affiliation,"smithsonian institution's") ~'smithsonian institution',
-# agency_primary=='smithsonian' & str_detect(affiliation,'smithsonian marine state') ~'smithsonian marine station',
-# agency_primary=='state' & str_detect(affiliation,'bureau of humanitarian assistance') ~'bureau for humanitarian assistance',
-# agency_primary=='state' & str_detect(affiliation,'office of the us global aids coordinator') ~'office of the global aids coordinator',
-# agency_primary=='state' & str_detect(affiliation,"us president's malaria initiative impact malaria") ~'us presidents malaria initiative impact malaria project',
-# agency_primary=='state' & str_detect(affiliation,'usaid infectious disease detection and surveillanceprogram') ~'usaid infectious disease detection and surveillance project',
-# agency_primary=='state' & str_detect(affiliation,'usaid infectious disease detection and surveillanceproject') ~'usaid infectious disease detection and surveillance project',
-# agency_primary=='usda' & str_detect(affiliation,'ars soil and water conservation research') ~'ars soil and water conservation research unit',
-# agency_primary=='usda' & str_detect(affiliation,'national agricultural statistical service') ~'national agricultural statistics service',
-# agency_primary=='usda' &affiliation=='ars southeast watershed research' ~'ars southeast watershed research laboratory',
-# agency_primary=='va' & affiliation=='va central ohio healthcare' ~'va central ohio healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'butler va healthcare system') ~'va butler healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'capitol va healthcare network') ~'va capitol healthcare network',
-# agency_primary=='va' & str_detect(affiliation,'caribbean va healthcare system') ~'va caribbean healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'durham va health system') ~'durham va healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'eastern colorado va healthcare system') ~'va eastern colorado healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'eastern colorado va healthcare system') ~'vha eastern colorado healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'eastern kansas va healthcare service') ~'eastern kansas va healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'eastern oklahoma va healthcare system (eovahcs)') ~'eastern oklahoma va healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'edward hines jr va hospital') ~'edward hines va hospital',
-# agency_primary=='va' & str_detect(affiliation,'finger lakes va healthcare system') ~'va finger lakes healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'loma linda va healthcare system') ~'va loma linda healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'long beach va health system') ~'long beach va healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'new england va healthcare system') ~'va new england healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'new york harbour va healthcare system') ~'va new york harbor healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'north florida south georgia va health system') ~'north florida south georgia va healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'north florida south georgia va healthcare system') ~'north florida south georgia veterans health system',
-# agency_primary=='va' & str_detect(affiliation,'north texas va healthcare system') ~'va north texas healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'northeast ohio va healthcare system') ~'va northeast ohio healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'pacific islands va healthcare system') ~'va pacific islands healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'palo alto healthcare system') ~'palo alto va healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'palo alto va health system') ~'palo alto va healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'portland va healthcare system') ~'va portland healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'puget sound va healthcare system') ~'va puget sound healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'salt lake city va healthcare system') ~'va salt lake city healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'san francisco va healthcare system') ~'va san francisco healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'southern nevada va health system') ~'va southern nevada health system',
-# agency_primary=='va' & str_detect(affiliation,'st louis va healthcare system') ~'va st louis healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'tennessee valley va healthcare system') ~'vha tennessee valley healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'va cheyenne healthcare') ~'va cheyenne healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'va eastern colorado healthcare system') ~'vha eastern colorado healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'va greater los angeles healthcare system') ~'vha greater los angeles healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'va health service research and development') ~'va health services research and development',
-# agency_primary=='va' & str_detect(affiliation,'va health services research and development') ~'va health services research and development service',
-# agency_primary=='va' & str_detect(affiliation,'va healthcare system') ~'vha healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'va hospital') ~'vas hospital',
-# agency_primary=='va' & str_detect(affiliation,'va national center for patient safety') ~'vha national center for patient safety',
-# agency_primary=='va' & str_detect(affiliation,'va national infectious diseases service (nids)') ~'vha national infectious diseases service',
-# agency_primary=='va' & str_detect(affiliation,'va national oncology program office') ~'va national onoclogy program',
-# agency_primary=='va' & str_detect(affiliation,'va north texas healthcare services') ~'va north texas healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'va of pittsburgh healthcare system') ~'vha pittsburgh healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'va office of mental health and suicide prevention') ~'vha office of mental health and suicide prevention',
-# agency_primary=='va' & str_detect(affiliation,'va office of public health') ~'vha office of public health',
-# agency_primary=='va' & str_detect(affiliation,'va pharmacy benefits management') ~'vha pharmacy benefits management',
-# agency_primary=='va' & str_detect(affiliation,'va quality scholar program') ~'va quality scholars program',
-# agency_primary=='va' & str_detect(affiliation,'va tennessee valley health system') ~'vha tennessee valley healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'va tennessee valley healthcare services') ~'vha tennessee valley healthcare system',
-# agency_primary=='va' & str_detect(affiliation,'veterans rural health resource center iowa city') ~'veterans rural health resource center portland',
-# agency_primary=='va' & str_detect(affiliation,'veterans rural health resource center salt lake city') ~'veterans rural health resource center slc',
-# agency_primary=='va' & str_detect(affiliation,'vha national center for organization development') ~'vha national center for organizational development',
-# agency_primary=='va' & str_detect(affiliation,'vha office of integrated veteran care') ~'vha office of integrated veterans care',
-# 
-# 
-# 
-# 
-# agency_primary=='commerce' & affiliation=='great lakes environmental research laboratory' ~'noaa great lakes environmental research laboratory',
-# agency_primary=='commerce' & affiliation=='national centers for coastal ocean science' ~'noaa national centers for coastal ocean science',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa center for satellite applications and research') ~'noaa nesdis center for satellite applications and research',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa channel islands national marine sanctuary') ~'channel islands national marine sanctuary',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa colorado basin river forecast center') ~'noaa nws colorado basin river forecast center',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa fisheries servicenortheast fisheries science center') ~'noaa fisheries northeast fisheries science center',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa hawaiian islands humpback whale national marine sanctuary') ~'hawaiian islands humpback whale national marine sanctuary',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa monterey bay national marine sanctuary') ~'monterey bay national marine sanctuary',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa national centers for environmental information') ~'noaa nesdis national centers for environmental information',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa ncep climate prediction center') ~'noaa nws ncep climate prediction center',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa nmfs northeast fisheries science center') ~'noaa northeast fisheries science center',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa nws climate prediction center') ~'noaa ncep climate prediction center',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa nws climate prediction center') ~'noaa ncep climate prediction center',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa office of marine and aviation operations (omao)') ~'noaa office of marine and aviation operations',
-# agency_primary=='commerce' & (str_detect(affiliation,'noaa') & str_detect(affiliation,'climate prediction') & str_detect(affiliation,'center'))  ~'noaa ncep climate prediction center',
-# agency_primary=='dod' & affiliation=='bureau of medicine and surgery' ~'navy bureau of medicine and surgery',
-# agency_primary=='dod' & affiliation=='ccdc ground vehicle systems center' ~'army ccdc ground vehicle systems center',
-# agency_primary=='dod' & affiliation=='center for initial military training' ~'army center for initial military training',
-# agency_primary=='dod' & affiliation=='cold regions research and engineering laboratory' ~'army cold regions research and engineering laboratory',
-# agency_primary=='dod' & affiliation=='combat capabilities development command army research laboratory' ~'army ccdc research laboratory',
-# agency_primary=='dod' & affiliation=='command and general staff college' ~'army command and general staff college',
-# agency_primary=='dod' & affiliation=='darnall army medical center' ~'cr darnell army medical center',
-# agency_primary=='dod' & affiliation=='medical research and development command' ~'army medical research and development command',
-# agency_primary=='dod' & affiliation=='research development and engineering command' ~'army research development and engineering command',
-# agency_primary=='dod' & affiliation=='us combat capabilities development command army research laboratory' ~'army ccdc research laboratory',
-# agency_primary=='dod' & str_detect(affiliation,'101 st airborne division (air assault)') ~'101st airborne division (air assault)',
-# 
-# 
-# 
-# agency_primary=='dod' & str_detect(affiliation,'air force center for sustainment of trauma readiness skills') ~'air force center for sustainment of trauma and readiness skills',
-# agency_primary=='dod' & str_detect(affiliation,'air force research laboratory rqrs') ~'air force research laboratory',
-# agency_primary=='dod' & str_detect(affiliation,'army ccdc chemical biological center') ~'army devcom chemical biological center',
-# agency_primary=='dod' & str_detect(affiliation,'army cdcc research laboratory') ~'army ccdc research laboratory',
-# agency_primary=='dod' & str_detect(affiliation,'army corps engineer research and development center') ~'army engineer research and development center',
-# agency_primary=='dod' & str_detect(affiliation,'army corps engineer research and development center') ~'army engineer research and development center',
-# agency_primary=='dod' & str_detect(affiliation,'army corps of engineer research and development center') ~'army engineer research and development center',
-# agency_primary=='dod' & str_detect(affiliation,'army engineering research and development center') ~'army engineer research and development center',
-# agency_primary=='dod' & str_detect(affiliation,'army research institute of infectious diseases') ~'army medical research institute of infectious diseases',
-# agency_primary=='dod' & str_detect(affiliation,'brian allgood army community hospital') ~'brian d allgood army community hospital',
-# agency_primary=='dod' & str_detect(affiliation,'carl r darnall army medical center') ~'cr darnall army medical center',
-# agency_primary=='dod' & str_detect(affiliation,'ccdc aviation and missile center') ~'army ccdc aviation and missile center',
-# agency_primary=='dod' & str_detect(affiliation,'dod combat casualty care research program') ~'combat casualty care research program',
-# agency_primary=='dod' & str_detect(affiliation,'office of the assistant secretary of defense for research and engineering') ~'office of the under secretary of defense for research and engineering',
-# agency_primary=='dod' & str_detect(affiliation,'special operations command') ~'us special operations command',
-# agency_primary=='dod' & str_detect(affiliation,'uniform services university of the health sciences') ~'uniformed services university of the health sciences',
-# agency_primary=='dod' & str_detect(affiliation,'uniformed services university of the health sciences bethesda') ~'uniformed services university of the health sciences',
-# agency_primary=='dod' & str_detect(affiliation,'us combat casualty care research program') ~'combat casualty care research program',
-# agency_primary=='dod' & str_detect(affiliation,'us combat casualty care research program') ~'combat casualty care research program',
-# agency_primary=='dod' & str_detect(affiliation,'us special operations command') ~'army special operations command',
-# agency_primary=='dod' & str_detect(affiliation,'walter army institute of research') ~'walter reed institute of research',
-# agency_primary=='dod' & str_detect(affiliation,'us office of naval research') ~'office of naval research',
-# agency_primary=='doe' & str_detect(affiliation,'doe center for bioenergy and bioproducts innovation') ~'doe center for advanced bioenergy and bioproducts innovation',
-# agency_primary=='doe' & str_detect(affiliation,'us national laboratory') ~'national laboratory',
-# agency_primary=='epa' & str_detect(affiliation,'epa national health and environmental effects research laboratory') ~'national health and environmental effects research laboratory',
-# agency_primary=='epa' & str_detect(affiliation,'epa office of air quality planning and standards') ~'office of air quality planning and standards',
-# agency_primary=='epa' & str_detect(affiliation,'epa office of research and development') ~'office of research and development',
-# agency_primary=='federal reserve system' & str_detect(affiliation,'federal reserve bak of san francisco') ~'federal reserve bank of san francisco',
-# agency_primary=='federal reserve system' & str_detect(affiliation,'federal reserve board of minneapolis') ~'federal reserve bank of minneapolis',
-# agency_primary=='hhs' & str_detect(affiliation,'cdc monkeypox emergency response team') ~'cdc mpox emergency response team',
-# agency_primary=='hhs' & str_detect(affiliation,'fda center for biologics evaluation and research') ~'center for biologics evaluation and research',
-# agency_primary=='hhs' & str_detect(affiliation,'frederick national library for cancer research') ~'fredrick national laboratory for cancer research',
-# agency_primary=='hhs' & str_detect(affiliation,'national institute for diabetes and digestive and kidney diseases') ~'national institute of diabetes digestive and kidney diseases',
-# agency_primary=='hhs' & str_detect(affiliation,"nih office of research on women's health") ~'office of research on womens health',
-# agency_primary=='hhs' & str_detect(affiliation,'nih office of research services') ~'office of research services',
-# agency_primary=='hhs' & affiliation=="office of research on women's health" ~'office of research on womens health',
-# agency_primary=='hhs' & str_detect(affiliation,'us public health service') ~'public health service',
-# agency_primary=='nasa' & str_detect(affiliation,'nasa center for chemical evolution') ~'nsf nasa center for chemical evolution',
-# agency_primary=='nasa' & str_detect(affiliation,'nasa goddard sellers exoplanet environments collaboration') ~'nasa gsfc sellers exoplanet environments collaboration',
-# agency_primary=='other' & str_detect(affiliation,'us consumer product safety commission') ~'consumer product safety commission',
-# agency_primary=='other' & str_detect(affiliation,'us general services administration') ~'general services administration',
-# agency_primary=='other' & str_detect(affiliation,'us government accountability office') ~'government accountability office',
-# agency_primary=='other' & str_detect(affiliation,'us national security council') ~'national security council',
-# agency_primary=='other' & str_detect(affiliation,'us nuclear regulatory commission') ~'nuclear regulatory commision',
-# agency_primary=='other' & str_detect(affiliation,'us securities and exchange commission') ~'securities and exchange commission',
-# agency_primary=='state' & str_detect(affiliation,'usaid bureau for humanitarian assistance') ~'bureau for humanitarian assistance',
-# agency_primary=='usda' & affiliation=='ars national soil erosion research laboratory' ~'ars national soil erosion research laboratory',
-# agency_primary=='usda' & affiliation=='national laboratory for agriculture and the environment' ~'ars national laboratory for agriculture and the environment',
-# agency_primary=='usda' & str_detect(affiliation,'ars national center for cool and cold water aquaculture') ~'national center for cool and coldwater aquaculture',
-# agency_primary=='usda' & str_detect(affiliation,'ars national center for genetic resources preservation') ~'ars national laboratory for genetic resources preservation',
-# agency_primary=='usda' & str_detect(affiliation,'ars rocky mountain research station') ~'usfs rocky mountain research station',
-# agency_primary=='usda' & str_detect(affiliation,'ars sea sugarcane field station') ~'ars sugarcane field station',
-# agency_primary=='usda' & str_detect(affiliation,'us forest products laboratory') ~'forest products laboratory',
-# agency_primary=='usda' & str_detect(affiliation,'usfs international institute of tropical forestry') ~'international institute of tropical forestry',
-# agency_primary=='usda' & str_detect(affiliation,'ws national wildlife research center predator research facility') ~'national wildlife research center predator research facility',
-# agency_primary=='va' & str_detect(affiliation,'va center of innovation for complex chronic healthcare') ~'center of innovation for complex chronic healthcare',
-# agency_primary=='va' & str_detect(affiliation,'va elizabeth dole center of excellence for veteran and caregiver research') ~'elizabeth dole center of excellence for veteran and caregiver research',
-# agency_primary=='va' & str_detect(affiliation,'va hsrandd center for health information and communication') ~'hsr center for health information and communication',
-# agency_primary=='va' & str_detect(affiliation,'va national center for ptsd') ~'national center for ptsd',
-# 
-# agency_primary=='commerce' & str_detect(affiliation,'national oceanic and amp; atmospheric administration swfsc') ~'noaa southwest fisheries science center',
-# agency_primary=='commerce' & str_detect(affiliation,'noaa swfsc') ~'noaa southwest fisheries science center',
-# agency_primary=='commerce' & affiliation=='national oceanic and atmospheric adimnistration' ~'noaa',
-# agency_primary=='hhs' & str_detect(affiliation,'fda center for biologics evaluation and research') ~'center for biologics evaluation and research',
-#     
-#       affiliation == "us forest service" ~ "usfs",
-#       affiliation == "us centers for disease control" ~ "cdc",
-#       affiliation == "national aeronautics and space administration" ~ "nasa",
-#       affiliation == "northern region us forest service" ~ "usfs northern region",
-#       affiliation == "usda ars" ~ "ars",
-#       affiliation == "usda–aphis" ~ "usda",
-#       
-#       affiliation == "usaf" ~ "air force",
-#       affiliation == "usn" ~ "navy",
-#       affiliation == "us navy" ~ "navy",
-#       affiliation == "usmc" ~ "usmc",
-#       affiliation == "usna" ~ "naval academy",
-#       affiliation == "noaa national centers for environmental informationcenter for weather and climate(cwc)" ~ "national centers for environmental information",
-#       affiliation == "noaa ncei" ~ "noaa national centers for environmental information",
-#       affiliation == "nws" ~ "noaa nws",
-#       affiliation == "us noaa nws" ~ "noaa nws",
-#       affiliation == "us patent patent and trademark office" ~ "us patent and trademark office",
-#       affiliation == "army combat capabilities development command aviation" ~ "army combat capabilities development command aviation and missle center",
-#       affiliation == "army corps" ~ "army corps of engineers",
-#       affiliation == "army corp of engineers" ~ "army corps of engineers",
-#       affiliation == "army corps engineer research and development center (erdc" ~ "army corps engineer research and development center",
-#       affiliation == "army corpsarmy corps of engineering" ~ "army corps of engineers",
-#       affiliation == "army medical research directorate africa kenya (usamrd a k" ~ "army medical research directorate africa kenya",
-#       affiliation == "army research inst" ~ "army research institute",
-#       affiliation == "army research inst of" ~ "army research institute",
-#       affiliation == "lawrence bekeley national laboratory" ~ "lawrence berkeley national laboratory",
-#       affiliation == "lawrence berkekely national laboratory" ~ "lawrence berkeley national laboratory",
-#       affiliation == "national research laboratory of berkeley" ~ "lawrence berkeley national laboratory",
-#       affiliation == "oak ridge" ~ "oak ridge national laboratory",
-#       affiliation == "oak ridge lab" ~ "oak ridge national laboratory",
-#       affiliation == "centers for disease control and prevention" ~ "cdc",
-#       affiliation == "federal bureau of investigation" ~ "fbi",
-#       affiliation == "national center for post traumatic stress disorder" ~ "national center for ptsd",
-#       affiliation == "bureau land management" ~ "blm",
-#       affiliation == "enivronmental protection agency" ~ "epa",
-#       affiliation == "national science foundation" ~ "nsf",
-#       .default = as.character(affiliation)
-#     )
-# )
-# 
-#     
-    
-    affils_df_corrected <- affils_df_corrected %>%
-      
-      mutate(agency_short = case_when(
-        affil_id==123432690~ "nist",
-        affil_id==115188525~ "usgs",
-        affil_id==134553408~ "nps",
-        
-        str_detect(affiliation, "nws ") ~ "noaa",
-        str_detect(affiliation, "noaa nws") ~ "noaa",
-        str_detect(affiliation, "national estuarine research") ~ "noaa",
-        str_detect(affiliation, "blm ") ~ "blm",
-        str_detect(affiliation, "national historic trail") & country=="usa"~ "nps",
-        agency_primary == "interior" & str_detect(affiliation, "blm") ~ "blm",
-        agency_primary == "interior" & str_detect(affiliation, " national park") ~ "nps",
-        agency_primary == "interior" & str_detect(affiliation, "national historic site") ~ "nps",
-        
-        agency_primary == "interior" & str_detect(affiliation, "national lakeshore") ~ "nps",
-        agency_primary == "interior" & str_detect(affiliation, "national seashore") ~ "nps",
-        # agency_primary == "interior" & str_detect(affiliation, "national park service") ~ "nps",
-        # agency_primary == "interior" & str_detect(affiliation, "national parks of eastern north carolina") ~ "nps",
-        # affil_id == 112622437 ~ "fws",
-        # affil_id == 134557173 ~ "fws",
-        
-        agency_primary == "interior" & str_detect(affiliation, "national fish hatchery") ~ "fws",
-        agency_primary == "interior" & str_detect(affiliation, "usfws") ~ "fws",
-        agency_primary == "interior" & str_detect(affiliation, "fish and wildlife office") ~ "fws",
-        agency_primary == "interior" & str_detect(affiliation, "fish and wildlife conservation office") ~ "fws",
-        
   
-        agency_primary == "interior" & str_detect(affiliation, "national widlife refuge") ~ "fws",
-        agency_primary == "interior" & str_detect(affiliation, "national widlife") & str_detect(affiliation, "refuge")~ "fws",
-        agency_primary == "interior" & str_detect(affiliation, "cooperative fish and wildlife") ~ "usgs",
-        agency_primary == "interior" & str_detect(affiliation, "usgs") ~ "usgs",
-        agency_primary == "usda" & str_detect(affiliation, " national forest") ~ "usfs", 
-        agency_primary == "usda" & str_detect(affiliation, "usfs") ~ "usfs", 
-        agency_primary == "usda" & str_detect(affiliation, "nrcs") ~ "nrcs", 
-        agency_primary == "usda" & str_detect(affiliation, "ars ") ~ "ars", 
-        agency_primary == "usda" & str_detect(affiliation, " ars") ~ "ars", 
-        .default = as.character(agency_short)
-      ))
+  
+  
+  ##########################################################################################
+  # check
+  affils_fed_check |> 
+    filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> 
+    select(affiliation,agency_primary,agency_short,federal) |>
+    distinct()
+  ##########################################################################################
+  
+  
+  affils_df_corrected <- bind_rows(affils_fed_check, affils_fed_ok)
+  
+  affils_fed_ok |> 
+    filter(str_detect(affiliation, "university")) |> 
+    select(affiliation,agency_primary,agency_short,federal) |>
+    distinct() |> 
+    filter(federal==TRUE)
+    # 
+    # affils_df_corrected <- affils_df_corrected %>%
+    #   
+    #   mutate(agency_short = case_when(
+    #     affil_id==123432690~ "nist",
+    #     affil_id==115188525~ "usgs",
+    #     affil_id==134553408~ "nps",
+    #     
+    #     str_detect(affiliation, "nws ") ~ "noaa",
+    #     str_detect(affiliation, "noaa nws") ~ "noaa",
+    #     str_detect(affiliation, "national estuarine research") ~ "noaa",
+    #     str_detect(affiliation, "blm ") ~ "blm",
+    #     str_detect(affiliation, "national historic trail") & country=="usa"~ "nps",
+    #     agency_primary == "interior" & str_detect(affiliation, "blm") ~ "blm",
+    #     agency_primary == "interior" & str_detect(affiliation, " national park") ~ "nps",
+    #     agency_primary == "interior" & str_detect(affiliation, "national historic site") ~ "nps",
+    #     
+    #     agency_primary == "interior" & str_detect(affiliation, "national lakeshore") ~ "nps",
+    #     agency_primary == "interior" & str_detect(affiliation, "national seashore") ~ "nps",
+    #     # agency_primary == "interior" & str_detect(affiliation, "national park service") ~ "nps",
+    #     # agency_primary == "interior" & str_detect(affiliation, "national parks of eastern north carolina") ~ "nps",
+    #     # affil_id == 112622437 ~ "fws",
+    #     # affil_id == 134557173 ~ "fws",
+    #     
+    #     agency_primary == "interior" & str_detect(affiliation, "national fish hatchery") ~ "fws",
+    #     agency_primary == "interior" & str_detect(affiliation, "usfws") ~ "fws",
+    #     agency_primary == "interior" & str_detect(affiliation, "fish and wildlife office") ~ "fws",
+    #     agency_primary == "interior" & str_detect(affiliation, "fish and wildlife conservation office") ~ "fws",
+    #     
+    #     
+    #     agency_primary == "interior" & str_detect(affiliation, "national widlife refuge") ~ "fws",
+    #     agency_primary == "interior" & str_detect(affiliation, "national widlife") & str_detect(affiliation, "refuge")~ "fws",
+    #     agency_primary == "interior" & str_detect(affiliation, "cooperative fish and wildlife") ~ "usgs",
+    #     agency_primary == "interior" & str_detect(affiliation, "usgs") ~ "usgs",
+    #     agency_primary == "usda" & str_detect(affiliation, " national forest") ~ "usfs", 
+    #     agency_primary == "usda" & str_detect(affiliation, "usfs") ~ "usfs", 
+    #     agency_primary == "usda" & str_detect(affiliation, "nrcs") ~ "nrcs", 
+    #     agency_primary == "usda" & str_detect(affiliation, "ars ") ~ "ars", 
+    #     agency_primary == "usda" & str_detect(affiliation, " ars") ~ "ars", 
+    #     .default = as.character(agency_short)
+    #   ))
     
     
-    
+    ##########################################################################################
+    # check
+    affils_df_corrected |> 
+      filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> 
+      select(affiliation,agency_primary,agency_short,federal) |>
+      distinct()
+    ##########################################################################################
   affils_df_corrected <- affils_df_corrected %>%
     mutate(agency_primary = case_when(
       federal == TRUE & !(agency_primary %in% c(
@@ -2912,84 +2857,89 @@ affils_fed_check  |> filter(country=="usa")|> filter(federal==TRUE)|> filter(str
       .default = agency_primary
     ))
 
-
+    
+  
+  # 
+  # affils_df_corrected <- affils_df_corrected |> 
+  #   mutate(agency_primary = case_when(
+  #     agency_short == "blm" ~ "interior",
+  #     agency_short == "usgs" ~ "interior",
+  #     agency_short == "fws" ~ "interior",
+  #     agency_short == "nps" ~ "interior",
+  #     agency_short == "congress" ~ "other",
+  #     agency_short == "nci" ~ "hhs",
+  #     agency_primary == "irs" ~ "treasury",
+  #     agency_primary == "usfs" ~ "usda",
+  #     agency_primary == "aphis" ~ "usda",
+  #     agency_primary == "ars" ~ "usda",
+  #     agency_primary == "eop" ~ "other",
+  #     agency_primary == "nasem" ~ "other",
+  #     agency_primary == "usphs" ~ "hhs",
+  #     agency_primary == "nih" ~ "hhs",
+  #     agency_primary == "cdc" ~ "hhs",
+  #     agency_primary == "fda" ~ "hhs",
+  #     agency_primary == "ahrq" ~ "hhs",
+  #     agency_primary == "nist" ~ "commerce",
+  #     agency_primary == "noaa" ~ "commerce",
+  #     agency_primary == "usaid" ~ "state",
+  #     agency_primary == "usaid funded" ~ "state",
+  #     agency_primary == "faa" ~ "dot",
+  #     agency_primary == "dea" ~ "doj",
+  #     agency_primary == "dha" ~ "dod",
+  #     agency_primary == "fema" ~ "dhs",
+  #     agency_primary == "usphs" ~ "hha",
+  #     agency_primary == "doj" ~ "doj",
+  #     agency_primary == "state" ~ "state",
+  #     agency_primary == "labor" ~ "labor",
+  #     agency_primary == "hud" ~ "hud",
+  #     agency_primary == "education" ~ "education",
+  #     agency_primary == "doe" ~ "doe",
+  #     agency_primary == "hhs" ~ "hhs",
+  #     agency_primary == "va" ~ "va",
+  #     agency_primary == "dod" ~ "dod",
+  #     agency_primary == "navy" ~ "dod",
+  #     agency_primary == "army" ~ "dod",
+  #     agency_primary == "usaf" ~ "dod",
+  #     agency_primary == "usmc" ~ "dod",
+  #     
+  #     agency_primary == "usda" ~ "usda",
+  #     agency_primary == "nasa" ~ "nasa",
+  #     agency_primary == "commerce" ~ "commerce",
+  #     agency_primary == "interior" ~ "interior",
+  #     agency_primary == "smithsonian" ~ "smithsonian",
+  #     agency_primary == "nsf" ~ "nsf",
+  #     agency_primary == "epa" ~ "epa",
+  #     .default = as.character(agency_primary)
+  #   ))
+  # 
+  # 
   
   
-  affils_df_corrected <- affils_df_corrected |> 
-  mutate(agency_primary = if_else(is.na(agency_primary),agency_short,agency_primary)) %>%
-    mutate(agency_primary = case_when(
-      agency_short == "blm" ~ "interior",
-      agency_short == "usgs" ~ "interior",
-      agency_short == "fws" ~ "interior",
-      agency_short == "nps" ~ "interior",
-      agency_short == "congress" ~ "other",
-      agency_short == "nci" ~ "hhs",
-      agency_primary == "irs" ~ "treasury",
-      agency_primary == "usfs" ~ "usda",
-      agency_primary == "aphis" ~ "usda",
-      agency_primary == "ars" ~ "usda",
-      agency_primary == "eop" ~ "other",
-      agency_primary == "nasem" ~ "other",
-      agency_primary == "usphs" ~ "hhs",
-      agency_primary == "nih" ~ "hhs",
-      agency_primary == "cdc" ~ "hhs",
-      agency_primary == "fda" ~ "hhs",
-      agency_primary == "ahrq" ~ "hhs",
-      agency_primary == "nist" ~ "commerce",
-      agency_primary == "noaa" ~ "commerce",
-      agency_primary == "usaid" ~ "state",
-      agency_primary == "usaid funded" ~ "state",
-      agency_primary == "faa" ~ "dot",
-      agency_primary == "dea" ~ "doj",
-      agency_primary == "dha" ~ "dod",
-      agency_primary == "fema" ~ "dhs",
-      agency_primary == "usphs" ~ "hha",
-      agency_primary == "doj" ~ "doj",
-      agency_primary == "state" ~ "state",
-      agency_primary == "labor" ~ "labor",
-      agency_primary == "hud" ~ "hud",
-      agency_primary == "education" ~ "education",
-      agency_primary == "doe" ~ "doe",
-      agency_primary == "hhs" ~ "hhs",
-      agency_primary == "va" ~ "va",
-      agency_primary == "dod" ~ "dod",
-      agency_primary == "navy" ~ "dod",
-      agency_primary == "army" ~ "dod",
-      agency_primary == "usaf" ~ "dod",
-      agency_primary == "usmc" ~ "dod",
-      
-      agency_primary == "usda" ~ "usda",
-      agency_primary == "nasa" ~ "nasa",
-      agency_primary == "commerce" ~ "commerce",
-      agency_primary == "interior" ~ "interior",
-      agency_primary == "smithsonian" ~ "smithsonian",
-      agency_primary == "nsf" ~ "nsf",
-      agency_primary == "epa" ~ "epa",
-      .default = as.character(agency_primary)
-    ))
   
-  
-  
-  
-  
-
+  ##########################################################################################
   # check
-  affils_df_corrected |> filter(is.na(agency_primary) & !is.na(agency_short))|> select(agency_primary,agency_short) |> distinct()
-  affils_df_corrected|> filter(is.na(agency_primary) & !is.na(agency_short))|> select(agency_primary,agency_short) |> distinct()
-  affils_df_corrected|> filter(!is.na(agency_primary)& federal==FALSE)
-  affils_df_corrected|> filter(!is.na(agency_short)& federal==FALSE) |> select(affiliation)
-  
-  
-  affils_df_corrected<-affils_df_corrected |> 
-    mutate(agency_primary=if_else(federal==FALSE,NA,agency_primary),
-           agency_short=if_else(federal==FALSE,NA,agency_short)
-           )
-  
-  affils_df_corrected <- affils_df_corrected %>%
-    mutate(agency_primary = case_when(
-      agency_short == "noaa" ~ "commerce",
-      .default = as.character(agency_primary)
-    ))
+  affils_df_corrected |> 
+    filter(is.na(agency_primary)&is.na(agency_short)&federal==TRUE)|> 
+    select(affiliation,agency_primary,agency_short,federal) |>
+    distinct()
+  ##########################################################################################
+  # check
+  # affils_df_corrected |> filter(is.na(agency_primary) & !is.na(agency_short))|> select(agency_primary,agency_short) |> distinct()
+  # affils_df_corrected|> filter(is.na(agency_primary) & !is.na(agency_short))|> select(agency_primary,agency_short) |> distinct()
+  # affils_df_corrected|> filter(!is.na(agency_primary)& federal==FALSE)
+  # affils_df_corrected|> filter(!is.na(agency_short)& federal==FALSE) |> select(affiliation)
+  # 
+  # 
+  # affils_df_corrected<-affils_df_corrected |> 
+  #   mutate(agency_primary=if_else(federal==FALSE,NA,agency_primary),
+  #          agency_short=if_else(federal==FALSE,NA,agency_short)
+  #          )
+  # 
+  # affils_df_corrected <- affils_df_corrected %>%
+  #   mutate(agency_primary = case_when(
+  #     agency_short == "noaa" ~ "commerce",
+  #     .default = as.character(agency_primary)
+  #   ))
 
 
   
@@ -3068,1150 +3018,113 @@ affils_fed_check  |> filter(country=="usa")|> filter(federal==TRUE)|> filter(str
 
   affils_df_original <- affils_df_original %>%
     
-    #   mutate(agency_primary.y=if_else(agency_primary.y==agency_primary.x,NA,agency_primary.y),
-    #                 country.y=if_else(country.y==country.x,NA,country.y),
-    #                 city.y=if_else(city.y==city.x,NA,city.y)) |>
-    #          select(-agency_primary.y) |>
-    #          mutate(agency.y=if_else(agency.y==agency.x,NA,agency.y),
-    #                 agency=coalesce(agency.x,agency.y),
-    #                 agency.x=if_else(agency.x==agency,NA,agency.x),
-    #                 agency.y=if_else(agency.y==agency_primary.x,NA,agency.y),
-    #                 city=coalesce(city.x,city.y),
-    #                 parent_affil_id.y=as.numeric(parent_affil_id.y),
-    #                 parent_affil_id=coalesce(parent_affil_id.x,parent_affil_id.y),
-    #                 federal=coalesce(federal.x,federal.y),
-    #                 search_cat=coalesce(search_cat.x,search_cat.y),
-    #                 country=coalesce(country.x,country.y)) |>
-    #          relocate(c(agency,agency.x,agency.y),.after=agency_primary.x) |>
-    # rename(agency_primary=agency_primary.x,affiliation=affiliation.x) |>
-    # 
-    # select(-c(agency.x,search_cat.x,search_cat.y,agency.y,city.x,city.y,country.x,country.y,parent_affil_id.x,parent_affil_id.y,
-    #           federal.x,federal.y)) |>
-    #          remove_empty(c("cols")) |> 
-             rename(
-      # agency=agency.x,
-      #      agency_primary=agency_primary.x,
-      #      federal=federal.x,
-      affiliation = affiliation.x
-    )
+             rename(affiliation = affiliation.x)
 
   affils_df_original <- affils_df_original %>%
     mutate(affil_id=as.numeric(affil_id))
   
   # CONTRACTORS AND CONSULTANTS = CORREECT FEDERAL TO FALSE
   # also includes national paerks conservancy
-
-  affils_df_original <- affils_df_original %>%
-    mutate(federal = case_when(
-      affil_id %in% c(
-        124366686, 131099988, 125125015, 126483809, 129402606, 129074890, 130554499,
-        125341111, 121502463, 124520435, 131291373, 128018345, 131291408, 110885103,
-        122799414, 124999103, 129646744, 126412492, 129195276, 129136549, 131216093,
-        123233457, 131757399, 121236597, 130621829, 130939726, 131642517, 114986873,
-        118735849, 119756321, 125564413, 124147905, 130621205, 131146576, 129771404,
-        101568411, 129027339, 125868899, 132236003, 121850386, 127059382,
-        125366315, 123102696, 126342874, 126457955, 129214899, 124218979, 129787947,
-        127423673, 132506320, 131522426, 116167349,125152278
-      ) ~ FALSE,
-      .default = federal
-    ))
+  # 
+  # affils_df_original <- affils_df_original %>%
+  #   mutate(federal = case_when(
+  #     affil_id %in% c(
+  #       124366686, 131099988, 125125015, 126483809, 129402606, 129074890, 130554499,
+  #       125341111, 121502463, 124520435, 131291373, 128018345, 131291408, 110885103,
+  #       122799414, 124999103, 129646744, 126412492, 129195276, 129136549, 131216093,
+  #       123233457, 131757399, 121236597, 130621829, 130939726, 131642517, 114986873,
+  #       118735849, 119756321, 125564413, 124147905, 130621205, 131146576, 129771404,
+  #       101568411, 129027339, 125868899, 132236003, 121850386, 127059382,
+  #       125366315, 123102696, 126342874, 126457955, 129214899, 124218979, 129787947,
+  #       127423673, 132506320, 131522426, 116167349,125152278
+  #     ) ~ FALSE,
+  #     .default = federal
+  #   ))
+  
   affils_df_original <-affils_df_original |> mutate(affiliation=trimws(affiliation)) 
   
-  
-  affils_df_original <-affils_df_original |> 
-  mutate(agency=if_else(
-    federal!=TRUE & str_ends(affiliation, " va"),
-    "va",
-    agency)
-    ) |> 
-    mutate(agency_primary=if_else(
-      federal!=TRUE & str_ends(affiliation, " va"),
-      "va",
-      agency_primary)
-    ) |> 
-    mutate(federal=if_else(
-    federal!=TRUE & str_ends(affiliation, " va"),
-    TRUE,
-    federal)
-    ) 
+  # 
+  # affils_df_original <-affils_df_original |> 
+  # mutate(agency=if_else(
+  #   federal!=TRUE & str_ends(affiliation, " va"),
+  #   "va",
+  #   agency)
+  #   ) |> 
+  #   mutate(agency_primary=if_else(
+  #     federal!=TRUE & str_ends(affiliation, " va"),
+  #     "va",
+  #     agency_primary)
+  #   ) |> 
+  #   mutate(federal=if_else(
+  #   federal!=TRUE & str_ends(affiliation, " va"),
+  #   TRUE,
+  #   federal)
+  #   ) 
 
 
 
-  affils_df_original |> filter(agency=="usgs") |> group_by(agency,agency_primary,federal) |> tally()
+  affils_df_original |> filter(agency=="ars") |> group_by(agency,agency_primary,federal) |> tally()
   
   
+  
+  # 
+  # 
   # affils_df_original <- affils_df_original %>%
-  #   mutate(agency_primary=if_else(str_detect(source_file,"usgs"),"interior",agency_primary)) |> 
-  #   mutate(agency=if_else(str_detect(source_file,"usgs"),"usgs",agency))
+  #   mutate(agency_primary=if_else(agency=="usgs","interior",agency_primary)) |> 
+  #   mutate(federal=if_else((!is.na(agency) & federal==FALSE),TRUE,federal))
   # 
-  affils_df_original <- affils_df_original %>%
-    mutate(agency_primary=if_else(agency=="nps","interior",agency_primary)) |> 
-    mutate(federal=if_else((!is.na(agency) & federal==FALSE),TRUE,federal))
-  
-           
-  
-  # affils_df_original  |> filter(!is.na(agency_primary)) |> group_by(federal) |> tally()
-  # affils_df_original  |> filter(!is.na(agency_primary)) |> filter(is.na(federal)) |> tally()
   # 
-  affils_df_original <- affils_df_original %>%
-    mutate(federal=if_else(agency=="usgs",TRUE,federal))
-    
-  # foo<-affils_df_original |> filter(federal==FALSE & !is.na(agency_primary)) |> distinct(affil_id,.keep_all=TRUE)
-  # foo<-affils_df_original |> filter(federal==TRUE & is.na(agency_primary)) 
-  
-# to check affiliation  
   # 
-  # affils_ag<-affils_df_clean_fed_20260101 %>%
-  #   filter(federal==TRUE) %>%
-  #   filter(agency_primary=="interior") %>%
-  #   select(agency_primary,agency,affil_id,affiliation) %>%
-  #   distinct() %>%
-  #   arrange(agency,affiliation)
-
+  # 
+  # affils_df_original <- affils_df_original %>%
+  #   mutate(federal=if_else(agency=="usgs",TRUE,federal))
+  # #   
+  # 
+  # affils_df_original %>%
+  #   filter(str_detect(affiliation,"ars ")) |> 
+  #   filter(federal == FALSE) |> 
+  #            select(affil_id, agency, agency_primary, affiliation, federal) |> 
+  #   distinct() |> 
+  #   print(n=200)
+    # 
+    # mutate(federal=if_else((!is.na(agency) & federal==FALSE),TRUE,federal))
+  
+  # affils_df_original <- nonfed_exclude(fed_affils)
   # 131312745 office of minority health and health disparities research
   # 60005281 national heart lung and blood institute
   # National Institute of Child Health and Human Development (NICHD)
+  # affils_df_original<-affils_df_original |> 
+  # mutate(federal = if_else(affil_id %in% nonfed_affils, FALSE, federal)) 
+  # 
+  
+  # affils_df_original %>%
+  #   filter(federal == FALSE) %>%
+  #   filter(!is.na(agency)) |> 
+  #   select(affil_id,affiliation,agency_primary,agency) |> 
+  #   distinct()
+  # 
+  # affils_df_original %>%
+  #   filter(federal == FALSE) %>%
+  #   filter(is.na(agency)) |> 
+  #   select(affil_id,affiliation,agency_primary,agency) |> 
+  #   distinct()
+  # 
+  # affils_df_original %>%
+  #   filter(federal == TRUE) %>%
+  #   filter(is.na(agency)) |> 
+  #   select(affil_id,affiliation,agency_primary,agency)
+  # 
+  # affils_df_original %>%
+  #   filter(federal == TRUE) %>%
+  #   filter(is.na(agency_primary)) |> 
+  #   select(affil_id,affiliation,agency_primary,agency)
+  # 
+  
   
   
   return(affils_df_original)
 }
 
+# catholic university @ nasa gsfc                                                                          
+# 55 university of maryland previously federal reserve board
 
-
-
-# mutate(affiliation = str_replace_all(affiliation, replacements)) |> 
-#   mutate(affiliation = str_replace(affiliation, "^the ", "")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans ' ", "veterans ")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans' ", "veterans ")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans affairs", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veteran affairs", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "health care", "healthcare")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans health administration", "vha")) |>
-#   mutate(affiliation = str_replace(affiliation, "veterans healthcare administration", "vha")) |>
-#   mutate(affiliation = str_replace(affiliation, "veterans healthcare", "va healthcare")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans' administration", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veteran administration", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans integrated services network", "visn")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans integrated service network", "visn")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans' integrated service network", "visn")) |> 
-#   mutate(affiliation = str_replace(affiliation, "department of veterans affairs", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "department of veteran affairs", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veteran healthcare", "va healthcare")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans health system", "va healthcare system")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veteran health system", "va healthcare system")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans health affairs", "vha")) |> 
-#   
-#   mutate(affiliation = str_replace(affiliation, "veteran affair ", "va ")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans affair ", "va ")) |> 
-#                                                                                            
-# 
-#   mutate(affiliation = str_replace(affiliation, "us forest service", "usfs")) |> 
-#   mutate(affiliation = str_replace(affiliation, "us fish and wildlife service", "fws")) |> 
-#   mutate(affiliation = str_replace(affiliation, "fish and wildlife service", "fws")) |> 
-#   mutate(affiliation = str_replace(affiliation, "agricultural research service", "ars")) |> 
-#   mutate(affiliation = str_replace(affiliation, "us geologic survey", "usgs")) |>
-#   mutate(affiliation = str_replace(affiliation, "us geological surv", "usgs")) |>
-#   mutate(affiliation = str_replace(affiliation, "the us geological", "the usgs")) |> 
-# mutate(affiliation = str_replace(affiliation,   "usarmy", "us army")) |> 
-#   mutate(affiliation = str_replace(affiliation, "combat capabilities development command", "ccdc")) |> 
-# mutate(affiliation = str_replace(affiliation,   "the us geological", "the usgs")) 
-
-
-# "national oceanic atmospheric admin|national oceanic and atmospheric association|national oceanic and atmospheric adimnistration|
-# national oceanic atmospheric administration fisheries service|national oceanic & amp; atmospheric administration|
-# national oceanic and atmospheric adminstration"
-# #   usarmy combat capabilities development command 
-# affils_df |> filter(str_detect(affiliation, "ccdc"))|> select(affiliation) |> distinct() |> print(n=60)
-# alusarmy combat capabilities development command 
-# 
-# affils_df <- affils_df %>%
-#   mutate(affiliation = gsub("[.]", "", affiliation)) %>%
-#   mutate(affiliation = gsub("[’]", "'", affiliation)) %>%
-#   mutate(affiliation = gsub("[/]", " ", affiliation)) %>%
-#   mutate(affiliation = gsub(",", "", affiliation)) %>%
-#   mutate(affiliation = gsub("−", "-", affiliation)) %>%
-#   mutate(affiliation = gsub("- ", "-", affiliation)) %>%
-#   mutate(affiliation = gsub(" -", "-", affiliation)) %>%
-#   mutate(affiliation = gsub("indo-pacific", "indopacific", affiliation)) %>%
-#   mutate(affiliation = gsub("aphisppq", "aphis ppq", affiliation)) %>%
-#   mutate(affiliation = gsub("-", " ", affiliation)) %>%
-#   mutate(affiliation = gsub("united states ", "us ", affiliation)) %>%
-#   mutate(affiliation = gsub("veterans administration", "va", affiliation)) %>%
-#   mutate(affiliation = gsub("us agency for international development", "usaid", affiliation)) %>%
-#   mutate(affiliation = gsub("usaid's", "usaid", affiliation)) %>%
-#   mutate(affiliation = gsub("nsf's", "nsf", affiliation)) %>%
-#   mutate(affiliation = gsub("us department of agriculture", "usda", affiliation)) %>%
-#   mutate(affiliation = gsub("united state epa", "epa", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest servicecaribou", "us forest service caribou", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest serviceforest", "us forest service forest", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest servicepacific", "us forest service pacific", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest services norther", "us forest service northern", affiliation)) %>%
-#   # mutate(affiliation = gsub("US FOREST SERVICE", "US Forest Service", affiliation))%>%
-#   mutate(affiliation = gsub(" servhice", " service", affiliation)) %>%
-#   mutate(affiliation = gsub("informationcenter", "information center", affiliation)) %>%
-#   # mutate(affiliation = gsub("Us ", "US ", affiliation))%>%
-#   mutate(affiliation = gsub("usda forest service", "us forest service", affiliation)) %>%
-#   mutate(affiliation = gsub("environmental protection agency", "epa", affiliation)) %>%
-#   mutate(affiliation = gsub("us epa", "epa", affiliation)) %>%
-#   mutate(affiliation = gsub("usepa", "epa", affiliation)) %>%
-#   mutate(affiliation = gsub("usfws", "us fish and wildlife service", affiliation)) %>%
-#   mutate(affiliation = gsub("veteran's ", "veterans ", affiliation)) %>%
-#   mutate(affiliation = gsub("epa's ", "epa ", affiliation)) %>%
-#   mutate(affiliation = gsub("nasa's ", "nasa ", affiliation)) %>%
-#   mutate(affiliation = gsub("usda's ", "usda ", affiliation)) %>%
-#   mutate(affiliation = gsub("usda’s ", "usda ", affiliation)) %>%
-#   mutate(affiliation = gsub("fda's ", "fda ", affiliation)) %>%
-#   mutate(affiliation = gsub("fda’s ", "fda ", affiliation)) %>%
-#   mutate(affiliation = gsub("cdc’s ", "cdc ", affiliation)) %>%
-#   mutate(affiliation = gsub("cdc's ", "cdc ", affiliation)) %>%
-#   mutate(affiliation = gsub("energy's ", "energy ", affiliation)) %>%
-#   mutate(affiliation = gsub("energy’s ", "energy ", affiliation)) %>%
-#   mutate(affiliation = gsub("guard's ", "guard ", affiliation)) %>%
-#   mutate(affiliation = gsub("institute's ", "institute ", affiliation)) %>%
-#   mutate(affiliation = gsub("smithsonian's ", "smithsonian ", affiliation)) %>%
-#   mutate(affiliation = gsub("army's ", "army ", affiliation)) %>%
-#   mutate(affiliation = gsub("college's ", "college ", affiliation)) %>%
-#   mutate(affiliation = gsub("engineer's ", "engineer ", affiliation)) %>%
-#   mutate(affiliation = gsub("us geological survey", "usgs", affiliation)) %>%
-#   mutate(affiliation = gsub("us dep of ", "department of ", affiliation)) %>%
-#   mutate(affiliation = gsub("us department of ", "department of ", affiliation)) %>%
-#   mutate(affiliation = gsub("usda-agricultural research services", "usda ars", affiliation)) %>%
-#   mutate(affiliation = gsub("agricultural research services", "ars", affiliation)) %>%
-#   mutate(affiliation = gsub("usda-agricultural research service", "usda ars", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest service (usda)", "us forest service", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest service (usfs)", "us forest service", affiliation)) %>%
-#   # mutate(affiliation = gsub("noaa's", "noaa", affiliation))%>%
-#   mutate(affiliation = gsub("national oceanic and atmospheric administration", "noaa", affiliation)) %>%
-#   mutate(affiliation = gsub("[(]retired)", "retired", affiliation)) %>%
-#   mutate(affiliation = gsub(" (nist)", "", affiliation)) %>%
-#   mutate(affiliation = gsub(" (nisit)", "", affiliation)) %>%
-#   mutate(affiliation = gsub("national weather service", "nws", affiliation)) %>%
-#   mutate(affiliation = gsub("agency for international development (aid)", "usaid", affiliation)) %>%
-#   mutate(affiliation = gsub("united agency for international development (usaid)", "usaid", affiliation)) %>%
-#   mutate(affiliation = gsub("agency for international development", "usaid", affiliation)) %>%
-# mutate(affiliation = gsub("us of america agency for international development (usaid)", "usaid", affiliation)) %>%
-
-
-
-# affils_df <- affils_df %>%
-# mutate(affiliation = gsub("[(]nhlbi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nih[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]airborne[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]wrrc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]niaid[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]niehs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nlm[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]ret[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]aphis[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]retired[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]grecc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nia[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nadp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nidcd[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nci[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncep[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nichd[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]national zoo[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]erdc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nida[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cindrr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]hsr and d[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nimhd[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usda ars[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]noaa[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncep[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ctp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nmfs[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]va desert pacific healthcare network[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]socom[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]sesync[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]niddk[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncats[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]r[)]","(retired)",affiliation)) %>%
-# mutate(affiliation = gsub("[(]mu ncorp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]aid[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]c stars[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]contractor to the usgs[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]usda ars[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncorp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]star[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]grecc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nswc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cc[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]retired[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]onr science and technology 101unit[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]mcsp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]west point[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ret)", "(retired)", affiliation)) %>%
-# mutate(affiliation = gsub("[(]hpw[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nih[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]formerly the institute for transfusion medicine[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nmaahc[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]army futures command[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]ussouthcom[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]fmc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]erdc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]netl[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usphs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nzp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nifs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]apf[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]sonny[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nei[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncbi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nidcr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]rrc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cnpp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ntp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]niams[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nibib[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ninr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cit[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nigms[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nccih[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]warun[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]od[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]csr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]coeci[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]afosi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]niimbl[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ussocom[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]hs&rd[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ideas[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]quirc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]grecc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]va[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]va[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn 6[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]installations and logistics[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]airborne[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]namru 2[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ma mirecc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]atlanta[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nam[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]adapt[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]perc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]roc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]erdc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usaid[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]niceatm[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncei[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]afmoa[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]r[)]","",affiliation)) %>%
-# # mutate(affiliation = gsub("[(]government contractor for noaa ncei[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncei[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vha[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ccdc sc[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]ret[)]","",affiliation)) %>%
-# # mutate(affiliation = gsub("[(]retired[)]","",affiliation)) %>%
-# # mutate(affiliation = gsub("[(]r[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]erdc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]niwc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ibfm cnr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]mirecc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]rdrl hrs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]contractor[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]posthumous[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]r[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]nserl ars usda[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]mtaps[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]badc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usuhs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usu[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]pmi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]oes[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]va[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]oabi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]pris m[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]airborne[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]deployment support[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]va[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nf[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nsrdec[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]navfac syscom midlant[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]grecc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]mtaps[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]renuwit[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]retired[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]bill[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nia nih[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]a[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]usfs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nci[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vrhrc slc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vrhrc ic[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]as 40[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]devcom[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nia[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]arl[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]hab[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]airborne[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]queri[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]the center for environmental sustainability through insect farming nsf i ucrc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]boem[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cmat[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]airborne[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]dcmt[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]dmea[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]irac[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]orwh[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]deployment support[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]tasc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]oabi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]grecc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cg oes 3[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ret[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn 1[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]neptune[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cesamh[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usda ars[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nih cc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]pacific cancer research consortium national cancer institute community oncology research program[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn 19[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cabbi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]afmra[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]dac[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]gecdac[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nwr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncats[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]afrl rwwi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vha[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]idds[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]retired[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nwr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]star[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]us army retired[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncis[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]kelly services[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncorp[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nihs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]aifs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cms[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]va echo[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]climb[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]pacdet[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]tradoc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]troop support[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]116b 3[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]eros[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]climb[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usamrd g[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]idds[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]idds[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]t ah 19[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nmrtc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vrhrc gnv[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ssc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usfs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ret[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cimt[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]doe[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]apac[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]wwetac[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]afsec[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usamrd a[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nam[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]dod[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]11spec[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]jgcri pnnl[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]idds[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usvl[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]idds[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]wabiled[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]supporting noaa  nesdis star[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nrel[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]bha[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]reserve[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vha[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cmat[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]r6[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ncrr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]star[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]va[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]dchv[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]hsr&d[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]osires[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cares[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nccam[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nichq[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cna[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]quirc[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]under contract with noaa southwest fisheries science center[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]eric[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]11g[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]veterans integrated service network 16[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vha[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vaqs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nccos[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nia[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]thrive coin[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]gao[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]noaa[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]usawc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]opm[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]socom[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vha[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usda[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nccih[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]usamrd a[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nlm[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]gdit[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]wrair dod[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]retired[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]founding[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]2300 1810d[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]jal jangal[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]erc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]wpo[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]frfs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]afsoc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cesamh[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]wrair[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nci[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]pact karamoja[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]doe's[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]nrel[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]sfm[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]integrated resilience directorate[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]afosi[)]", "", affiliation)) %>%
-# # mutate(affiliation = gsub("[(]noaa nesdis[)]","",affiliation)) %>%
-# mutate(affiliation = gsub("[(]gdvs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]jal jangal[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cber[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]discovvr[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]va[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]finvet[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn 1[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]quail[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]netl[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]dha[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]atp bio[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]sea[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ret[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]skai[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]drs trikhacheva and dengler[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]noaa glerl[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]eoard[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]jrs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]doi[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]ccld[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]retired[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]lcluc[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vha[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]edward p boland[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]vetwise lhs[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]cmk[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]aetc psse[)]", "", affiliation)) %>%
-# mutate(affiliation = gsub("[(]visn 1)", "", affiliation)) %>%
-# mutate(affiliation = gsub("health care", "healthcare", affiliation))
-# 
-# mutate(affiliation = str_replace_all(affiliation, replacements)) |> 
-#   mutate(affiliation = str_replace(affiliation, "^the ", "")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans ' ", "veterans ")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans' ", "veterans ")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans affairs", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veteran affairs", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "health care", "healthcare")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans health administration", "vha")) |>
-#   mutate(affiliation = str_replace(affiliation, "veterans healthcare administration", "vha")) |>
-#   mutate(affiliation = str_replace(affiliation, "veterans healthcare", "va healthcare")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans' administration", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veteran administration", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans integrated services network", "visn")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans integrated service network", "visn")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans' integrated service network", "visn")) |> 
-#   mutate(affiliation = str_replace(affiliation, "department of veterans affairs", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "department of veteran affairs", "va")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veteran healthcare", "va healthcare")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans health system", "va healthcare system")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veteran health system", "va healthcare system")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans health affairs", "vha")) |> 
-#   
-#   mutate(affiliation = str_replace(affiliation, "veteran affair ", "va ")) |> 
-#   mutate(affiliation = str_replace(affiliation, "veterans affair ", "va ")) |> 
-#                                                                                            
-# 
-#   mutate(affiliation = str_replace(affiliation, "us forest service", "usfs")) |> 
-#   mutate(affiliation = str_replace(affiliation, "us fish and wildlife service", "fws")) |> 
-#   mutate(affiliation = str_replace(affiliation, "fish and wildlife service", "fws")) |> 
-#   mutate(affiliation = str_replace(affiliation, "agricultural research service", "ars")) |> 
-#   mutate(affiliation = str_replace(affiliation, "us geologic survey", "usgs")) |>
-#   mutate(affiliation = str_replace(affiliation, "us geological surv", "usgs")) |>
-#   mutate(affiliation = str_replace(affiliation, "the us geological", "the usgs")) |> 
-# mutate(affiliation = str_replace(affiliation,   "usarmy", "us army")) |> 
-#   mutate(affiliation = str_replace(affiliation, "combat capabilities development command", "ccdc")) |> 
-# mutate(affiliation = str_replace(affiliation,   "the us geological", "the usgs")) 
-
-
-# "national oceanic atmospheric admin|national oceanic and atmospheric association|national oceanic and atmospheric adimnistration|
-# national oceanic atmospheric administration fisheries service|national oceanic & amp; atmospheric administration|
-# national oceanic and atmospheric adminstration"
-# #   usarmy combat capabilities development command 
-# affils_df |> filter(str_detect(affiliation, "ccdc"))|> select(affiliation) |> distinct() |> print(n=60)
-# alusarmy combat capabilities development command 
-# 
-# affils_df <- affils_df %>%
-#   mutate(affiliation = gsub("[.]", "", affiliation)) %>%
-#   mutate(affiliation = gsub("[’]", "'", affiliation)) %>%
-#   mutate(affiliation = gsub("[/]", " ", affiliation)) %>%
-#   mutate(affiliation = gsub(",", "", affiliation)) %>%
-#   mutate(affiliation = gsub("−", "-", affiliation)) %>%
-#   mutate(affiliation = gsub("- ", "-", affiliation)) %>%
-#   mutate(affiliation = gsub(" -", "-", affiliation)) %>%
-#   mutate(affiliation = gsub("indo-pacific", "indopacific", affiliation)) %>%
-#   mutate(affiliation = gsub("aphisppq", "aphis ppq", affiliation)) %>%
-#   mutate(affiliation = gsub("-", " ", affiliation)) %>%
-#   mutate(affiliation = gsub("united states ", "us ", affiliation)) %>%
-#   mutate(affiliation = gsub("veterans administration", "va", affiliation)) %>%
-#   mutate(affiliation = gsub("us agency for international development", "usaid", affiliation)) %>%
-#   mutate(affiliation = gsub("usaid's", "usaid", affiliation)) %>%
-#   mutate(affiliation = gsub("nsf's", "nsf", affiliation)) %>%
-#   mutate(affiliation = gsub("us department of agriculture", "usda", affiliation)) %>%
-#   mutate(affiliation = gsub("united state epa", "epa", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest servicecaribou", "us forest service caribou", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest serviceforest", "us forest service forest", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest servicepacific", "us forest service pacific", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest services norther", "us forest service northern", affiliation)) %>%
-#   # mutate(affiliation = gsub("US FOREST SERVICE", "US Forest Service", affiliation))%>%
-#   mutate(affiliation = gsub(" servhice", " service", affiliation)) %>%
-#   mutate(affiliation = gsub("informationcenter", "information center", affiliation)) %>%
-#   # mutate(affiliation = gsub("Us ", "US ", affiliation))%>%
-#   mutate(affiliation = gsub("usda forest service", "us forest service", affiliation)) %>%
-#   mutate(affiliation = gsub("environmental protection agency", "epa", affiliation)) %>%
-#   mutate(affiliation = gsub("us epa", "epa", affiliation)) %>%
-#   mutate(affiliation = gsub("usepa", "epa", affiliation)) %>%
-#   mutate(affiliation = gsub("usfws", "us fish and wildlife service", affiliation)) %>%
-#   mutate(affiliation = gsub("veteran's ", "veterans ", affiliation)) %>%
-#   mutate(affiliation = gsub("epa's ", "epa ", affiliation)) %>%
-#   mutate(affiliation = gsub("nasa's ", "nasa ", affiliation)) %>%
-#   mutate(affiliation = gsub("usda's ", "usda ", affiliation)) %>%
-#   mutate(affiliation = gsub("usda’s ", "usda ", affiliation)) %>%
-#   mutate(affiliation = gsub("fda's ", "fda ", affiliation)) %>%
-#   mutate(affiliation = gsub("fda’s ", "fda ", affiliation)) %>%
-#   mutate(affiliation = gsub("cdc’s ", "cdc ", affiliation)) %>%
-#   mutate(affiliation = gsub("cdc's ", "cdc ", affiliation)) %>%
-#   mutate(affiliation = gsub("energy's ", "energy ", affiliation)) %>%
-#   mutate(affiliation = gsub("energy’s ", "energy ", affiliation)) %>%
-#   mutate(affiliation = gsub("guard's ", "guard ", affiliation)) %>%
-#   mutate(affiliation = gsub("institute's ", "institute ", affiliation)) %>%
-#   mutate(affiliation = gsub("smithsonian's ", "smithsonian ", affiliation)) %>%
-#   mutate(affiliation = gsub("army's ", "army ", affiliation)) %>%
-#   mutate(affiliation = gsub("college's ", "college ", affiliation)) %>%
-#   mutate(affiliation = gsub("engineer's ", "engineer ", affiliation)) %>%
-#   mutate(affiliation = gsub("us geological survey", "usgs", affiliation)) %>%
-#   mutate(affiliation = gsub("us dep of ", "department of ", affiliation)) %>%
-#   mutate(affiliation = gsub("us department of ", "department of ", affiliation)) %>%
-#   mutate(affiliation = gsub("usda-agricultural research services", "usda ars", affiliation)) %>%
-#   mutate(affiliation = gsub("agricultural research services", "ars", affiliation)) %>%
-#   mutate(affiliation = gsub("usda-agricultural research service", "usda ars", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest service (usda)", "us forest service", affiliation)) %>%
-#   mutate(affiliation = gsub("us forest service (usfs)", "us forest service", affiliation)) %>%
-#   # mutate(affiliation = gsub("noaa's", "noaa", affiliation))%>%
-#   mutate(affiliation = gsub("national oceanic and atmospheric administration", "noaa", affiliation)) %>%
-#   mutate(affiliation = gsub("[(]retired)", "retired", affiliation)) %>%
-#   mutate(affiliation = gsub(" (nist)", "", affiliation)) %>%
-#   mutate(affiliation = gsub(" (nisit)", "", affiliation)) %>%
-#   mutate(affiliation = gsub("national weather service", "nws", affiliation)) %>%
-#   mutate(affiliation = gsub("agency for international development (aid)", "usaid", affiliation)) %>%
-#   mutate(affiliation = gsub("united agency for international development (usaid)", "usaid", affiliation)) %>%
-#   mutate(affiliation = gsub("agency for international development", "usaid", affiliation)) %>%
-# mutate(affiliation = gsub("us of america agency for international development (usaid)", "usaid", affiliation)) %>%
-
-
-
-# affiliation == "animal and plant health inspection service usda" ~ "usda animal and plant health inspection service",
-# affiliation == "european biological control laboratory (usda-ars)" ~ "usda-ars european biological control laboratory",
-# affiliation == "retired us forest service" ~ "usfs retired",
-# affiliation == "national forest system)" ~ "national forest system",
-# affiliation == "retired usda-ars" ~ "usda-ars retired",
-# affiliation == "usda-office of pest management policy" ~ "usda office of pest management policy",
-
-# affiliation == "us forest service (usda)" ~ "us forest service",
-# affiliation == "usfs (formerly nps" ~ "usfs",
-# affiliation == "usda animal and plant health inspection service" ~ "usda animal and plant health inspection service",
-# affiliation == "usda us forest service" ~ "us forest service",
-# affiliation == "usda-ars (retired)" ~ "usda-ars retired",
-# affiliation == "usda-ars european biological control laboratory" ~ "usda-ars european biological control laboratory",
-# affiliation == "affiliate noaa" ~ "noaa affiliate",
-# # affiliation == "atlantic oceanographic and meteorological laboratory (noaa)" ~ "noaa atlantic oceanographic and meteorological laboratory",
-# affiliation == "climate program office (noaa)" ~ "noaa climate program office",
-# affiliation == "earth system research laboratory (noaa)" ~ "noaa earth system research laboratory",
-# affiliation == "national environmental satellite data and information service (noaa)" ~ "noaa national environmental satellite data and information service",
-# affiliation == "nmfs noaa" ~ "noaa nmfs",
-# affiliation == "noaa (noaa) restoration center" ~ "noaa restoration center",
-# affiliation == "noaa affiliate" ~ "noaa affiliate",
-# affiliation == "noaa atlantic oceanographic and meteorological laboratory" ~ "noaa atlantic oceanographic and meteorological laboratory",
-# affiliation == "noaa climate program office" ~ "noaa climate program office",
-# affiliation == "noaa earth system research laboratory" ~ "noaa earth system research laboratory",
-# affiliation == "noaa national environmental satellite data and information service" ~ "noaa national environmental satellite data and information service",
-# affiliation == "noaa nmfs" ~ "noaa nmfs",
-# affiliation == "noaa pacific islands fisheries science center" ~ "noaa pacific islands fisheries science center",
-# affiliation == "noaa restoration center" ~ "noaa restoration center",
-# affiliation == "northeast fisheries science center (noaa)" ~ "noaa northeast fisheries science center",
-# affiliation == "northwest fisheries science center (noaa)" ~ "noaa northwest fisheries science center",
-# affiliation == "nws (nws)" ~ "nws",
-# affil_id == "noaa fisheries service" ~ "noaa fisheries",
-# affiliation == "pacific islands fisheries science center (noaa)" ~ "noaa pacific islands fisheries science center",
-# affiliation == "southwest fisheries science center (noaa)" ~ "noaa southwest fisheries science center",
-# affiliation == "albuquerque va medical center" ~ "albuquerque va medical center",
-# affiliation == "army ccdc army research laboratory" ~ "us army ccdc research laboratory",
-# affiliation == "ccdc army research laboratory" ~ "us army ccdc research laboratory",
-# affiliation == "ccdc us army research laboratory" ~ "us army ccdc research laboratory",
-# affiliation == "center for combat and battlefield (combat) research" ~ "center for combat and battlefield research",
-# affiliation == "center for combat and battlefield research" ~ "center for combat and battlefield research",
-# affiliation == "medical corps us air force" ~ "us air force medical corps",
-# affiliation == "medical department activity-korea 65th medical brigade" ~ "medical department activity-korea  65th medical brigade",
-# affiliation == "naval medical training and readiness command" ~ "naval medical readiness and training command",
-# affiliation == "navy medicine readiness and training command" ~ "navy medicine and readiness training command",
-# affiliation == "office of the assistant secretary of defense (health affairs" ~ "office of the assistant secretary of defense health affairs",
-# affiliation == "office of the assistant secretary of defense (health affairs)" ~ "office of the assistant secretary of defense health affairs",
-# affiliation == "san antonio military medical center;" ~ "san antonio military medical center",
-# affiliation == "us air force medical corps" ~ "us air force medical corps",
-# affiliation == "us army (retired)" ~ "us army retired",
-# affiliation == "us army ccdc army research laboratory" ~ "us army ccdc research laboratory",
-# affiliation == "us army devcom army research laboratory" ~ "us army devcom research laboratory",
-# affiliation == "us army institute of surgical re-search" ~ "us army institute of surgical research",
-# affiliation == "us army institute of surgical research" ~ "us army institute of surgical research",
-# affiliation == "us army intelligence threat and analysis center" ~ "us army intelligence and threat analysis center",
-# affiliation == "us army retired" ~ "us army retired",
-# affiliation == "lexington va medical center" ~ "lexington va healthcare system",
-# affiliation == "marine corps system command" ~ "marine corps systems command",
-
-# affiliation == "minneapolis va health care system" ~ "minneapolis va healthcare system",
-# affiliation == "minneapolis veterans affairs" ~ "minneapolis va healthcare system",
-# affiliation == "minneapolis veterans affairs health care system" ~ "minneapolis va healthcare system",
-
-# affiliation == "carl r darnell army medical center" ~ "carl r darnall army medical center",
-# affiliation == "central virginia veterans affairs health care system" ~ "central virginia va health care system",
-# affiliation == "combat trauma research group us navy" ~ "us navy combat trauma research group",
-
-# affiliation == "us navy bureau of medicine and surgery" ~ "us navy bureau of medicine and surgery",
-# affiliation == "us veterans' health administration" ~ "us veterans health administration",
-# affiliation == "veterans affairs boston healthcare system" ~ "boston va healthcare system",
-# affiliation == "walter reed national military med-ical center" ~ "walter reed national military medical center",
-# affiliation == "walter reed national military medical center" ~ "walter reed national military medical center",
-# affiliation == "womack army med-ical center" ~ "womack army medical center",
-
-# affiliation == "womack army medical center" ~ "womack army medical center",
-# affiliation == "los alamos national laboratory (retired)" ~ "los alamos national laboratory retired",
-# affiliation == "national energy technology laboratory (netl) support contractor" ~ "national energy technology laboratory support contractor",
-# affiliation == "national energy technology laboratory netl support contractor" ~ "national energy technology laboratory support contractor",
-
-# affiliation == "retired los alamos national laboratory" ~ "los alamos national laboratory retired",
-# affiliation == "national institute of diabetes and digestive and kidney diseases" ~ "national institute of diabetes digestive and kidney diseases",
-# affiliation == "national institute of diabetes digestive and kidney diseases" ~ "national institute of diabetes digestive and kidney diseases",
-# affiliation == "national institute on alcoholism and alcohol abuse" ~ "national institute on alcohol abuse and alcoholism",
-# affiliation == "nibib nih center for engineering complex tissues" ~ "nih nibib center for engineering complex tissues",
-# affiliation == "nih nibib center for engineering complex tissues" ~ "nih nibib center for engineering complex tissues",
-# affiliation == "usaid (usaid)" ~ "usaid",
-# affiliation == "boston va health care system" ~ "boston va healthcare system",
-# affiliation == "boston veterans affairs healthcare system" ~ "boston va healthcare system",
-# affiliation == "military and veteran microbiome consortium for research and education (mvm-core)" ~ "military and veteran microbiome consortium for research and education",
-# affiliation == "military and veteran microbiome: consortium for research and education" ~ "military and veteran microbiome consortium for research and education",
-# affiliation == "military and veteran microbiome: consortium for research and education (mvm-core)" ~ "military and veteran microbiome consortium for research and education",
-# affiliation == "va albuquerque medical center" ~ "albuquerque va medical center",
-# affiliation == "va ann arbor health system" ~ "ann arbor va health system",
-# affiliation == "va boston cooperative studies program" ~ "boston va cooperative studies program",
-# affiliation == "va boston health care system" ~ "boston va healthcare system",
-# affiliation == "va boston healthcare system" ~ "boston va healthcare system",
-# affiliation == "va butler healthcare" ~ "butler va healthcare",
-# affiliation == "va center for healthcare organization and implementation research (choir" ~ "va center for healthcare organization and implementation research",
-# affiliation == "va center for healthcare organization and implementation research (choir)" ~ "va center for healthcare organization and implementation research",
-# affiliation == "va finger lakes healthcare system" ~ "finger lakes va healthcare system",
-# affiliation == "va hsr&d" ~ "va hsrd",
-# affiliation == "va long beach healthcare system" ~ "long beach va healthcare system",
-# affiliation == "va manchester medical center" ~ "manchester va medical center",
-# affiliation == "va medical center new orleans" ~ "new orleans va medical center",
-# affiliation == "va montana health care system" ~ "montana va health care system",
-# affiliation == "va northwest network (visn 20)" ~ "va northwest network 20",
-# affiliation == "va palo alto health system" ~ "palo alto va health system",
-# affiliation == "va portland health care system" ~ "portland va health care system",
-# affiliation == "va puget sound health care system" ~ "puget sound va health care system",
-# affiliation == "va va hospital" ~ "va hospital",
-# affiliation == "va visn 20 northwest network" ~ "va northwest network 20",
-# affiliation == "va washington dc health care system" ~ "va washington dc health care system",
-# affiliation == "veterans ' integrated service network (visn) 7" ~ "veterans ' integrated service network 7",
-# affiliation == "veterans affairs nebraska-western iowa health care system" ~ "nebraska-western iowa veterans affairs health care system",
-# affiliation == "veterans integrated service network visn 7" ~ "veterans ' integrated service network 7",
-# affiliation == "veterans' integrated service network (visn) 7" ~ "veterans ' integrated service network 7",
-# affiliation == "washington dc va health care system" ~ "va washington dc health care system",
-# affiliation == "department of the interior bureau land management" ~ "bureau land management",
-# affiliation == "department of the interior bureau of land management" ~ "bureau land management",# affiliation == "kauai national wildlife refuge complex" ~ "kauai national wildlife refuge complex",
-# affiliation == "retired us fish and wildlife service" ~ "us fish and wildlife service retired",
-# affiliation == "retired usgs" ~ "usgs retired",
-# affiliation == "us fish and wildlife service (retired)" ~ "us fish and wildlife service retired",
-# affiliation == "usgs (emeritus)" ~ "usgs emeritus",
-# affiliation == "qijian song usda-ars" ~ "usda ars",
-# affiliation == "usgs (retired)" ~ "usgs retired",
-# affiliation == "usgs (usgs)" ~ "usgs",
-# affiliation == "usgs emeritus" ~ "usgs emeritus",
-# affiliation == "usgs retired" ~ "usgs retired",
-# affiliation == "epa (epa)" ~ "epa",
-# affiliation == "epa (orise)" ~ "epa orise",
-# affiliation == "epa (retired" ~ "epa retired",
-# affiliation == "epa (retired)" ~ "epa retired",
-# affiliation == "orise epa" ~ "epa orise",
-# affiliation == "goddard institute for space studies (nasa)" ~ "nasa goddard institute for space studies",
-# affiliation == "nasa goddard institute for space studies" ~ "nasa goddard institute for space studies",
-# affiliation == "smithsonian center for folklife and cultural heritage" ~ "smithsonian center for folklife and cultural heritage",affiliation == "smithsonian center for folklife and cultural heritage" ~ "smithsonian center for folklife and cultural heritage",
-# affiliation == "cibola national forest & national grasslands" ~ "cibola national forest",
-
-# affiliation == "european biological control laboratory (usda ars)" ~ "usda ars european biological control laboratory",
-# affiliation == "formerly usda ars nlae" ~ "formerly usda ars",
-# affiliation == "nez perce clearwater national forests" ~ "nez perce clearwater national forest",
-# affiliation == "retired usda ars" ~ "usda ars retired",
-# affiliation == "usda ars australian biological control laboratory" ~ "usda ars australian biocontrol laboratory",
-# affiliation == "usda ars (retired)" ~ "usda ars retired",
-# affiliation == "usda ars aquatic animal health research center (aahrc)" ~ "usda ars aquatic animal health research center",
-# affiliation == "usda ars aquatic animal health research laboratory" ~ "usda ars aquatic animal health research center",
-# affiliation == "va caribbean health care system" ~ "caribbean va health care system",
-
-# affiliation == "connecticut sea grant (noaa)" ~ "connecticut sea grant",
-# affiliation == "connecticut sea grant college program" ~ "connecticut sea grant",
-# affiliation == "illinois indiana sea grant college program" ~ "illinois indiana sea grant",
-# affiliation == "maryland sea grant college" ~ "maryland sea grant",
-# affiliation == "maryland sea grant extension" ~ "maryland sea grant",
-# affiliation == "michigan sea grant extension" ~ "michigan sea grant",
-# affiliation == "national oceanic and atmopsheric administration (noaa)" ~ "national oceanic and atmospheric association",
-# affiliation == "national oceanographic and atmospheric administration" ~ "noaa fisheries",
-# affiliation == "national oceanographic and atmospheric administration (noaa) fisheries" ~ "noaa fisheries",
-# affiliation == "noaa epp earth system sciences and remote sensing scholar" ~ "noaa epp earth system science and remote sensing technologies scholar",
-# affiliation == "noaa jpss program science office" ~ "noaa jpss program office",
-# affiliation == "noaa national severe storms laboratory" ~ "noaa national severe storm laboratory",
-# affiliation == "noaa nesdis center for satellite applications and research (star)" ~ "noaa nesdis center for satellite applications and research",
-# affiliation == "noaa office of marine and aviation operations (omao)" ~ "noaa office of marine and aviation operations",
-# affiliation == "noaa office of ocean exploration and research" ~ "noaa office of ocean exploration",
-# affiliation == "noaa office of ocean exploration and research (oer)" ~ "noaa office of ocean exploration",
-# affiliation == "noaa pacific islands fisheries center" ~ "noaa pacific islands fisheries science center",
-# affiliation == "75th ranger regiment headquarters" ~ "75th ranger regiment",
-# affiliation == "air force institution of technology" ~ "air force institute of technology",
-# affiliation == "air force life cycle management center" ~ "air force lifecycle management center",
-# affiliation == "air force technical applications center aftac" ~ "air force technical applications center",
-# affiliation == "ann arbor va health system" ~ "ann arbor va healthcare system",
-# affiliation == "army public health center (provisional)" ~ "army public health center",
-# affiliation == "atlanta veterans affairs health care system" ~ "atlanta va affairs healthcare system",
-# affiliation == "bay pines veterans affairs healthcare system" ~ "bay pines va healthcare system",
-# affiliation == "birmingham va health care services" ~ "birmingham va healthcare system",
-# affiliation == "boston veterans health administration" ~ "boston va healthcare system",
-# affiliation == "brook army medical center" ~ "brooke army medical center",# affiliation == "engineer research and development center erdc" ~ "engineer research and development center",
-# affiliation == "iowa city veterans affairs healthcare system" ~ "iowa city veterans affairs health center",
-# affiliation == "james a haley veterans affairs" ~ "james a hale va healthcare system",
-# affiliation == "james a haley veterans affairs healthcare system" ~ "james a hale va healthcare system",
-# affiliation == "james a haley veterans' hospital" ~ "james a hale va healthcare system",
-# affiliation == "james j peters veterans affairs medical center" ~ "james j peters va",
-# affiliation == "usda forest service" ~ "us forest service",
-# affiliation == "usda ars pollinating insects research unit" ~ "usda ars pollinating insect research unit",
-# affiliation == "new mexico veterans affairs health care system" ~ "new mexico va affairs healthcare system",
-# affiliation == "noaa office of ocean exploration and research engagement division" ~ "noaa office of ocean exploration",
-# affiliation == "northport veterans affairs medical center" ~ "northport va medical center",
-# affiliation == "oklahoma city department of veterans affairs medical center" ~ "oklahoma city va healthcare system",
-# affiliation == "phoenix va health care system" ~ "phoenix va healthcare system",
-# affiliation == "rocky mountain regional veterans affairs medical center" ~ "rocky mountain regional va healthcare system",
-# affiliation == "salem veterans affairs health care system" ~ "salem va healthcare system",
-# affiliation == "san antonio military medical center texas" ~ "san antonio military medical center",
-# affiliation == "san francisco veterans affairs health care system" ~ "san francisco va healthcare system",
-# affiliation == "u s army natural resources program on o'ahu" ~ "us army natural resources program oahu",
-# affiliation == "u s naval hospital" ~ "us naval hospital",
-
-# affiliation == "us army aeromedical research laboratory" ~ "us army aeromedical activity",
-# affiliation == "us army aeromedical research laboratory (usaarl)" ~ "us army aeromedical activity",
-# affiliation == "us army armaments research development and engineering center" ~ "us army armament research and development center",
-# affiliation == "us army ccdc army research laboratory (arl)" ~ "us army ccdc research laboratory",
-# affiliation == "us army ccdc sc" ~ "us army ccdc center",
-# affiliation == "us army ccdc soldier center" ~ "us army ccdc center",
-# affiliation == "us army combat capabilities development com " ~ "us army combat capabilities development com",
-# affiliation == "us army combat capabilities development command army research laboratory" ~ "us army ccdc research laboratory",
-# affiliation == "us army combat capabilities development command chemical biological center" ~ "us army ccdc chemical biological center",
-# affiliation == "us army criminal investigation laboratory" ~ "us army criminal investigation command",
-# affiliation == "us army criminal investigation laboratorydefense forensic science center" ~ "us army criminal investigation command",
-# affiliation == "us army institute of surgical re search" ~ "us army institute of surgical research",
-# affiliation == "us army maneuver center of excellence (mcoe)" ~ "us army maneuver center of excellence",
-# affiliation == "us army medical materiel development activity" ~ "us army medical material development activity",
-# affiliation == "us army natick research" ~ "us army natick rd&e cent",
-# affiliation == "us army natick research and development command" ~ "us army natick rd&e cent",
-# affiliation == "us army natural resources program on o'ahu" ~ "us army natural resources program oahu",
-# affiliation == "us army rdecom ardec" ~ "us army rde command",
-# affiliation == "us army reserve" ~ "us army reserves",
-# affiliation == "us combat capabilities development command army research laboratory" ~ "us army ccdc research laboratory",
-# affiliation == "us naval academy (md)" ~ "us naval academy",
-# affiliation == "us navy bureau of medicine and surgery (bumed)" ~ "us navy bureau of medicine and surgery",
-# affiliation == "usaf dental evaluation and consultation service (decs)" ~ "usaf dental evaluation and consultation service",
-# affiliation == "usaf reserve" ~ "usaf reserves",
-# affiliation == "usaf school of aerospace medicine (sme)" ~ "usaf school of aerospace medicine",
-# affiliation == "usarmy combat capabilities development command chemical biological center" ~ "us army ccdc chemical biological center",
-# affiliation == "va caribbean healthcare system" ~ "caribbean va health care system",
-# affiliation == "va connecticut healthcare system" ~ "connecticut va healthcare system",
-# affiliation == "va health care system" ~ "va healthcare system",
-# affiliation == "va north texas healthcare system" ~ "north texas va healthcare system",
-# affiliation == "veterans affairs northern california healthcare system" ~ "northern california va healthcare system",
-# affiliation == "veterans affairs tennessee valley health care system" ~ "tennessee valley va healthcare system",
-# affiliation == "vha office of veterans access to care" ~ "va office of veterans access to care",
-
-# affiliation == "white river junction veterans affairs medical center" ~ "white river junction va medical center",
-# affiliation == "womack army med ical center" ~ "womack army medical center",
-# affiliation == "national energy research scientific computing center (nersc)" ~ "national energy research scientific computing center",
-# affiliation == "nevada national security sites" ~ "nevada national security site",
-# affiliation == "nevada national security sites (nnss)" ~ "nevada national security site",
-# affiliation == "agency for healthcare research and quality" ~ "agency for health care research & quality",
-# affiliation == "agency for healthcare research and quality (ahrq)" ~ "agency for health care research & quality",
-# affiliation == "agency for healthcare research and quality evidence based practice centers program" ~ "agency for health care research & quality",
-# affiliation == "agency for toxic substances and disease registry (atsdr)" ~ "agency for toxic substances and disease registry",
-# affiliation == "epidemic intelligence service cdc" ~ "epidemic intelligence service",
-# affiliation == "epidemic intelligence service officer" ~ "epidemic intelligence service",
-# affiliation == "national institute on alcohol abuse and alcoholism (niaaa)" ~ "national institute on alcohol abuse and alcoholism",
-# affiliation == "us public health service (usphs)" ~ "us public health service",
-# affiliation == "us public health service commissioned corps" ~ "us public health service",
-
-# affiliation == "network of the national library of medicine region 4" ~ "network of the national library of medicine",
-
-# affiliation == "office of the us global aids coordinator and health diplomacy" ~ "office of the us global aids coordinator",
-# affiliation == "sauti program|usaid grantee" ~ "sauti program usaid grantee",
-# affiliation == "usaid regional development mission for asia" ~ "usaid regional development mission asia",
-# affiliation == "1va salt lake city health care system" ~ "salt lake city va healthcare system",
-# affiliation == "ann arbor va healthcare" ~ "ann arbor va healthcare system",
-# affiliation == "atlanta va geriatric research education and clinical center (grecc)" ~ "atlanta va geriatric research education and clinical center",
-# affiliation == "atlanta va health care system" ~ "atlanta va healthcare system",
-# affiliation == "atlanta veterans affairs healthcare system" ~ "atlanta va affairs healthcare system",
-# affiliation == "baltimore veterans affairs hospital" ~ "baltimore va hospital",
-# affiliation == "baltimore veterans affairs medical center" ~ "baltimore va hospital",
-# affiliation == "bay pines veterans health system" ~ "bay pines va healthcare system",
-# affiliation == "birmingham va health care system" ~ "birmingham va healthcare system",
-# affiliation == "birmingham veterans affairs healthcare system (bvahs)" ~ "birmingham veterans affairs health care system",
-# affiliation == "birmingham veterans affairs medical center" ~ "birmingham veterans affairs health care system",
-# affiliation == "boston veteran administration healthcare system" ~ "boston va healthcare system",
-# affiliation == "boston veterans administration healthcare" ~ "boston va healthcare system",
-# affiliation == "butler va health care system" ~ "butler va healthcare system",
-# affiliation == "butler va healthcare" ~ "butler va healthcare system",
-# affiliation == "center for veterans research and education" ~ "center for veterans research & education",
-# affiliation == "central arkansas va health care system" ~ "central arkansas va healthcare system",
-# affiliation == "central texas va health care system" ~ "central texas va healthcare system",
-# affiliation == "central texas veterans health care system" ~ "central texas va healthcare system",
-# affiliation == "central texas veterans health system" ~ "central texas va healthcare system",
-# affiliation == "central texas veterans healthcare system" ~ "central texas va healthcare system",
-# affiliation == "central virginia veterans healthcare system" ~ "central virginia va health care system",
-# affiliation == "columbia va health care system" ~ "columbia va healthcare system",
-# affiliation == "connecticut veteran health system" ~ "connecticut va healthcare system",
-# affiliation == "connecticut veteran healthcare system" ~ "connecticut va healthcare system",
-# affiliation == "connecticut veterans legal center" ~ "connecticut va healthcare system",
-# affiliation == "corporal michael crescenz vha medical center" ~ "corporal michael crescenz va medical center",
-# affiliation == "corporal michael j crescenz va medical center" ~ "corporal michael crescenz va medical center",
-# affiliation == "corporal michael j crescenz vamc" ~ "corporal michael crescenz va medical center",
-# affiliation == "corporal michael j crescenz veterans affairs medical center" ~ "corporal michael crescenz va medical center",
-# affiliation == "dod va extremity trauma and amputation center of excellence" ~ "dod va extremity trauma & amputation center of excellence",
-# affiliation == "durham va health care system" ~ "durham va healthcare system",
-# affiliation == "durham va healthcare system duram" ~ "durham va healthcare system",
-# affiliation == "eastern kansas veteran affair healthcare system" ~ "eastern kansas va healthcare system",
-# affiliation == "eastern kansas veteran healthcare system" ~ "eastern kansas va healthcare system",
-# affiliation == "edward hines jr veterans affairs medical center" ~ "edward hines jr va hospital",
-# affiliation == "edward hines jr veterans hospital" ~ "edward hines jr va hospital",
-# affiliation == "finger lakes va health care system" ~ "finger lakes va healthcare system",
-# affiliation == "greater los angeles va health system" ~ "greater los angeles va healthcare system",
-# affiliation == "greater los angeles veterans healthcare system" ~ "greater los angeles va healthcare system",
-# affiliation == "greenville va health care center" ~ "greenville va healthcare center",
-# affiliation == "gulf coast veterans health care system" ~ "gulf coast va healthcare system",
-# affiliation == "gulf coast veterans healthcare system in biloxi" ~ "gulf coast va healthcare system",
-
-# affiliation == "iowa city va health care system" ~ "iowa city va healthcare system",
-# affiliation == "iowa city veterans health care system" ~ "iowa city veterans affairs health center",
-# affiliation == "james a hale veterans f hospital" ~ "james a hale va healthcare system",
-# affiliation == "james a haley va hospital and clinics" ~ "james a haley va hospital",
-# affiliation == "james a haley veterans administration" ~ "james a hale va healthcare system",
-# affiliation == "james j peters va medical research center" ~ "james j peters va",
-# affiliation == "kansas city veterans affair medical center" ~ "kansas city va healthcare system",
-# affiliation == "kansas city veterans affairs healthcare system" ~ "kansas city va healthcare system",
-# affiliation == "lexington va health care system" ~ "lexington va healthcare system",
-# affiliation == "lexington va healthcare" ~ "lexington va healthcare system",
-# affiliation == "lexington veterans affairs healthcare system" ~ "lexington va healthcare system",
-# affiliation == "louis stokes cleveland va medical centers" ~ "louis stokes cleveland va medical center",
-# affiliation == "louis stokes cleveland va medical centre" ~ "louis stokes cleveland va medical center",
-# affiliation == "manhattan veterans affairs" ~ "montana va healthcare system",
-
-# affiliation == "memphis veteran administration hospital" ~ "memphis va hospital",
-# affiliation == "memphis veterans affairs center" ~ "memphis va hospital",
-# affiliation == "michael e debakey va medican center" ~ "michael e debakey va medical center",
-# affiliation == "michael e debakey veterans affairs medical center" ~ "michael e debakey veterans affairs hospital",
-# affiliation == "military and veteran microbiome consortium for research and education (mvm core)" ~ "military and veteran microbiome consortium for research and education",
-# affiliation == "military and veteran microbiome: consortium for research and education (mvm core)" ~ "military and veteran microbiome consortium for research and education",
-# affiliation == "minneapolis va health care center" ~ "minneapolis va healthcare system",
-# affiliation == "montana va health care system" ~ "montana va healthcare system",
-# affiliation == "montana veteran affairs health care system" ~ "montana va healthcare system",
-# affiliation == "nebraska western iowa veterans affairs health care system" ~ "nebraska western iowa va health care system",
-# affiliation == "new mexico va health care services" ~ "new mexico va healthcare system",
-# affiliation == "new mexico veterans affairs healthcare system" ~ "new mexico va affairs healthcare system",
-# affiliation == "new york harbor veterans health affairs" ~ "new york harbour va healthcare system",
-# affiliation == "new york harbour veterans affairs healthcare system new york city" ~ "new york harbour va healthcare system",
-# affiliation == "northport veterans affairs hospital" ~ "northport va medical center",
-# affiliation == "oklahoma city department of veterans health care system" ~ "oklahoma city va healthcare system",
-# affiliation == "oklahoma city va health care system" ~ "oklahoma city va healthcare system",
-# affiliation == "oklahoma city veterans affairs health care system" ~ "oklahoma city va healthcare system",
-# affiliation == "oklahoma city veterans affairs medical centercity veterans affairs medical center" ~ "oklahoma city va healthcare system",
-# affiliation == "patton veterans project" ~ "patton veterans film project",
-# affiliation == "phoenix va health care center" ~ "phoenix va healthcare system",
-# affiliation == "portland va health care system" ~ "portland va healthcare system",
-# affiliation == "ralph h johnson va medical center" ~ "ralph h johnson va health care system",
-# affiliation == "robley rex veterans medical center" ~ "robley rex veterans affairs medical center",
-# affiliation == "rocky mountain regional va medical system va" ~ "rocky mountain regional va healthcare system",
-# affiliation == "salem va health care system" ~ "salem va healthcare system",
-# affiliation == "salem veterans affair medical center" ~ "salem va healthcare system",
-# affiliation == "salisbury va healthcare system in salisbury" ~ "salisbury va health care system",
-# affiliation == "salt lake city va health care system" ~ "salt lake city va healthcare system",
-# affiliation == "san francisco va health care system" ~ "san francisco va healthcare system",
-# affiliation == "san francisco veterans affairs healthcare system" ~ "san francisco va healthcare system",
-# affiliation == "south texas veterans hcs" ~ "south texas veterans healthcare system",
-# affiliation == "south texas veterans health care system" ~ "south texas veterans healthcare system",
-# affiliation == "south texas veterans health san antonio" ~ "south texas veterans healthcare system",
-# affiliation == "south texas veterans healthcare administration" ~ "south texas veterans healthcare system",
-# affiliation == "southeast louisiana veterans affairs healthcare system" ~ "southeast louisiana va healthcare system",
-# affiliation == "southeast louisiana veterans health care" ~ "southeast louisiana va healthcare system",
-# affiliation == "southeast louisiana veterans health care system" ~ "southeast louisiana va healthcare system",
-# affiliation == "southern arizona va health care system" ~ "southern arizona va healthcare system",
-# affiliation == "southern arizona va health system" ~ "southern arizona va healthcare system",
-# affiliation == "tennessee valley veterans affairs geriatric research education clinical center" ~ "tennessee valley va geriatric research education clinical center",
-# affiliation == "tennessee valley veterans affairs geriatric research education clinical center (grecc)" ~ "tennessee valley va geriatric research education clinical center",
-# affiliation == "texas valley coastal bend veterans health care system" ~ "texas valley coastal bend va healthcare system",
-# affiliation == "texas valley costal bend veterans affairs (va)" ~ "texas valley coastal bend va healthcare system",
-# affiliation == "va ann arbor center for clinical management research health services research and development center of innovation" ~ "va ann arbor center for clinical management research",
-# affiliation == "va ann arbor health care system" ~ "ann arbor va healthcare system",
-# affiliation == "va ann arbor healthcare system" ~ "ann arbor va healthcare system",
-# affiliation == "va capitol health care network" ~ "capitol va healthcare network",
-# affiliation == "va capitol health care system" ~ "capitol va healthcare network",
-# affiliation == "va capitol healthcare network mental illness research education and clinical center" ~ "capitol va healthcare network",
-# affiliation == "va collaborative evaluation center (vace)" ~ "va collaborative evaluation center",
-# affiliation == "va connecticut health system" ~ "connecticut va healthcare system",
-# affiliation == "va connicticut healthcare system" ~ "connecticut va healthcare system",
-# affiliation == "va eastern colorado health care system" ~ "eastern colorado va healthcare system",
-# affiliation == "va eastern colorado healthcare system" ~ "eastern colorado va healthcare system",
-# affiliation == "va eastern kansas healthcare system" ~ "eastern kansas va healthcare system",
-# affiliation == "va greater los angeles healthcare system" ~ "greater los angeles va healthcare system",
-# affiliation == "va loma linda health care system" ~ "loma linda va healthcare system",
-# affiliation == "va loma linda healthcare system" ~ "loma linda va healthcare system",
-# affiliation == "va montana healthcare system" ~ "montana va healthcare system",
-# affiliation == "va national teleoncology program" ~ "va national teleoncology",
-# affiliation == "va nebraska western iowa health care system" ~ "nebraska western iowa va health care system",
-# affiliation == "va nebraska western iowa health care system omaha division" ~ "nebraska western iowa va health care system",
-# affiliation == "va nebraska western iowa healthcare system" ~ "nebraska western iowa va health care system",
-# affiliation == "va new england health care system" ~ "new england va healthcare system",
-# affiliation == "va new england healthcare system" ~ "new england va healthcare system",
-# affiliation == "va new england mental illness research and education center" ~ "va new england mental illness",
-# affiliation == "va new england mirecc" ~ "va new england mental illness",
-# affiliation == "va new york harbor healthcare" ~ "va new york harbor health care system",
-# affiliation == "va nj health care system" ~ "nj va healthcare system",
-# affiliation == "va nj healthcare system" ~ "nj va healthcare system",
-# affiliation == "va north texas health care system" ~ "north texas va healthcare system",
-# affiliation == "va northeast ohio health care" ~ "northeast ohio va healthcare system",
-# affiliation == "va northeast ohio healthcare system" ~ "northeast ohio va healthcare system",
-# affiliation == "va northern ca health care system" ~ "northern ca va healthcare system",
-# affiliation == "va northern california" ~ "northern ca va healthcare system",
-# affiliation == "va northern california health care system" ~ "northern california va healthcare system",
-# affiliation == "va northern california healthcare system" ~ "northern california va healthcare system",
-# affiliation == "va office of analytics and business intelligence" ~ "va office of analytics and business informatics (oabi)",
-# affiliation == "va office of patient care" ~ "vha office of patient centered care & cultural transformation",
-# affiliation == "va office of patient care services" ~ "vha office of patient centered care & cultural transformation",
-# affiliation == "va office of patient centered care and cultural transformation" ~ "vha office of patient centered care & cultural transformation",
-# affiliation == "va office of research & development (ord)" ~ "va office of research and development",
-# affiliation == "va office of specialty care services (scs)" ~ "va office of specialty care services",
-# affiliation == "va pacific islands health care services community living center" ~ "pacific islands va healthcare system",
-# affiliation == "va pacific islands healthcare system" ~ "pacific islands va healthcare system",
-# affiliation == "va palo alto health care system" ~ "palo alto va healthcare system",
-# affiliation == "va palo alto healthcare system" ~ "palo alto va healthcare system",
-# affiliation == "va pittsburgh health care system" ~ "va pittsburg healthcare system",
-# affiliation == "va pittsburgh health services" ~ "va pittsburg healthcare system",
-# affiliation == "va pittsburgh healthcare center" ~ "va pittsburg healthcare system",
-# affiliation == "va providence health care system" ~ "providence va healthcare system",
-# affiliation == "providence veterans association medical center " ~ "providence veterans administration medical center ",
-# 
-# affiliation == "va providence healthcare" ~ "providence va healthcare system",
-# affiliation == "va puget sound health care system and visn 20 clinical resource hub" ~ "va puget sound health care center",
-# affiliation == "va puget sound health services research and development" ~ "va puget sound health care center",
-# affiliation == "va puget sound health system" ~ "va puget sound health care center",
-# affiliation == "va puget sound healthcare system" ~ "va puget sound health care center",
-# affiliation == "va salt lake city healthcare system" ~ "salt lake city va healthcare system",
-# affiliation == "va san diego healthcare system" ~ "san diego va healthcare system",
-# affiliation == "va sand diego healthcare system" ~ "san diego va healthcare system",
-# affiliation == "va serious mental illness treatment resource and evaluation center (smitrec)" ~ "va serious mental illness treatment resource and evaluation center",
-# affiliation == "va south central mental illness research education and clinic center" ~ "va south central mental illness research",
-# affiliation == "va south central mental illness research education and clinical center" ~ "va south central mental illness research",
-# affiliation == "va st louis health care system" ~ "st louis va healthcare system",
-# affiliation == "va st louis healthcare system" ~ "st louis va healthcare system",
-# affiliation == "va tennessee valley healthcare" ~ "va tennessee valley health system",
-# affiliation == "va tennessee valley healthcare system" ~ "tennessee valley va healthcare system",
-# affiliation == "va texas valley coastal bend health care system" ~ "texas valley coastal bend va healthcare system",
-# affiliation == "va texas valley coastal bend healthcare system" ~ "texas valley coastal bend va healthcare system",
-# affiliation == "va washington dc health care system" ~ "washington dc va healthcare system",
-# affiliation == "va washington dc healthcare system" ~ "washington dc va healthcare system",
-# affiliation == "va western new york health care system" ~ "western new york va healthcare system",
-# affiliation == "va western new york healthcare system" ~ "western new york va healthcare system",
-# affiliation == "veteran affairs ann arbor health care system" ~ "ann arbor va healthcare system",
-# affiliation == "veteran affairs ann arbor healthcare system" ~ "ann arbor va healthcare system",
-# affiliation == "veteran consulting and research" ~ "veteran consulting and research corp",
-# affiliation == "veterans afairs medical center" ~ "veterans affairs medical center",
-# affiliation == "veterans affairs center for integrated health care" ~ "veterans affairs center for integrated healthcare",
-# affiliation == "veterans affairs nebraska western iowa health care system" ~ "nebraska western iowa va health care system",
-# affiliation == "veterans affairs northern california health care system" ~ "northern california va healthcare system",
-# affiliation == "veterans affairs palo alto health care system" ~ "palo alto va healthcare system",
-# affiliation == "veterans affairs palo alto healthcare system" ~ "palo alto va healthcare system",
-# affiliation == "veterans affairs quality scholarship program" ~ "veterans affairs quality scholars program",
-# affiliation == "veterans affairs tennessee valley healthcare system" ~ "tennessee valley va healthcare system",
-# affiliation == "veterans emergency management evaluation center (vemec)" ~ "veterans emergency management evaluation center",
-# affiliation == "veterans engineering resource center (verc)" ~ "veterans engineering resource center",
-# affiliation == "vha" ~ "va",
-# affiliation == "vha health services research and development" ~ "va health services research and development",
-# affiliation == "vha national center for ethics in health care" ~ "va national center for ethics in health care",
-# affiliation == "vha national center for health promotion and disease prevention" ~ "va national center for health promotion and disease prevention",
-# affiliation == "vha national center for patient safety" ~ "va national center for patient safety",
-# affiliation == "vha national surgery office" ~ "va national surgery office",
-# affiliation == "vha office of health equity" ~ "va office of health equity",
-# affiliation == "vha office of mental health and suicide prevention" ~ "va office of mental health and suicide prevention",
-# affiliation == "vha pharmacy benefits management services" ~ "va pharmacy benefits management services",
-# affiliation == "visn 17 center for research on returning veterans" ~ "visn 17 center of excellence for research on returning war veterans",
-# affiliation == "washington d c veterans affairs medical center and heart center" ~ "washington dc va healthcare system",
-# affiliation == "washington dc va medical center" ~ "washington dc va healthcare system",
-# affiliation == "washington dc veterans medical center" ~ "washington dc va healthcare system",
-# affiliation == "west palm beach veterans affairs health care system" ~ "west palm beach va healthcare system",
-# affiliation == "william s middleton memorial veterans hospital" ~ "william s middleton va hospital",
-# affiliation == "william s middleton veterans health administration hospital" ~ "william s middleton va hospital",
-# affiliation == "biscayne national parknational park servicedepartment of the interior" ~ "biscayne national park",
-# affiliation == "national invasive species council (nisc) staff" ~ "national invasive species council",
-# affiliation == "national park of american samoa (npsa)" ~ "national park of american samoa",
-
-# affiliation == "sacramento national wildlife refuge complex" ~ "sacramento national wildlife refuge",
-# affiliation == "u s fish and wildlife service" ~ "us fish and wildlife service",
-# affiliation == "us geologic survey (usgs) geology" ~ "us geologic survey",
-# affiliation == "us of america usaid" ~ "usaid",
-# affiliation == "us geologico survey" ~ "us geologic survey",
-# affiliation == "usdi national park service" ~ "national park service",
-# affiliation == "usdoi national park service" ~ "national park service",
-# affiliation == "usgs wyoming montana water science center in helena" ~ "usgs wyoming montana water science center",
-# affiliation == "national health and environmental effects research lab (nheerl)" ~ "national health and environmental effects research laboratory",
-# affiliation == "nasa godard space flight center" ~ "nasa goddard spaceflight center",
-# affiliation == "nasa goddard space flight center" ~ "nasa goddard spaceflight center",
-# affiliation == "nasa goddard space flight center (gsfc" ~ "nasa goddard spaceflight center",
-# affiliation == "nasa hubble fellowship program sagan fellow" ~ "nasa hubble fellowship program",
-# affiliation == "nasa interdisciplinary consortia for astrobiology research (icar)" ~ "nasa interdisciplinary consortia for astrobiology research",
-# affiliation == "nasa nexus for exoplanet system science (nexss)" ~ "nasa nexus for exoplanet system science",
-# affiliation == "nasa nexus for exoplanetary system science: earths in other solar systems team" ~ "nasa nexus for exoplanet system science",
-# affiliation == "nasa postdoctoral program" ~ "nasa postdoctoral fellow",
-# affiliation == "nasa postdoctoral program (npp) fellow" ~ "nasa postdoctoral fellow",
-# affiliation == "nasa postdoctoral program fellow" ~ "nasa postdoctoral fellow",
-# affiliation == "nasa virtual planetary laboratory lead team" ~ "nasa virtual planetary laboratory",
-# affiliation == "nsf nasa center of chemical evolution" ~ "nsf nasa center for chemical evolution",
-# affiliation == "national ecological observation network (neon)" ~ "national ecological observatory network",
-
-# affiliation == "national solar observatory (nso)" ~ "national solar observatory",
-# affiliation == "national solar observatory sacramento peak" ~ "national solar observatory",
-# affiliation == "nsf nanosystems engineering research center for nanotechnology enabled water treatment (newt)" ~ "nsf nanosystems engineering research center on nanotechnology enabled water treatment",
-# affiliation == "federal emergency management agency's (fema)" ~ "federal emergency management agency",
-# affiliation == "federal housing finance agency (fhfa)" ~ "federal housing finance agency",
-# affiliation == "national invasive species council staff" ~ "national invasive species council",
-# affiliation == "national snow and ice data center (nsidc)" ~ "national snow and ice data center",
-# affiliation == "us general services administration (gsa)" ~ "us general services administration",
-# affiliation == "national museum of the american indian (nmai)" ~ "national museum of the american indian",
-# affiliation == "smithsonian conservation biology institute center for conservation education & sustainability (cces)" ~ "smithsonian conservation biology institute",
-
-
-)

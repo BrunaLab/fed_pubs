@@ -1,6 +1,6 @@
 lag_test_figs <- function(cat) {
 
-# library(janitor)
+library(janitor)
 
   
   
@@ -44,10 +44,6 @@ papers_all <- papers_all %>%
   # filter(PY<2025) %>% 
   filter(DT%in%papers_cat) %>% # KEEP the categories
   filter(!TI%in%papers_title) # EXCLUDE the titles
-
-
-
-
 
 
 
@@ -138,56 +134,90 @@ max(lag_data_24$counter_pub)
 max(lag_data_23$counter_pub)
 
 
-cumulative_lag_calc <- function(lag_data) {
+
+count_totals<-lag_data_23 |> group_by(PY,PM) |> tally()
+
+time_df_3<-expand_grid(upload_yr=seq(2023,max(lag_data_23$upload_yr),by=1),upload_mo=seq(1,12,by=1)) |> mutate(upload_month_counter=row_number())
+
+
+
+# THIS TELLS YOU HOW MANY OF THE ARTICLES WITH A GIVEN COVER MONTH 
+# HAVE BEEN INDEXED IF YOU SEARCH IN THAT COVER MONTH. IT IS AN INDICATOR
+# OF HOW MANY ARTICLES PUBLISHED BY A GIVEN MONTH YOU WILL FIND IF YOU SEARCH
+# THAT GIVEN MONTH. EG SOME ARTICLES WITH FEB COVER DATE WONT BE UPLOADED UNTIL
+# APRIL OR OCTOBER
+
+# THIS TELLS YOU THE UNDERESTIMATE IN PRODUCTIVTY TO DATE. 
+# HOW MUCH OF A YEARS PRODUCTIVITY TO SEARCH MONTH HAVE YOU CAPTURED
+
+# lag_data<-lag_data_23
+cumulative_lag_calc_alt <- function(lag_data) {
+  
   
   plot_data <- data.frame(
     "PY"=integer(),
-    "DT"=factor(),
-    "cover_month"=integer(),
+    "DT" = ordered(character(), levels = c("article", "review","note", "book chapter","all categories")),
+    "search_month"=integer(),
     "n_uploaded"=integer(),
     "n_published"=integer(),
     "perc_uploaded"=numeric())
   
-  for (z in 1:max(lag_data$lag)) {
+  
+  time_df_3<-expand_grid(upload_yr=seq(min(lag_data$upload_yr),max(lag_data_23$upload_yr),by=1),upload_mo=seq(1,12,by=1))
+  
+  
+  
+  add<-time_df_3 |> filter(upload_yr>min(lag_data$PY)) |> mutate(counter=row_number()+12)
+  
+  time_df_3<-time_df_3 |> left_join(add) |> 
+    mutate(counter=coalesce(counter,upload_mo)) |> 
+    mutate(counter=if_else(upload_yr<min(lag_data$PY),1,counter))
+  
+  lag_data<-lag_data |> left_join(time_df_3)
+  
+  
+  
+  PY<-lag_data %>% 
+    select(PY) %>% 
+    distinct()
+  
+  for (z in 1:max(lag_data$counter)) {
     
-    PY<-lag_data %>% 
-      select(PY) %>% 
-      distinct()
     
     cum_by_cover_month<-lag_data %>% 
-      filter(counter_pub<=z) %>% 
+      filter(counter_pub <= z) %>% 
       group_by(DT) %>% 
-      tally()
-    
-    cum_by_cover_month_all<-lag_data %>% 
-      filter(counter_pub<=z) %>% 
-      tally() %>% 
-      as_tibble() %>% 
-      mutate(DT="all categories")
-    
-    cum_by_cover_month<-bind_rows(cum_by_cover_month,cum_by_cover_month_all) %>% 
+      tally() |> 
+      adorn_totals("row",name="all categories") |>  # this from janotir adds the total of a column as new row. saves troble of binding row
       rename(n_published=n)
+    #   
+    # 
+    # cum_by_cover_month_all<-lag_data %>% 
+    #   # filter(counter_pub<=z) %>% 
+    #   # tally() %>% 
+    #   # as_tibble() %>% 
+    #   mutate(DT="all categories")
+    
+    # cum_by_cover_month<-bind_rows(cum_by_cover_month,cum_by_cover_month_all) %>% 
+    #   rename(n_published=n)
     
     cum_actually_uploaded<-lag_data %>% 
-      filter(counter_pub==z&lag==0|counter_pub<z&lag<z) %>% 
+      filter(counter<=z & counter_pub<=z) %>% 
       group_by(DT) %>% 
-      tally()
-    
-    cum_actually_uploaded_all<-lag_data %>% 
-      filter(counter_pub==z&lag==0|counter_pub<z&lag<z) %>% 
-      tally() %>% 
-      as_tibble() %>% 
-      mutate(DT="all categories")
-    
-    cum_actually_uploaded<-bind_rows(cum_actually_uploaded,cum_actually_uploaded_all) %>% 
+      tally() |> 
+      adorn_totals("row",name="all categories") |> 
       rename(n_uploaded=n)
     
+    
+    # cum_actually_uploaded<-bind_rows(cum_actually_uploaded,cum_actually_uploaded_all) %>% 
+    #   rename(n_uploaded=n)
+    # 
     data<-full_join(cum_actually_uploaded,cum_by_cover_month)
     
     data<-data %>% 
       mutate(perc_uploaded=n_uploaded/n_published*100) %>% 
       mutate(PY=PY$PY,
-             cover_month=z)
+             search_month=z)
     
     # data<-data.frame("PY"=PY,
     #                  "DT"=factor(),
@@ -205,7 +235,100 @@ cumulative_lag_calc <- function(lag_data) {
 return(plot_data)
 }
 
+# plot_data_23<-cumulative_lag_calc_alt(lag_data_23) |> filter(DT=="all categories")
+# plot_data_24<-cumulative_lag_calc_alt(lag_data_24) |> filter(DT=="all categories")
+# 
+# 
 
+# 
+# 
+# 
+
+# THIS VERSION TELLS YOU HOW MUCH OF THE YEARS PRODUCTIVITY HAVE BEEN INDEXED
+# BYA GIVEN SEARCH MONTH. IT TAKES INTO ACCOUNT THE LAG IN UPLOADING, EG
+# IF YOU SEARCH IN MAY YOU WILL NOT SEE SOME MAY ARTICLES YET BECAUSE
+# THEY ARE ONLY INDEXED IN JULY OR OCTOBER.
+
+# THIS ALLOWS YOU TO ESTIMATE END OF YEAR PRODUCTIVITY GIVEN MONTH OF SEARCH
+# BECAUSE THE % UNDERESTIMATE IUNCLUDES THOSE NOT YET INDEXED THAT SHOULD BE 
+
+# lag_data<-lag_data_23
+cumulative_lag_calc <- function(lag_data) {
+
+  plot_data <- data.frame(
+    "PY"=integer(),
+    "DT" = ordered(character(), levels = c("article", "review","note", "book chapter","all categories")),
+    "cover_month"=integer(),
+    "n_uploaded"=integer(),
+    "n_published"=integer(),
+    "perc_uploaded"=numeric())
+
+  for (z in 1:max(lag_data$counter_lag)) {
+
+    PY<-lag_data %>%
+      select(PY) %>%
+      distinct()
+
+    cum_for_yr<-lag_data %>%
+      # filter(counter_pub<=z) %>%
+      group_by(DT) %>%
+      tally() |> 
+      adorn_totals("row",name="all categories") |>  
+      rename(n_published=n)
+    # 
+    # cum_by_cover_month_all<-lag_data %>%
+    #   # filter(counter_pub<=z) %>%
+    #   tally() %>%
+    #   as_tibble() %>%
+    #   mutate(DT="all categories")
+    # 
+    # cum_by_cover_month<-bind_rows(cum_for_yr,cum_by_cover_month_all) %>%
+    #   rename(n_published=n)
+
+    cum_actually_uploaded_by_mo<-lag_data %>%
+      # filter(counter_pub==z&lag==0|counter_pub<z&lag<z) %>%
+      filter(counter_lag<=z) %>%
+      group_by(DT) %>%
+      tally() |> 
+      adorn_totals("row",name="all categories") |>  
+      rename(n_uploaded=n)
+    # 
+    # cum_actually_uploaded_all<-lag_data %>%
+    #   filter(counter_pub==z&lag==0|counter_pub<z&lag<z) %>%
+    #   tally() %>%
+    #   as_tibble() %>%
+    #   mutate(DT="all categories")
+    # 
+    # cum_actually_uploaded<-bind_rows(cum_actually_uploaded,cum_actually_uploaded_all) %>%
+    #   rename(n_uploaded=n)
+
+    data<-full_join(cum_for_yr,cum_actually_uploaded_by_mo)
+
+    data<-data %>%
+      mutate(perc_uploaded=n_uploaded/n_published*100) %>%
+      mutate(PY=PY$PY,
+             cover_month=z)
+
+    # data<-data.frame("PY"=PY,
+    #                  "DT"=factor(),
+    #                  "cover_month"=z,
+    #                  "cum_actually_uploaded"=n_uploaded,
+    #                  "cum_by_cover_month"=n_published,
+    #                  "perc_uploaded"=perc_uploaded)
+    plot_data<-add_row(plot_data,data)
+
+  }
+
+
+  plot_data<-plot_data %>%
+    filter(perc_uploaded!="NaN")
+  return(plot_data)
+}
+
+# ESTIMATE OF YEAR --------------------------------------------------------
+
+
+# THIS ALLOWS YOU TO ESTIMATE YEARS PRODUCTIVITY GIVEN MONTH OF SEARCH
 plot_data_23<-cumulative_lag_calc(lag_data_23)
 plot_data_24<-cumulative_lag_calc(lag_data_24) 
 
@@ -214,49 +337,14 @@ months<-as.data.frame(month.abb) %>%
   mutate(month_2=row_number())
 
 plot_data<-bind_rows(plot_data_23,plot_data_24) %>% 
-  mutate(month_2=cover_month) %>% 
-  mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
-  mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
-  mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
-  left_join(months) %>% 
+  # mutate(month_2=cover_month) %>% 
+  # mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  # mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  # mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  # left_join(months) %>% 
   mutate(cover_month_2=paste(cover_month," (",month.abb," ",PY,")",sep="")) %>% 
   mutate(perc_missing=100-perc_uploaded)
 
-# 
-# lag_plot_n<-plot_data %>% 
-#   filter(PY==2024) %>% 
-#   # filter(DT=="all categories") %>% 
-#   pivot_longer(c(n_uploaded,n_published), names_to = "category", values_to = "count") %>% 
-#   mutate(PY=as.factor(PY)) %>%
-#   ggplot(aes(x=cover_month, y=count,group=category,color=category,shape=category)) +
-#   scale_color_brewer(palette="Paired")+
-#   # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
-#   # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
-#   labs(x = "Month of Search", size=5)+
-#   labs(y = "Publications Indexed (%) ", size=5)+
-#   geom_line() + 
-#   geom_point(size=0.1) + 
-#   facet_wrap(~DT,  ncol=1)+
-#   # geom_point()+
-#   # expand_limits(y = 0)+
-#   theme_classic()+
-#   # scale_x_continuous( breaks=seq(1,12,by=1))+
-#   # scale_y_continuous(expand = c(0, 0), breaks=seq(0,(max(pubs_mo %>% select(n))+5000),by=2500))+
-#   theme(axis.text.y = element_text(size = 8))+
-#   theme(axis.text.x =element_text(size = 8))+
-#   theme(axis.title.y = element_text(size = 10))+
-#   theme(axis.title.x =element_text(size = 10))+
-#   # scale_y_continuous(expand = c(0, 0), n.breaks = 20, limits = c(0, max(pubs_mo %>% select(n))+500))+
-#   scale_y_continuous(n.breaks = 10, limits = c(30,100))+
-#   # scale_x_continuous(n.breaks = 20, limits = c(0,60))+
-#   scale_x_continuous(breaks = seq(0,15,by=3), limits = c(0,15),expand = c(0,0))+
-#   geom_hline(yintercept = 98, linetype = "dashed", color = "darkgray", size = 0.3)+
-#   geom_hline(yintercept = 90, linetype = "dashed", color = "darkgray", size = 0.3)+
-#   geom_hline(yintercept = 100, linetype = "dashed", color = "darkgray", size = 0.3)+
-#   # geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
-#   geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.3)+
-#   geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.3)
-# 
 
 
 
@@ -265,7 +353,7 @@ lag_plot1<-plot_data %>%
   mutate(PY=as.factor(PY)) %>%
   ggplot(aes(x=cover_month, y=perc_missing,group=PY,color=PY,shape=PY)) +
   scale_color_brewer(palette="Paired")+
-    # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
+  # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
   # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
   labs(x = "Month of Search", size=5)+
   labs(y = "Published articles yet to be indexed (%)", size=5)+
@@ -282,21 +370,30 @@ lag_plot1<-plot_data %>%
   theme(axis.title.y = element_text(size = 10))+
   theme(axis.title.x =element_text(size = 10))+
   # scale_y_continuous(expand = c(0, 0), n.breaks = 20, limits = c(0, max(pubs_mo %>% select(n))+500))+
-  scale_y_continuous(n.breaks = 10, limits = c(0,60))+
+  scale_y_continuous(n.breaks = 10, limits = c(0,90))+
   # scale_x_continuous(n.breaks = 20, limits = c(0,60))+
-  scale_x_continuous(breaks = seq(0,15,by=3), limits = c(0,15),expand = c(0,0))+
-  geom_hline(yintercept = 2, linetype = "dashed", color = "darkgray", size = 0.3)+
+  # scale_x_continuous(breaks = seq(1,max(plot_data$cover_month),by=3), limits = c(0,max(plot_data$cover_month)),expand = c(0,0))+
+  scale_x_continuous(breaks = seq(1,18,by=1), limits = c(0.8,18),expand = c(0,0))+
+  geom_hline(yintercept = 2.5, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 5, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 0, linetype = "solid", color = "darkgray", size = 0.3)+
   geom_hline(yintercept = 10, linetype = "dashed", color = "darkgray", size = 0.3)+
   # geom_hline(yintercept = 100, linetype = "dashed", color = "darkgray", size = 0.3)+
   # geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
   geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.3)+
   geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.3)
 
+lag_plot1
+
+
+
 plot_data2<-plot_data %>% 
   filter(DT=="all categories") %>% 
   # arrange(desc(PY),desc(month_2)) %>% 
   mutate(cover_month_2=as.factor(cover_month_2)) %>% 
   mutate(cover_month_2=fct_reorder(cover_month_2,cover_month))
+
+plot_data2
 
 plot_data2$cover_month_2
 
@@ -326,10 +423,10 @@ lag_plot2<-plot_data2 %>%
   theme(axis.text.x =element_text(size = 8,angle=0,hjust=-0.1))+
   theme(axis.title.y = element_text(size = 10))+
   theme(axis.title.x =element_text(size = 10))+
-  scale_y_continuous(n.breaks = 20, limits = c(0,70))+
+  scale_y_continuous(n.breaks = 20, limits = c(0,90))+
   # theme(legend.title=element_blank())+
   guides(fill = guide_legend(title = "Year of Publication"))+
-  scale_x_continuous(breaks = seq(0,24,by=1), limits = c(0,24),expand = c(0,0))+
+  scale_x_continuous(breaks = seq(1,24,by=1), limits = c(0.8,24),expand = c(0,0))+
   geom_hline(yintercept = 10, linetype = "dotted", color = "darkgray", size = 0.3)+
   geom_hline(yintercept = 5, linetype = "dashed", color = "darkgray", size = 0.3)+
   geom_hline(yintercept = 2.5, linetype = "dashed", color = "darkgray", size = 0.3)+
@@ -345,18 +442,18 @@ lag_plot2<-plot_data2 %>%
   annotate("text", x = 15.5, y = 30,
            label = "Following Year",
            size=3)
-  # geom_label(aes(label = `Cover Year`))
-  # geom_label(data = plot_data %>% filter(perc_uploaded>99.99999), aes(label = as.numeric(`Cover Year`))
-           # position="jitter",
-           # nudge_y = 0.8,
-           # nudge_x = 0.55,
-           # size =3.5,
-           # fill=NA,
-           # border.color = "white")
+# geom_label(aes(label = `Cover Year`))
+# geom_label(data = plot_data %>% filter(perc_uploaded>99.99999), aes(label = as.numeric(`Cover Year`))
+# position="jitter",
+# nudge_y = 0.8,
+# nudge_x = 0.55,
+# size =3.5,
+# fill=NA,
+# border.color = "white")
 # label.size = unit(0,"mm")
 # gghighlight(min(n) < 50)
-  # gghighlight(`Cover Year`==2023, line_label_type = c("ggrepel_text"))
-
+# gghighlight(`Cover Year`==2023, line_label_type = c("ggrepel_text"))
+lag_plot2
 
 all_lag_data<-bind_rows(lag_data_23,lag_data_24)
 summary_counts<-all_lag_data %>% 
@@ -368,9 +465,150 @@ summary_counts<-all_lag_data %>%
   mutate(perc=n/total*100) %>%
   arrange(PY)
 
+
+
+# estimate by month -------------------------------------------------------
+
+
+
+
+# THIS TELLS YOU THE UNDERESTIMATE IN PRODUCTIVTY TO GIVEN SEARCH MONTH (NOT ALL FROM THAT MONTH AND PRIOR UPLOADED YT)
+plot_data_23<-cumulative_lag_calc_alt(lag_data_23)
+plot_data_24<-cumulative_lag_calc_alt(lag_data_24)
+
+
+months<-as.data.frame(month.abb) %>% 
+  mutate(month_2=row_number())
+
+plot_data<-bind_rows(plot_data_23,plot_data_24) %>%
+  # mutate(month_2=search_month) %>% 
+  # mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  # mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  # mutate(month_2=if_else(month_2>12,month_2-12,month_2)) %>% 
+  # left_join(months) %>% 
+  # mutate(search_month=paste(search_month," (",month.abb," ",PY,")",sep="")) %>% 
+  mutate(perc_missing=100-perc_uploaded) 
+
+
+
+
+lag_plot1<-plot_data %>% 
+  # filter(PY<=2024) %>% 
+  mutate(PY=as.factor(PY)) %>%
+  ggplot(aes(x=search_month, y=perc_missing,group=PY,color=PY,shape=PY)) +
+  scale_color_brewer(palette="Paired")+
+  # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
+  # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
+  labs(x = "Month of Search", size=5)+
+  labs(y = "Published articles yet to be indexed (%)", size=5)+
+  geom_line() + 
+  geom_point(size=0.1) + 
+  facet_wrap(~DT,  ncol=1)+
+  # geom_point()+
+  # expand_limits(y = 0)+
+  theme_classic()+
+  # scale_x_continuous( breaks=seq(1,12,by=1))+
+  # scale_y_continuous(expand = c(0, 0), breaks=seq(0,(max(pubs_mo %>% select(n))+5000),by=2500))+
+  theme(axis.text.y = element_text(size = 8))+
+  theme(axis.text.x =element_text(size = 8))+
+  theme(axis.title.y = element_text(size = 10))+
+  theme(axis.title.x =element_text(size = 10))+
+  # scale_y_continuous(expand = c(0, 0), n.breaks = 20, limits = c(0, max(pubs_mo %>% select(n))+500))+
+  scale_y_continuous(n.breaks = 10, limits = c(0,90))+
+  # scale_x_continuous(n.breaks = 20, limits = c(0,60))+
+  # scale_x_continuous(breaks = seq(1,max(plot_data$cover_month),by=3), limits = c(0,max(plot_data$cover_month)),expand = c(0,0))+
+  scale_x_continuous(breaks = seq(1,18,by=1), limits = c(0.8,18),expand = c(0,0))+
+  geom_hline(yintercept = 2.5, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 5, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 0, linetype = "solid", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 10, linetype = "dashed", color = "darkgray", size = 0.3)+
+  # geom_hline(yintercept = 100, linetype = "dashed", color = "darkgray", size = 0.3)+
+  # geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
+  geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.3)
+
 lag_plot1
+
+
+
+plot_data2<-plot_data %>% 
+  filter(DT=="all categories")
+# %>% 
+#   # arrange(desc(PY),desc(month_2)) %>% 
+#   mutate(cover_month_2=as.factor(cover_month_2)) %>% 
+#   mutate(cover_month_2=fct_reorder(cover_month_2,cover_month))
+
+plot_data2
+
+plot_data2$cover_month_2
+
+
+
+lag_plot2<-plot_data2 %>% 
+  filter(DT=="all categories") %>% 
+  rename(`Cover Year`=PY) %>% 
+  mutate(`Cover Year`=as.factor(`Cover Year`)) %>%
+  ggplot(aes(x=search_month, 
+             y=perc_missing,
+             group=`Cover Year`,
+             color=`Cover Year`,
+             shape=`Cover Year`)) +
+  scale_color_brewer(palette="Paired")+
+  # scale_color_viridis(discrete = TRUE,option="B", begin = 0.2, end = 0.9) +
+  # scale_color_manual(values=c(rep("lightgray",4),"#36648B","#8B0000"))+
+  labs(x = "Month of Search", size=5)+
+  labs(y = "Underestimate of articles published to date in focal year (%) \n(articles published but not yet indexed) ", size=5)+
+  geom_line() + 
+  geom_point(size=1.2) + 
+  # facet_wrap(~`Cover Year`,  ncol=1)+
+  # geom_point()+
+  # expand_limits(y = 0)+
+  theme_classic()+
+  theme(axis.text.y = element_text(size = 8))+
+  theme(axis.text.x =element_text(size = 8,angle=0,hjust=-0.1))+
+  theme(axis.title.y = element_text(size = 10))+
+  theme(axis.title.x =element_text(size = 10))+
+  scale_y_continuous(n.breaks = 20, limits = c(0,85))+
+  # theme(legend.title=element_blank())+
+  guides(fill = guide_legend(title = "Year of Publication"))+
+  scale_x_continuous(breaks = seq(1,24,by=1), limits = c(0.8,24),expand = c(0,0))+
+  geom_hline(yintercept = 10, linetype = "dotted", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 5, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 2.5, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_hline(yintercept = 0, linetype = "solid", color = "black", size = 0.3)+
+  # geom_hline(yintercept = 100, linetype = "solid", color = "darkgray", size = 0.3)+
+  # geom_vline(xintercept = 12, linetype = "dashed", color = "darkgray", size = 0.5)+
+  # geom_vline(xintercept = 6, linetype = "dashed", color = "darkgray", size = 0.3)+
+  # geom_vline(xintercept = 3, linetype = "dashed", color = "darkgray", size = 0.3)+
+  geom_vline(xintercept = 12, linetype = "dashed", color = "darkblue", size = 0.3)+
+  annotate("text", x = 7, y = 30,
+           label = "Focal Year ",
+           size=3)+
+  annotate("text", x = 15.5, y = 30,
+           label = "Following Year",
+           size=3)
+# geom_label(aes(label = `Cover Year`))
+# geom_label(data = plot_data %>% filter(perc_uploaded>99.99999), aes(label = as.numeric(`Cover Year`))
+# position="jitter",
+# nudge_y = 0.8,
+# nudge_x = 0.55,
+# size =3.5,
+# fill=NA,
+# border.color = "white")
+# label.size = unit(0,"mm")
+# gghighlight(min(n) < 50)
+# gghighlight(`Cover Year`==2023, line_label_type = c("ggrepel_text"))
 lag_plot2
-# summary_counts
+
+all_lag_data<-bind_rows(lag_data_23,lag_data_24)
+summary_counts<-all_lag_data %>% 
+  group_by(DT,PY) %>% 
+  tally() %>% 
+  group_by(PY) %>% 
+  mutate(total=sum(n)) %>% 
+  ungroup() %>% 
+  mutate(perc=n/total*100) %>%
+  arrange(PY)
 
 
 lag_data_summary<-bind_rows(plot_data_23,plot_data_24)

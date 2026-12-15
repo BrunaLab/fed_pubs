@@ -1,29 +1,17 @@
-make_figs_uni <- function(date,PM_max,PY_min_analyses,PY_max,author_position,cutoff) {
+make_figs_uni <- function(PM_max,PY_min_analyses,PY_max,author_position,cutoff,affils_searched_uni) {
 
-  library(tidyverse)
-library(janitor)
-library(data.table)
-
+  
   cat<-"uni"
   
 
   
-  if(date=="20250901"){
-    scopus_ids_searched<-read_csv("./data_clean/api_uni_affils_searched_2025-09-01.csv")
-  }
+
+    scopus_ids_searched<-read_csv(affils_searched_uni)
+
   
-  
-  if(date=="20251010"){
-    scopus_ids_searched<-read_csv("./data_clean/api_uni_affils_searched.csv")
-  }
-  
-  
-  if(date=="20260101"){
-    scopus_ids_searched<-read_csv("data_clean/api_uni_affils_searched.csv")
-  }
   
 
-# create folders for output -----------------------------------------------
+  # create folders for output -----------------------------------------------
 
 
 # setting up the main directory
@@ -37,7 +25,7 @@ sub_dir1 <- "summary_info"
 main_dir2 <- paste(main_dir1,"/",sub_dir1,sep="")
 
 # setting up the sub directory
-sub_dir2 <- paste(cat,date,sep="_")
+sub_dir2 <- cat
 # 
 # # check if sub directory exists 
 # if (file.exists(sub_dir2)){
@@ -243,7 +231,7 @@ pubs_mo_fig_cumulative_all_uni<-pubs_per_month_cumulative(pubs_mo,PY_max,cutoff)
 write_csv(as.data.frame(pubs_mo_fig_cumulative_all_uni[1]),paste(save_dir,"/","cumulative_pubs_monthly_uni.csv",sep=""))
 write_csv(as.data.frame(pubs_mo_fig_cumulative_all_uni[2]),paste(save_dir,"/","perc_change_uni.csv",sep=""))
 pubs_mo_cum_fig_uni<-pubs_mo_fig_cumulative_all_uni[3]
-
+pubs_mo_cum_fig_uni
 ggsave(paste(save_dir,"/","pubs_mo_cum_fig_uni.png",sep=""),
        width = 6, height = 5, units = "in",
        device='png', dpi=700)  
@@ -476,11 +464,11 @@ filter(PY > 2023)
 
 source("code/figs_uni/uni_n_decline_2.R")
 uni_n_decline_2_fig <- uni_n_decline_2(uni_n_decline)
-
-
-ggsave(paste(save_dir,"/","uni_n_decline_2.png",sep=""),
-       width = 6, height = 8, units = "in",
-       device='png', dpi=700)  
+uni_n_decline_2_fig
+# 
+# ggsave(paste(save_dir,"/","uni_n_decline_2.png",sep=""),
+#        width = 6, height = 8, units = "in",
+#        device='png', dpi=700)  
 
 
 
