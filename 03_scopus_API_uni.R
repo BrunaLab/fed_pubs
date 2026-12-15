@@ -1,4 +1,4 @@
-
+# maybe add? Caltech, Hopkins, Mit, Yale, Princeton
 
 # Universities ------------------------------------------------------------
 
@@ -13,49 +13,83 @@ library(future)
 
 
 
-api<-""
+api<-"2670632e6722467324869014c4d053ce"
 set_api_key(api)
 
 # date_folder_for_files<-"uni_20251010"
 # date_folder_for_files<-"uni_20251210"
-date_folder_for_files<-"uni_20260101"
+date_folder_for_files<-"uni_20261201_secondary"
+# date_folder_for_files<-"uni_20260101"
 
 # AFFILS ORIGINALLY SEARCHED
-affils_to_search_original<-read_csv("./data_clean/api_uni_affils_searched_2025-10-18.csv") %>% 
-  select(affil_id,uni) %>% 
-  distinct() %>% 
-  mutate(cat="original")
+affils_to_search_all<-read_csv("./data_clean/api_uni_affils_searched.csv") %>% 
+  distinct(affil_id,.keep_all=TRUE) |> 
+  mutate(uni=case_when(
+    uni=="minnesota" ~ "minn",
+    uni=="uscd"~ "ucsd",
+    .default = as.character(uni)
+  ) 
+  ) |> 
+  filter(affil_id!="60005745") |> # university of minnesota system
+  filter(affil_id!="60006602") |> # UW Tacoma
+  filter(affil_id!="60279025") |> # UW Tacoma Milgard School of Business
+  filter(affil_id!="60016643") |> # UW Bothel
+  filter(affil_id!="60031203")  # UC System
+  
 
-focal_uni<-affils_to_search_original %>% select(uni) %>% distinct() %>% filter(uni!="mass_general")
+affils_to_search_clean<-read_csv("./data_clean/affils_uni_clean_focal_only.csv") 
+inner_join(affils_to_search_all,affils_to_search_clean)
+anti_join(affils_to_search_all,affils_to_search_clean)
+scopus_info_uni_affils_to_id<-anti_join(affils_to_search_all,affils_to_search_clean)
+
+scopus_info_uni_affils
+  
+affils_to_search_main<-affils_to_search_all |> 
+  filter(affil_id!=123974342) |> # university of minnesota-twin cities (old code, leave fopr secondary)
+  filter(affil_id!=60015481) |> # university of washington
+  filter(affil_id!=132773693) |> # ucsd health science and va san diego healthcare 
+group_by(uni) |> 
+  slice_head(n=1)  
+
+affils_to_search_secondary<-anti_join(affils_to_search_all,affils_to_search_main)
+ 
+
+
+# affils_to_search_all<-affils_to_search_all |> anti_join(affils_to_search_main)
+
+
+
+focal_uni<-affils_to_search_all %>% select(uni) %>% distinct() %>% filter(uni!="mass_general")
+affils_to_search_main %>% select(uni) %>% distinct() %>% filter(uni!="mass_general")
+affils_to_search_secondary %>% select(uni) %>% distinct() %>% filter(uni!="mass_general")
 
 # FINAL LIST OF AFFILIATIONS FOUND IN DEC AFTER ANALYSIS
 
-affils_to_search_followup <- readRDS("data_clean/affils_df_clean_uni_20251210.rds") %>% 
-  select(affil_id, uni) %>% 
-  distinct() %>% 
+affils_to_search_all<-affils_to_search_all |> 
   filter(uni%in%focal_uni$uni) %>% 
-  arrange(uni) %>% 
-  mutate(cat="followup")
+  arrange(uni) 
 
 
-affils_to_search_all<-bind_rows(affils_to_search_original,affils_to_search_followup) %>% 
-  distinct() %>%
-  arrange(uni)
   
 
 # SOME NEW ONES AFTER MOST RECENT SEARCH. NEED ALL OF THESE FROM START TO PRESENT
 # May 4, 2026
-affils_to_search_followup_2 <- readRDS("data_clean/affils_df_clean_uni_20260101.rds") %>% 
+affils_to_search_followup_2 <- readRDS("data_clean/affils_df_clean_uni.rds") %>% 
   filter(uni%in%focal_uni$uni) %>% 
   select(affil_id, uni) %>%
-  distinct() %>%
+  distinct(affil_id,.keep_all=TRUE) |> 
   arrange(uni) %>%
   mutate(cat="followup") %>% 
-  anti_join(affils_to_search_all)
+  anti_join(affils_to_search_all,by=c("affil_id", "uni")) |> 
+  filter(affil_id!="60005745") |> # university of minnesota system
+  filter(affil_id!="60006602") |> # UW Tacoma
+  filter(affil_id!="60279025") |> # UW Tacoma Milgard School of Business
+  filter(affil_id!="60016643") |> # UW Bothel
+  filter(affil_id!="60031203")  # UC System
 # 
 # 
 affils_to_search_all<-bind_rows(affils_to_search_all,affils_to_search_followup_2) %>% 
-  distinct() 
+  distinct(affil_id,.keep_all=TRUE) 
 
 
 write_csv(affils_to_search_all,"data_clean/api_uni_affils_searched.csv")
@@ -85,8 +119,10 @@ search_term_over5K <- tibble(affil_id=
     60003711,
     60028548,
     60015481,
-    60005247)) 
+    60005247))
+
   
+
 
 
 # create the folders for download -----------------------------------------
@@ -160,11 +196,17 @@ library(future)
 
 
 # Prepare search grid
-# 
-search_term_1 <- anti_join(affils_to_search_all,search_term_over5K)
-search_term<-search_term_1$affil_id
+affils_to_search_all
 
-affils_to_search_followup_2
+
+search_term_1 <- anti_join(affils_to_search_all,search_term_over5K) |> 
+  distinct(affil_id)
+
+# search_term_over5K<-anti_join(affils_to_search_all,search_term_1)
+search_term<-search_term_1$affil_id
+# search_term<-affils_to_search_all$affil_id
+
+# affils_to_search_followup_2
 # search_term<-all_at_once_remaining$affil_id
 # search_term<-new_search_df$affil_id
 # search_term<-affils_to_search_followup_2$affil_id
@@ -172,11 +214,11 @@ affils_to_search_followup_2
 
 # search_term<-search_term[1330:length(search_term)]
 term<-seq_along(search_term)
-# search_term<-c(60005247)
+# search_term<-c(60075538)
 
 
-
-yr1 <- 2026
+20
+yr1 <- 2024
 yr2 <- 2026
 date_range <- seq(yr1, yr2)
 
@@ -187,7 +229,7 @@ search_df <- expand_grid(search_term, date_range) %>%
 
 # search_df<-new_search_df
 
-plan(multisession, workers = 2)  # Adjust based on API limits and CPU cores
+plan(multisession, workers = 3)  # Adjust based on API limits and CPU cores
 
 # Define processing function
 process_search <- function(row_data, api, date_folder_for_files) {
@@ -309,9 +351,9 @@ library(future)
 
 
 
+# search_term_over5K<-affils_to_search_all
 
-
-# 2019
+# Secondary >5k: 2020, 2021, 2022,2023,2024,2025, done: 2026
 pub_year <- 2026
 search_term <- c(search_term_over5K$affil_id)
 # search_term <-new_search_df$search_term
@@ -328,8 +370,16 @@ search_df <- expand_grid(search_term, months, date_range) %>%
   arrange(search_term, load_yr, load_mo) %>%
   mutate(row_id = row_number())
 
+# foo<-list.files("./data_raw/scopus_downloads/uni_20261201_secondary/papers/2026")
+# foo<-as.tibble(foo) |> separate_wider_delim(value,names=c("del1","del2","search_term","load_yr", "load_mo"),delim="_",too_few = "align_start",too_many = "drop") |> 
+#   select(-del1,-del2) |> 
+#   mutate_all(as.numeric) |> 
+#   mutate(load_mo=as.character(load_mo)) |> 
+#   drop_na()
+# search_df<-anti_join(search_df,foo)
+
 # Set up parallel processing (adjust workers based on your CPU cores)
-plan(multisession, workers = 3)  # Use 4 cores, adjust as needed
+plan(multisession, workers = 2)  # Use 4 cores, adjust as needed
 
 # search_df<-new_search_df 
 # 
@@ -451,6 +501,7 @@ if (failed > 0) {
   print(new_search_df)
   
 }else{
+  new_search_df<-NA
   message("Done! No terms failed in the API call.")
 }
 
@@ -462,152 +513,152 @@ plan(sequential)
 
 
 
-
-# STEP 3: after cleanup ---------------------------------------------------
-
-filter<-c("harvard","stanford", "ucla", "ucsf","ucsd", "ucla","ucsf","unc_ch",
-          "minn","ohio_state","washington","michigan","penn") %>% 
-  tibble() %>% 
-  rename(uni=".")
-
-
-affils_to_search_followup_after <- readRDS("data_clean/affils_df_clean_uni_20260101.rds") %>% 
-  filter(uni%in%filter$uni) %>% 
-  select(affil_id, uni) %>% 
-  distinct() %>% 
-  arrange(uni)
-
-after_cleanup<-affils_to_search_followup_after %>% anti_join(affils_to_search_all)
-
-
-library(furrr)
-library(future)
-
-# Set up parallel processing
-plan(multisession, workers = 2)  # Adjust based on API limits and CPU cores
-
-# Prepare search grid
-search_term <- after_cleanup %>% 
-  select(-uni) 
-
-# 2019
-yr1 <- 2026
-yr2 <- 2026
-date_range <- seq(yr1, yr2)
-
-search_df <- expand_grid(search_term, date_range) %>% 
-  arrange(desc(date_range)) %>%
-  mutate(row_id = row_number())
-
-# search_df<-new_search_df
-
-# Define processing function
-process_search <- function(row_data, api, date_folder_for_files) {
-  
-  j <- row_data$row_id
-  
-  # Progress reporting
-  if (j %% 10 == 0) {
-    cat("Progress:", j, "; term:", row_data$affil_id, "\n")
-  }
-  
-  # Build query
-  a <- paste0("(AF-ID('", row_data$affil_id, "') AND (DOCTYPE(ar) OR DOCTYPE(re) OR DOCTYPE(ch) OR DOCTYPE(ed) OR DOCTYPE(le) OR DOCTYPE(dp) OR DOCTYPE(no))")
-  b <- paste0(" AND PUBYEAR IS ", row_data$date_range, ")")
-  query_string <- paste0(a, b)
-  
-  # API call with error handling
-  tryCatch({
-    scopus_data <- rscopus::scopus_search(
-      query_string,
-      max_count = 8000,
-      view = "COMPLETE",
-      verbose = FALSE,
-      api_key = api
-    )
-    
-    scopus_data_raw <- gen_entries_to_df(scopus_data$entries)
-    
-    # Check if valid data
-    if (nrow(scopus_data_raw$df) == 1 & ncol(scopus_data_raw$df) == 3) {
-      return(list(success = TRUE, skipped = TRUE, 
-                  term = row_data$affil_id, year = row_data$date_range))
-    }
-    
-    # Extract data
-    scopus_papers <- scopus_data_raw$df
-    scopus_affiliations <- scopus_data_raw$affiliation
-    scopus_authors <- scopus_data_raw$author
-    
-    # Create file paths
-    term_for_file <- paste0("scopus_affil_", row_data$affil_id, "_", row_data$date_range)
-    
-    papers_path <- paste0("data_raw/scopus_downloads/", date_folder_for_files, 
-                          "/papers/", row_data$date_range, "/", term_for_file, "_papers.csv")
-    affils_path <- paste0("data_raw/scopus_downloads/", date_folder_for_files, 
-                          "/affils/", row_data$date_range, "/", term_for_file, "_affils.csv")
-    authors_path <- paste0("data_raw/scopus_downloads/", date_folder_for_files, 
-                           "/authors/", row_data$date_range, "/", term_for_file, "_author.csv")
-    
-    # Write files
-    suppressMessages({
-      write_csv(scopus_papers, papers_path)
-      write_csv(scopus_affiliations, affils_path)
-      write_csv(scopus_authors, authors_path)
-    })
-    
-    return(list(success = TRUE, skipped = FALSE,
-                term = row_data$affil_id, year = row_data$date_range))
-    
-  }, error = function(e) {
-    return(list(success = FALSE, term = row_data$affil_id, 
-                year = row_data$date_range, error = e$message))
-  })
-}
-
-# Run in parallel
-results <- future_map(
-  split(search_df, 1:nrow(search_df)),
-  ~ process_search(.x, api, date_folder_for_files),
-  .options = furrr_options(seed = TRUE),
-  .progress = TRUE
-)
-
-# Summarize results
-successful <- sum(sapply(results, function(x) x$success && !x$skipped))
-skipped <- sum(sapply(results, function(x) x$success && x$skipped))
-failed <- sum(sapply(results, function(x) !x$success))
-
-cat("\nCompleted:", successful, "successful,", skipped, "skipped (empty),", failed, "failed\n")
-
-# Get failed items
-failed_items <- results %>%
-  keep(~ !.x$success) %>%
-  map_df(~ tibble(term = .x$term, year = .x$year, error = .x$error))
-
-if (nrow(failed_items) > 0) {
-  failed_items<-failed_items %>% 
-    rename(date_range=year,
-           affil_id=term)
-  
-  cat("\nFailed items:\n")
-  print(failed_items)
-  
-  # if cuts out, rerun with these:
-  new_search_df<-search_df %>% 
-    inner_join(failed_items,by=c("affil_id", "date_range")) %>% 
-    select(affil_id,
-           date_range) %>% 
-    mutate(row_id=row_number())
-  
-}else{
-  print("Done! No terms failed in the API call.")
-}
-
-
-# Clean up
-plan(sequential)
-
+# 
+# # STEP 3: after cleanup ---------------------------------------------------
+# 
+# filter<-c("harvard","stanford", "ucla", "ucsf","ucsd", "ucla","ucsf","unc_ch",
+#           "minn","ohio_state","washington","michigan","penn") %>% 
+#   tibble() %>% 
+#   rename(uni=".")
+# 
+# 
+# affils_to_search_followup_after <- readRDS("data_clean/affils_df_clean_uni_20260101.rds") %>% 
+#   filter(uni%in%filter$uni) %>% 
+#   select(affil_id, uni) %>% 
+#   distinct() %>% 
+#   arrange(uni)
+# 
+# after_cleanup<-affils_to_search_followup_after %>% anti_join(affils_to_search_all)
+# 
+# 
+# library(furrr)
+# library(future)
+# 
+# # Set up parallel processing
+# plan(multisession, workers = 2)  # Adjust based on API limits and CPU cores
+# 
+# # Prepare search grid
+# search_term <- after_cleanup %>% 
+#   select(-uni) 
+# 
+# # 2019
+# yr1 <- 2026
+# yr2 <- 2026
+# date_range <- seq(yr1, yr2)
+# 
+# search_df <- expand_grid(search_term, date_range) %>% 
+#   arrange(desc(date_range)) %>%
+#   mutate(row_id = row_number())
+# 
+# # search_df<-new_search_df
+# 
+# # Define processing function
+# process_search <- function(row_data, api, date_folder_for_files) {
+#   
+#   j <- row_data$row_id
+#   
+#   # Progress reporting
+#   if (j %% 10 == 0) {
+#     cat("Progress:", j, "; term:", row_data$affil_id, "\n")
+#   }
+#   
+#   # Build query
+#   a <- paste0("(AF-ID('", row_data$affil_id, "') AND (DOCTYPE(ar) OR DOCTYPE(re) OR DOCTYPE(ch) OR DOCTYPE(ed) OR DOCTYPE(le) OR DOCTYPE(dp) OR DOCTYPE(no))")
+#   b <- paste0(" AND PUBYEAR IS ", row_data$date_range, ")")
+#   query_string <- paste0(a, b)
+#   
+#   # API call with error handling
+#   tryCatch({
+#     scopus_data <- rscopus::scopus_search(
+#       query_string,
+#       max_count = 8000,
+#       view = "COMPLETE",
+#       verbose = FALSE,
+#       api_key = api
+#     )
+#     
+#     scopus_data_raw <- gen_entries_to_df(scopus_data$entries)
+#     
+#     # Check if valid data
+#     if (nrow(scopus_data_raw$df) == 1 & ncol(scopus_data_raw$df) == 3) {
+#       return(list(success = TRUE, skipped = TRUE, 
+#                   term = row_data$affil_id, year = row_data$date_range))
+#     }
+#     
+#     # Extract data
+#     scopus_papers <- scopus_data_raw$df
+#     scopus_affiliations <- scopus_data_raw$affiliation
+#     scopus_authors <- scopus_data_raw$author
+#     
+#     # Create file paths
+#     term_for_file <- paste0("scopus_affil_", row_data$affil_id, "_", row_data$date_range)
+#     
+#     papers_path <- paste0("data_raw/scopus_downloads/", date_folder_for_files, 
+#                           "/papers/", row_data$date_range, "/", term_for_file, "_papers.csv")
+#     affils_path <- paste0("data_raw/scopus_downloads/", date_folder_for_files, 
+#                           "/affils/", row_data$date_range, "/", term_for_file, "_affils.csv")
+#     authors_path <- paste0("data_raw/scopus_downloads/", date_folder_for_files, 
+#                            "/authors/", row_data$date_range, "/", term_for_file, "_author.csv")
+#     
+#     # Write files
+#     suppressMessages({
+#       write_csv(scopus_papers, papers_path)
+#       write_csv(scopus_affiliations, affils_path)
+#       write_csv(scopus_authors, authors_path)
+#     })
+#     
+#     return(list(success = TRUE, skipped = FALSE,
+#                 term = row_data$affil_id, year = row_data$date_range))
+#     
+#   }, error = function(e) {
+#     return(list(success = FALSE, term = row_data$affil_id, 
+#                 year = row_data$date_range, error = e$message))
+#   })
+# }
+# 
+# # Run in parallel
+# results <- future_map(
+#   split(search_df, 1:nrow(search_df)),
+#   ~ process_search(.x, api, date_folder_for_files),
+#   .options = furrr_options(seed = TRUE),
+#   .progress = TRUE
+# )
+# 
+# # Summarize results
+# successful <- sum(sapply(results, function(x) x$success && !x$skipped))
+# skipped <- sum(sapply(results, function(x) x$success && x$skipped))
+# failed <- sum(sapply(results, function(x) !x$success))
+# 
+# cat("\nCompleted:", successful, "successful,", skipped, "skipped (empty),", failed, "failed\n")
+# 
+# # Get failed items
+# failed_items <- results %>%
+#   keep(~ !.x$success) %>%
+#   map_df(~ tibble(term = .x$term, year = .x$year, error = .x$error))
+# 
+# if (nrow(failed_items) > 0) {
+#   failed_items<-failed_items %>% 
+#     rename(date_range=year,
+#            affil_id=term)
+#   
+#   cat("\nFailed items:\n")
+#   print(failed_items)
+#   
+#   # if cuts out, rerun with these:
+#   new_search_df<-search_df %>% 
+#     inner_join(failed_items,by=c("affil_id", "date_range")) %>% 
+#     select(affil_id,
+#            date_range) %>% 
+#     mutate(row_id=row_number())
+#   
+# }else{
+#   print("Done! No terms failed in the API call.")
+# }
+# 
+# 
+# # Clean up
+# plan(sequential)
+# 
 
 
 
@@ -626,7 +677,7 @@ search_term<-all_terms$affil_id
 # search_term<-all_terms$affil_id[580:nrow(all_terms)]
 term<-seq_along(search_term)
 months <- sprintf("%02d", 1:12)
-months<-months[8:9]  # 1 April 2026
+months<-months[9:10]  # 1 Oct 2026
 # select months since most recent search and present month
 # 
 
